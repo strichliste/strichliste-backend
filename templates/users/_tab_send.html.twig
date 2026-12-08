@@ -23,7 +23,7 @@
         id="{{ form.recipient.vars.id }}"
         required
         aria-label="{{ 'transactions.transfer.recipient_label'|trans }}"
-        data-controller="symfony--ux-autocomplete--autocomplete"
+        {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
     >
         <option value="">{{ 'transactions.transfer.recipient_placeholder'|trans }}</option>
         {%- for choice in form.recipient.vars.choices -%}

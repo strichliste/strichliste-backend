@@ -1,11 +1,11 @@
-framework:
-    asset_mapper:
-        # The paths to make available to the asset mapper.
-        paths:
-            - assets/
-        missing_import_mode: strict
-
-when@prod:
-    framework:
-        asset_mapper:
-            missing_import_mode: warn
+# standalone AssetMapperBundle (Symfony 8.2); missing_import_mode now defaults
+# to strict in debug and warn in prod, so it is no longer configured here
+asset_mapper:
+    paths:
+        - assets/
+    # render only the importmap entries app.js actually reaches (skips the unused tom-select themes)
+    importmap_entries: reachable
+    # subresource integrity on importmap scripts and preloads
+    importmap_integrity_algorithms: ['sha384']
+    # importmap:update ignores JS releases younger than 7 days (supply-chain safety)
+    minimum_release_age: 604800
