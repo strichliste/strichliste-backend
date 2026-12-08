@@ -1,3 +1,8 @@
 controllers:
     resource: ../../src/Controller/
     type: attribute
+
+home:
+    path: /
+    methods: GET
+    redirect_to_route: users_active

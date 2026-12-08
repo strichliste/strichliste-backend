@@ -3,26 +3,17 @@
 namespace App\Twig;
 
 use App\Service\SettingsService;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
 
-class AppExtension extends AbstractExtension
+// attribute-declared: Symfony registers these lazily, so SettingsService is only built on first use
+class AppExtension
 {
     /** @var array<string, \NumberFormatter> */
     private array $formatters = [];
 
     public function __construct(private readonly SettingsService $settings)
     {
-    }
-
-    #[\Override]
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('currency_format', $this->currencyFormat(...)),
-            new TwigFilter('balance_class', $this->balanceClass(...)),
-        ];
     }
 
     // paths the setting() Twig function may read; secrets like paypal.recipient stay out
@@ -34,23 +25,20 @@ class AppExtension extends AbstractExtension
         'paypal.fee',
     ];
 
-    #[\Override]
-    public function getFunctions(): array
+    #[AsTwigFunction('setting')]
+    public function setting(string $path, mixed $default = null): mixed
     {
-        return [
-            new TwigFunction('setting', function (string $path, mixed $default = null) {
-                $allowed = array_any(self::TEMPLATE_SETTING_ALLOWLIST, fn ($prefix) => $path === $prefix || str_starts_with($path, $prefix));
-                if (!$allowed) {
-                    // silently fall back rather than leak the value or throw
-                    return $default;
-                }
+        $allowed = array_any(self::TEMPLATE_SETTING_ALLOWLIST, fn ($prefix) => $path === $prefix || str_starts_with($path, $prefix));
+        if (!$allowed) {
+            // silently fall back rather than leak the value or throw
+            return $default;
+        }
 
-                return $this->settings->getOrDefault($path, $default);
-            }),
-        ];
+        return $this->settings->getOrDefault($path, $default);
     }
 
     // signed (default) renders +€25.77 / -€8.52 / €0.00 like the SPA; unsigned is for plain prices
+    #[AsTwigFilter('currency_format')]
     public function currencyFormat(?int $cents, ?string $currencySymbol = null, bool $signed = true): string
     {
         if (null === $cents) {
@@ -79,6 +67,7 @@ class AppExtension extends AbstractExtension
         return $sign.$symbol.$number;
     }
 
+    #[AsTwigFilter('balance_class')]
     public function balanceClass(?int $cents): string
     {
         if (null === $cents || 0 === $cents) {

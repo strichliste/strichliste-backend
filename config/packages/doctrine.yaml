@@ -11,9 +11,6 @@ doctrine:
         # DBAL 4 always uses savepoints for nested transactions; the explicit
         # use_savepoints option was removed in DoctrineBundle 3.
     orm:
-        # PHP 8.4 lazy objects instead of generated proxy classes; the old
-        # proxy autoloader is deprecated in ORM 3.6 and gone in ORM 4.
-        enable_native_lazy_objects: true
         naming_strategy: doctrine.orm.naming_strategy.underscore
         auto_mapping: true
         # Silence DBAL 3->4 deprecation warning ("Relying on non-optimal defaults for ID generation is deprecated")
@@ -28,4 +25,3 @@ doctrine:
                 type: attribute
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-                alias: App

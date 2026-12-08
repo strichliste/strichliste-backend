@@ -8,8 +8,9 @@
 /vendor/
 ###< symfony/framework-bundle ###
 
-# Generated IDE config-completion stub; regenerated on cache:warmup.
+# Generated IDE config-completion stub and JSON schema; regenerated on cache:warmup.
 /config/reference.php
+/config/schema.json
 
 ###> symfony/web-server-bundle ###
 /.web-server-pid
