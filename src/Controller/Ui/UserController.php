@@ -96,7 +96,8 @@ class UserController extends AbstractController
      */
     private function prepareSendTab(User $user, bool $includeTransferForm = false): ?array
     {
-        if ($user->isDisabled() || !$this->settings->getOrDefault('payment.transactions.enabled', true)) {
+        // payment.transactions.enabled gates only the send tab, not deposit/dispense
+        if ($user->isDisabled()) {
             return null;
         }
 

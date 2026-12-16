@@ -57,6 +57,8 @@ is a valid paypal account.
 
 ## payment
 
+`transactions`, `deposit` and `dispense` only control what the UI shows. The API does not enforce them; use `boundary` and `account.boundary` to limit amounts.
+
 #### undo
 
 The undo operation is a new feature from strichliste2, which allows to revert your last (accidental) transaction.
