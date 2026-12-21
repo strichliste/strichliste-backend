@@ -113,12 +113,12 @@ class MetricsService
         $qb = $this->em->createQueryBuilder()
             ->select('COUNT(a.id) as cnt, SUM(t.amount) * -1 as amt, a as article')
             ->from(Transaction::class, 't')
-            ->innerJoin(Article::class, 'a', Join::WITH, 'a = t.article')
+            ->innerJoin(Article::class, 'a', Join::ON, 'a = t.article')
             ->where('t.user = :user')
             ->andWhere('t.article IS NOT NULL')
             ->setParameter('user', $user)
             ->groupBy('a')
-            ->orderBy('cnt', 'DESC')
+            ->orderBy('cnt', \SortDirection::Descending)
             ->setMaxResults($limit);
         if (!$includeDeleted) {
             $qb->andWhere('t.deleted = false');
@@ -135,12 +135,12 @@ class MetricsService
         return $this->em->createQueryBuilder()
             ->select('COUNT(a.id) as cnt, SUM(t.amount) * -1 as amt, a as article')
             ->from(Transaction::class, 't')
-            ->innerJoin(Article::class, 'a', Join::WITH, 'a = t.article')
+            ->innerJoin(Article::class, 'a', Join::ON, 'a = t.article')
             ->where('t.deleted = false')
             ->andWhere('t.created >= :since')
             ->setParameter('since', new \DateTimeImmutable("-{$days} days"))
             ->groupBy('a')
-            ->orderBy('cnt', 'DESC')
+            ->orderBy('cnt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()->getResult();
     }

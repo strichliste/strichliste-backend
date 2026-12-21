@@ -61,7 +61,7 @@ class ArticleController extends AbstractController
         $queryBuilder = $entityManager->createQueryBuilder()
             ->select('a1')
             ->from(Article::class, 'a1')
-            ->leftJoin(Barcode::class, 'b', Join::WITH, 'b.article = a1')
+            ->leftJoin(Barcode::class, 'b', Join::ON, 'b.article = a1')
             ->where('a1.active = :active')
             ->setParameter('active', $active);
 
@@ -79,16 +79,16 @@ class ArticleController extends AbstractController
 
         $ancestor = $request->query->getString('ancestor');
         if ('true' === $ancestor) {
-            $queryBuilder->leftJoin(Article::class, 'a2', Join::WITH, 'a2.precursor = a1.id')->andWhere('a2.id IS NOT NULL');
+            $queryBuilder->leftJoin(Article::class, 'a2', Join::ON, 'a2.precursor = a1.id')->andWhere('a2.id IS NOT NULL');
         } elseif ('false' === $ancestor) {
-            $queryBuilder->leftJoin(Article::class, 'a2', Join::WITH, 'a2.precursor = a1.id')->andWhere('a2.id IS NULL');
+            $queryBuilder->leftJoin(Article::class, 'a2', Join::ON, 'a2.precursor = a1.id')->andWhere('a2.id IS NULL');
         }
 
         $queryBuilder
             ->groupBy('a1')
             ->setFirstResult($offset)
             ->setMaxResults($limit)
-            ->orderBy('a1.name', 'ASC');
+            ->orderBy('a1.name');
 
         $articles = $queryBuilder->getQuery()->getResult();
 
@@ -154,9 +154,9 @@ class ArticleController extends AbstractController
         $queryBuilder = $entityManager
             ->getRepository(Article::class)
             ->createQueryBuilder('a')
-            ->leftJoin(Barcode::class, 'b', Join::WITH, 'b.article = a')
-            ->leftJoin(ArticleTag::class, 'at', Join::WITH, 'at.article = a')
-            ->leftJoin(Tag::class, 't', Join::WITH, 'at.tag = t');
+            ->leftJoin(Barcode::class, 'b', Join::ON, 'b.article = a')
+            ->leftJoin(ArticleTag::class, 'at', Join::ON, 'at.article = a')
+            ->leftJoin(Tag::class, 't', Join::ON, 'at.tag = t');
 
         if ($barcode) {
             $query = false;
