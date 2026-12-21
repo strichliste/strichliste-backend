@@ -26,7 +26,7 @@ class TransactionRepository extends ServiceEntityRepository
     {
         return $this->listQueryBuilder()
             // stable paging; legacy clients saw PK-ascending order
-            ->orderBy('t.id', 'ASC')
+            ->orderBy('t.id')
             ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
@@ -41,7 +41,7 @@ class TransactionRepository extends ServiceEntityRepository
         return $this->listQueryBuilder()
             ->andWhere('t.user = :user')
             ->setParameter('user', $user)
-            ->orderBy('t.id', 'DESC')
+            ->orderBy('t.id', \SortDirection::Descending)
             ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
