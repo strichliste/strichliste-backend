@@ -35,23 +35,21 @@
         } only
     %}
 
-    {% if activeTab %}
-        <section class="tab-panel" aria-label="{{ ('user.detail.tabs.' ~ activeTab)|trans }}">
-            {% if activeTab == 'edit' %}
-                {{ include('users/_edit_form.html.twig', {form: editForm, user: user}) }}
-                {% elseif activeTab == 'send' %}
-                {{ include('users/_tab_send.html.twig', {send: send, user: user}) }}
-                {% elseif activeTab == 'buy' %}
-                {{ include('users/_tab_buy.html.twig', {user: user, buy: buy}) }}
-                {% elseif activeTab == 'paypal' %}
-                {{ include('users/_tab_paypal.html.twig', {user: user}) }}
-            {% endif %}
-        </section>
-    {% endif %}
-
-    <div class="user-detail-grid">
+    <div class="user-detail-grid{{ activeTab == 'buy' ? ' user-detail-grid--buy' }}">
         <aside class="user-detail-grid__actions">
-            {% if send %}
+            {% if activeTab %}
+                <section class="tab-panel" aria-label="{{ ('user.detail.tabs.' ~ activeTab)|trans }}">
+                    {% if activeTab == 'edit' %}
+                        {{ include('users/_edit_form.html.twig', {form: editForm, user: user}) }}
+                        {% elseif activeTab == 'send' %}
+                        {{ include('users/_tab_send.html.twig', {send: send, user: user}) }}
+                        {% elseif activeTab == 'buy' %}
+                        {{ include('users/_tab_buy.html.twig', {user: user, buy: buy}) }}
+                        {% elseif activeTab == 'paypal' %}
+                        {{ include('users/_tab_paypal.html.twig', {user: user}) }}
+                    {% endif %}
+                </section>
+                {% elseif send %}
                 {% include 'users/_default_actions.html.twig' with {send: send, user: user} only %}
             {% endif %}
         </aside>

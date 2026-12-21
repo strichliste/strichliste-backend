@@ -68,7 +68,7 @@ class UserController extends AbstractController
         $sendData = $this->prepareSendTab($user, 'send' === $tab);
         // no limit: a capped picker would make articles beyond the cap unpurchasable
         $buyData = 'buy' === $tab ? [
-            'articles' => $this->articleRepository->findBy(['active' => true], ['name' => 'ASC']),
+            'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
         ] : null;
 
         $recentMeta = array_map(fn ($tx) => [

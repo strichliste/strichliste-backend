@@ -5,7 +5,7 @@
     <nav class="pagination" aria-label="{{ 'pagination.label'|trans }}">
         {% if currentPage > 1 %}
             <a
-                class="pagination__link"
+                class="btn"
                 href="{{ baseUrl }}?{{ ({(queryParam): prevPage}|merge(extraParams))|url_encode }}"
                 rel="prev"
                 >{{ 'pagination.previous'|trans }}</a
@@ -16,7 +16,7 @@
         >
         {% if currentPage < totalPages %}
             <a
-                class="pagination__link"
+                class="btn"
                 href="{{ baseUrl }}?{{ ({(queryParam): nextPage}|merge(extraParams))|url_encode }}"
                 rel="next"
                 >{{ 'pagination.next'|trans }}</a

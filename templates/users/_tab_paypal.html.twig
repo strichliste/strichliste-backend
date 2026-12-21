@@ -2,20 +2,12 @@
 {%- set sandbox = setting('paypal.sandbox', true) -%}
 {%- set currencySymbol = setting('i18n.currency.symbol', '€') -%}
 
-<div class="card tab-panel__card">
-    <div class="tab-panel__header">
-        {# h2: the page's h1 is the user-hero name; don't skip a level. #}
-        <h2 class="tab-panel__heading">{{ 'paypal.tab.title'|trans }}</h2>
-        <a
-            class="tab-panel__close"
-            href="{{ path('users_detail', {id: user.id}) }}"
-            aria-label="{{ 'common.close'|trans }}"
-            ><span aria-hidden="true">×</span></a
-        >
-    </div>
+<div class="card form-card">
+    {# h2: the page's h1 is the user-hero name; don't skip a level. #}
+    <h2 class="section-heading">{{ 'paypal.tab.title'|trans }}</h2>
 
     <p>{{ 'paypal.tab.intro'|trans }}</p>
-    <form method="post" action="{{ path('paypal_start', {id: user.id}) }}" class="form-card">
+    <form method="post" action="{{ path('paypal_start', {id: user.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('paypal_start' ~ user.id) }}" />
 
         <label for="paypal-amount">{{ 'paypal.tab.amount_label'|trans }} ({{ currencySymbol }})</label>
@@ -26,6 +18,7 @@
         {% endif %}
 
         <div class="form-actions">
+            <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.cancel'|trans }}</a>
             <button type="submit" class="btn btn--highlight">{{ 'paypal.tab.submit'|trans }}</button>
         </div>
     </form>

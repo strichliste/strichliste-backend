@@ -34,7 +34,7 @@ is a valid paypal account.
 
 | field      | datatype | default    | description |
 |------------|----------|------------|-------------|
-| dateFormat | string   | YYYY-MM-DD | Date format |
+| dateFormat | string   | YYYY-MM-DD HH:mm:ss | Date format for transactions older than yesterday (moment.js tokens) |
 | timezone   | string   | auto       | Timezone    |
 | language   | string   | en         | Language    |
 

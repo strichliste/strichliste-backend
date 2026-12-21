@@ -18,16 +18,17 @@ test.describe('split invoice', () => {
         await page.goto('/split-invoice');
         await page.getByLabel('amount').fill('27.50');
         await pickRecipient(
-            page.locator('.split-invoice-pick.ts-wrapper'),
+            page.locator('.split-invoice-grid .ts-wrapper'),
             payer,
         );
 
         await page.getByRole('button', { name: 'add participant' }).click();
         await page.getByRole('button', { name: 'add participant' }).click();
-        const picks = page.getByLabel(/^Participant \d+$/);
-        await picks.nth(0).selectOption({ label: payer });
-        await picks.nth(1).selectOption({ label: friend1 });
-        await picks.nth(2).selectOption({ label: friend2 });
+        const picks = page.locator('.participants__row .ts-wrapper');
+        await expect(picks.nth(2).getByLabel('Participant 3')).toBeFocused();
+        await pickRecipient(picks.nth(0), payer);
+        await pickRecipient(picks.nth(1), friend1);
+        await pickRecipient(picks.nth(2), friend2);
 
         // live preview: 27.50 / 3 people
         await expect(page.locator('#split-preview')).toContainText(

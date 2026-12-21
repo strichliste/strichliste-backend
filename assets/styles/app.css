@@ -15,8 +15,16 @@ main {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    /* anchor for the floating FAB */
-    position: relative;
+}
+
+.page-narrow {
+    max-width: 30rem;
+    margin: 0 auto;
+}
+
+.page-medium {
+    max-width: 60rem;
+    margin: 0 auto;
 }
 
 /* ---------- header ---------- */
@@ -78,9 +86,13 @@ body {
     font-size: 0.8rem;
 }
 
-.app-header__nav a:hover,
+.app-header__nav a:hover {
+    color: var(--text);
+}
+
 .app-header__nav a[aria-current='page'] {
-    color: var(--primary);
+    color: var(--accent);
+    font-weight: 500;
 }
 
 /* phone-only burger, see the 36em block */
@@ -91,30 +103,15 @@ body {
 .app-header__search {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    color: var(--textSubtile);
+    background: var(--mainBackground);
+    border-radius: var(--borderRadius);
 }
 
 .app-header__search input {
-    width: 9rem;
+    width: 11rem;
     border: 0;
     background: transparent;
-    color: var(--textSubtile);
-    font-size: 1rem;
-    padding: 0;
-}
-
-.app-header__search input::placeholder {
-    color: var(--textSubtile);
-    opacity: 1;
-}
-
-.app-header__search input:focus {
-    color: var(--text);
-}
-
-.app-header__search input:focus::placeholder {
-    color: transparent;
+    padding-right: 0;
 }
 
 .app-header__search button {
@@ -191,9 +188,11 @@ body {
         color: var(--textSubtile);
         font-size: 0.889rem;
     }
-    .app-header__menu-panel a:hover,
+    .app-header__menu-panel a:hover {
+        color: var(--text);
+    }
     .app-header__menu-panel a[aria-current='page'] {
-        color: var(--primary);
+        color: var(--accent);
     }
     .app-header__search {
         flex: 1 1 100%;
@@ -240,8 +239,8 @@ body {
 .card {
     background: var(--componentBackgroundLight);
     border-radius: var(--borderRadius);
-    box-shadow: var(--level2);
-    padding: 1rem;
+    box-shadow: var(--level1);
+    padding: 1.25rem;
 }
 
 /* ---------- page header ---------- */
@@ -255,7 +254,8 @@ body {
 }
 
 .page-header h1 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 600;
     /* titles interpolate user/article names */
     overflow-wrap: anywhere;
 }
@@ -266,53 +266,92 @@ body {
     margin-top: 0.25rem;
 }
 
-.tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0;
-    margin-bottom: 1.5rem;
-    align-items: center;
+.section-heading {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
 }
 
-.tabs a {
+.tabs,
+.user-tabs {
+    display: flex;
+    /* an overflowing strip clips its ends unreachably at 320px */
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.user-tabs {
+    justify-content: center;
+    margin-top: 0.75rem;
+}
+
+.tabs a,
+.user-tabs a {
     display: inline-flex;
     align-items: center;
-    padding: 0.625rem;
-    margin-right: 1.875rem;
+    gap: 0.4rem;
+    min-height: var(--touch-target);
+    padding: 0.5rem 0.75rem;
     border-radius: var(--borderRadius);
     color: var(--buttonDefaultFont);
-    font-size: 1rem;
-    font-weight: 400;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-.tabs a:last-child {
-    margin-right: 0;
+/* keeps the three user tabs on one row on phones */
+@media (max-width: 36em) {
+    .user-tabs {
+        gap: 0;
+    }
+    .user-tabs a {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.8rem;
+    }
 }
 
-.tabs a[aria-current='page'] {
-    color: var(--primary);
+.tabs a:hover,
+.user-tabs a:hover {
+    color: var(--text);
+}
+
+.tabs a[aria-current='page'],
+.user-tabs a[aria-current='page'] {
+    color: var(--accent);
     background: var(--componentBackgroundLight);
+    box-shadow: var(--level1);
+}
+
+.user-tabs svg {
+    /* explicit dimensions: a viewBox-only <svg> with just max-* collapses to 0 */
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
 }
 
 /* ---------- buttons ---------- */
 .btn {
-    display: inline-block;
-    padding: 0.5rem;
+    --btn-bg: var(--buttonDefaultBackground);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: var(--touch-target);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
     border-radius: var(--borderRadius);
-    background: var(--buttonDefaultBackground);
+    background: var(--btn-bg);
     color: var(--buttonDefaultFont);
     font-family: inherit;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
     cursor: pointer;
-    border: 0;
-    box-shadow: var(--level1);
 }
 
 .btn:hover:not(:disabled) {
-    background: var(--mainBackground);
+    background: color-mix(in srgb, var(--btn-bg), var(--text) 8%);
 }
 
 .btn:disabled {
@@ -321,25 +360,38 @@ body {
 }
 
 .btn--highlight {
-    background: var(--buttonHighlightBackground);
-    color: var(--buttonHighlightFont);
+    --btn-bg: var(--accent);
+    color: var(--accentFont);
     border-color: transparent;
 }
 
 .btn--red {
-    background: var(--buttonRedBackground);
+    --btn-bg: var(--buttonRedBackground);
     color: var(--buttonRedFont);
     border-color: transparent;
 }
 
-.btn--red:hover:not(:disabled) {
-    filter: brightness(0.97);
+/* round "×" next to a list row */
+.remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    /* 44px touch target; the red circle draws smaller via background-clip */
+    padding: 0.4rem;
+    border-radius: 50%;
+    background: var(--buttonRedBackground) content-box;
+    color: var(--buttonRedFont);
+    cursor: pointer;
 }
-
-.btn--add {
-    background: var(--componentBackgroundLight);
-    color: var(--buttonDefaultFont);
-    border-color: transparent;
+.remove-btn svg {
+    width: 0.6rem;
+    height: 0.6rem;
+}
+.remove-btn[hidden] {
+    display: none;
 }
 
 /* ---------- user grid + cards ---------- */
@@ -347,8 +399,7 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     grid-auto-rows: minmax(5rem, auto);
-    gap: 1rem;
-    margin: 1rem;
+    gap: 0.75rem;
 }
 
 .user-card {
@@ -361,12 +412,11 @@ body {
     justify-content: space-between;
     min-height: 6rem;
     cursor: pointer;
-    text-decoration: none;
-    border: 0;
+    box-shadow: var(--level1);
 }
 
 .user-card:hover {
-    box-shadow: var(--level3);
+    box-shadow: var(--level2);
 }
 
 .user-card__name {
@@ -412,83 +462,9 @@ body {
     margin-top: 1.5rem;
 }
 
-.pagination__link {
-    padding: 0.4rem 0.75rem;
-    border-radius: var(--borderRadius);
-    background: var(--componentBackgroundLight);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-size: 0.85rem;
-}
-
-.pagination__link:hover {
-    background: var(--mainBackground);
-}
-
 .pagination__status {
     font-size: 0.85rem;
     color: var(--textSubtile);
-}
-
-/* ---------- round icon buttons (shared chrome) ---------- */
-.fab,
-.form-cancel-circle,
-.accept-circle,
-.participants__remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--fab-size);
-    height: var(--fab-size);
-    border-radius: 50%;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    box-shadow: var(--level2);
-    flex-shrink: 0;
-}
-
-/* ---------- floating "+" button ----------
-   the :visited/:hover repeats keep the global a:visited color off the white "+" */
-.fab,
-.fab:visited,
-.fab:hover {
-    background: var(--buttonHighlightBackground);
-    color: var(--buttonHighlightFont);
-    text-decoration: none;
-    font-size: 1rem;
-    line-height: 1;
-}
-
-.fab--floating {
-    position: sticky;
-    bottom: 1rem;
-    z-index: 10;
-    display: flex;
-    margin: 1rem 0 0 auto;
-}
-
-/* desktop only — at tablet width the gutter left pages off-center */
-@media (min-width: 64em) {
-    .fab--floating {
-        position: absolute;
-        bottom: auto;
-        /* sits in the 8rem list gutter; top + margin-top clear the toolbar row */
-        top: 1rem;
-        left: 5rem;
-        margin: 6rem 0 0;
-    }
-}
-
-.list-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0 1rem 1.5rem;
-}
-
-.list-toolbar .tabs {
-    margin-bottom: 0;
 }
 
 /* ---------- footer ---------- */
@@ -529,203 +505,71 @@ body {
 }
 
 /* ---------- forms ---------- */
-.form-card {
-    max-width: 27rem;
-    margin: 0 auto;
-}
-
-.article-form {
-    max-width: 30rem;
-    margin: 0 auto 1.5rem;
-}
-.card.article-form {
-    padding: 1.25rem 1.5rem 1.5rem;
-}
-.article-form__name {
-    font-size: 1rem;
-    font-weight: 400;
-    text-transform: none;
-    margin: 0 0 1.5rem;
-    color: var(--text);
-}
-.article-form__subhead {
+.form-card label {
+    margin: 1rem 0 0.4rem;
     font-size: 0.85rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--textSubtile);
-    padding-bottom: 0.5rem;
-    margin: 0 0 1rem;
-    border-bottom: 1px solid var(--border);
-}
-.article-form-grid {
-    display: grid;
-    gap: 2rem;
-}
-@media (min-width: 48em) {
-    .article-form-grid {
-        grid-template-columns: 1fr 1fr;
-        max-width: 60rem;
-        margin: 0 auto;
-    }
-    .article-form-grid .article-form {
-        margin: 0 0 2rem;
-        max-width: none;
-    }
-}
-.article-form-archive {
-    max-width: 30rem;
-    margin: 3rem auto 1rem;
-    text-align: left;
-}
-@media (min-width: 48em) {
-    .article-form-archive {
-        max-width: 60rem;
-    }
-}
-/* shared form-label typography; the three blocks below keep only their spacing */
-.article-form label,
-.form-card label,
-.edit-form__checkbox-row label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: 500;
     color: var(--textSubtile);
 }
 
-.article-form label {
-    display: block;
-    margin: 1.25rem 0 0.5rem;
+/* first field sits at the card's own padding */
+.form-card form > div:first-of-type > label:first-child,
+.form-card form > label:first-of-type {
+    margin-top: 0;
 }
-.article-form input[type='text'],
-.article-form input[type='number'] {
-    width: 100%;
-    padding: 0.5rem;
-    /* grey tint — a white input on the white card is invisible */
-    background: var(--mainBackground);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
-    color: var(--text);
-    font-size: 0.9rem;
-}
-.article-form ul {
-    list-style: none;
-    padding: 0;
-    margin: 0.25rem 0 0;
+
+/* Symfony renders field errors as a classless list */
+.form-card ul:not([class]) {
+    margin-bottom: 0.5rem;
     color: var(--redText);
     font-size: 0.85rem;
 }
 
-.form-card label {
-    margin-bottom: 0.5rem;
-    margin-top: 1.25rem;
+/* PayPal tab: intro and notes around the form */
+.form-card > p {
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
 }
 
-.form-card input[type='text'],
-.form-card input[type='email'],
-.form-card input[type='number'],
-.form-card textarea {
-    width: 100%;
-    border: 1px solid var(--inputBorder);
-    background: var(--componentBackgroundLight);
-    color: var(--text);
-    font-size: 1rem;
-}
-
-.form-card input[type='checkbox'] {
-    margin-right: 0.5rem;
-    width: 1rem;
-    height: 1rem;
-}
-
-/* used in .form-card, .step-card and the PayPal tab */
 .form-help {
+    margin-top: 0.4rem;
     font-size: 0.8rem;
     color: var(--textSubtile);
-}
-
-.form-card ul {
-    list-style: none;
-    padding: 0;
-    color: var(--redText);
-    font-size: 0.85rem;
-    margin-top: 0.25rem;
 }
 
 .form-actions {
     margin-top: 1.5rem;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     justify-content: flex-end;
 }
 
-/* red × = <twig:CancelCircle>, dark ✓ = <twig:AcceptCheck> */
-.form-actions--circles {
-    gap: 0.75rem;
-    align-items: center;
-}
-
-.circle-action {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.circle-action__caption {
-    font-size: 0.65rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--textSubtile);
-    text-align: center;
-}
-
-.form-cancel-circle {
-    background: var(--buttonCancelBackground);
-    color: var(--buttonCancelFont);
-    text-decoration: none;
-}
-.form-cancel-circle svg {
-    width: 0.7rem;
-    height: 0.7rem;
-}
-
-.accept-circle {
-    background: var(--buttonHighlightBackground);
-    color: var(--buttonHighlightFont);
-}
-.accept-circle svg {
-    width: 0.9rem;
-    height: 0.65rem;
-    fill: currentColor;
-}
-.accept-circle:disabled {
-    background: transparent;
-    color: var(--buttonDisabled);
-    border: 2px solid var(--buttonDisabled);
-    box-shadow: none;
-    cursor: not-allowed;
-}
-
-.edit-form {
-    max-width: 30rem;
-    margin: 0 auto 1.5rem;
-}
-.edit-form__checkbox-row {
+.checkbox-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
 }
-.edit-form__checkbox-row label {
+.form-card .checkbox-row label {
     margin: 0;
 }
-.edit-form__checkbox-row input[type='checkbox'] {
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
+
+.article-form-grid {
+    display: grid;
+    gap: 1rem;
+}
+.article-form-grid .card + .card {
+    margin-top: 1rem;
+}
+@media (min-width: 48em) {
+    .article-form-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+.article-form-archive {
+    margin-top: 1.5rem;
 }
 
 /* ---------- disabled banner ---------- */
@@ -799,8 +643,6 @@ body {
     color: var(--redText);
     font-size: 0.65rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .transaction-row__comment {
@@ -850,6 +692,14 @@ body {
     text-decoration: underline;
 }
 
+.article-badge__icon {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-right: 0.2rem;
+    fill: var(--textSubtile);
+    vertical-align: -0.1rem;
+}
+
 .article-badge a {
     text-decoration: underline;
 }
@@ -879,8 +729,7 @@ body {
     /* names are up to 64 unbroken chars; the clamp keeps them from towering at 320px */
     overflow-wrap: anywhere;
     font-size: clamp(1.4rem, 5vw + 0.5rem, 2rem);
-    font-weight: 300;
-    text-transform: none;
+    font-weight: 600;
     color: var(--text);
     margin: 0 auto;
     line-height: 1.2;
@@ -888,48 +737,7 @@ body {
 
 .user-hero__balance .balance-pill {
     font-size: 1.6rem;
-    font-weight: 300;
-}
-
-/* ---------- user-detail tab strip ---------- */
-.user-tabs {
-    display: flex;
-    /* a centered strip that overflows clips its ends unreachably at 320px */
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem;
-    margin: 0 auto 1.5rem;
-}
-
-.user-tabs a {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.5rem;
-    min-height: var(--touch-target);
-    color: var(--buttonDefaultFont);
-    font-size: 0.8rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.user-tabs a svg {
-    fill: var(--buttonDefaultFont);
-    margin-right: 0.5rem;
-    /* explicit dimensions: a viewBox-only <svg> with just max-* collapses to 0 */
-    width: 1rem;
-    height: 1rem;
-}
-
-.user-tabs a[aria-current='page'] {
-    color: var(--primary);
-    background: var(--componentBackgroundLight);
-    border-radius: var(--borderRadius);
-}
-
-.user-tabs a[aria-current='page'] svg {
-    fill: var(--primary);
+    font-weight: 500;
 }
 
 /* ---------- user-detail layout ---------- */
@@ -938,7 +746,6 @@ body {
     /* minmax(0, …): intrinsic minimums must not widen the track past the viewport */
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-    margin: 1rem;
 }
 
 .user-detail-grid > * {
@@ -952,67 +759,23 @@ body {
         gap: 3rem;
         justify-content: center;
         align-items: start;
-        margin: 1rem auto;
+        margin: 0 auto;
         max-width: 60rem;
     }
 }
 
-.tab-panel {
-    max-width: 30rem;
-    margin: 0 auto 1.5rem;
-    padding: 0;
-}
-
-/* the panel owns width and centering — per-tab caps would drift apart again */
-.tab-panel .edit-form,
-.tab-panel .form-card {
-    max-width: none;
-    margin: 0;
-}
-
-.tab-panel__card {
-    padding: 1.25rem 1.5rem;
-}
-
-.tab-panel__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-
-.tab-panel__heading {
-    font-size: 1rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--textSubtile);
-    margin: 0;
-}
-
-.tab-panel__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    color: var(--textSubtile);
-    font-size: 1.3rem;
-    line-height: 1;
-    text-decoration: none;
-}
-
-.tab-panel__close:hover {
-    background: var(--mainBackground);
-    color: var(--text);
+@media (min-width: 48em) {
+    /* article tiles need the room more than the history does */
+    .user-detail-grid--buy {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 2rem;
+    }
 }
 
 .step-card {
     background: var(--componentBackgroundLight);
     border-radius: var(--borderRadius);
-    box-shadow: var(--level2);
+    box-shadow: var(--level1);
     padding: 1rem;
     display: flex;
     flex-direction: column;
@@ -1027,10 +790,8 @@ body {
 
 .step-caption {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--textSubtile);
     text-align: center;
 }
@@ -1039,7 +800,7 @@ body {
     display: grid;
     /* 3-up like the SPA; fits 320px only with the smaller button font below */
     grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+    gap: 0.6rem;
 }
 
 .step-form {
@@ -1054,7 +815,7 @@ body {
     border: 0;
     border-radius: var(--borderRadius);
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
     font-variant-numeric: tabular-nums;
@@ -1115,22 +876,8 @@ body {
 }
 
 .custom-form__amount {
-    width: 100%;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    font-size: 0.889rem; /* >= 16px: avoid iOS zoom-on-focus */
-    padding: 0.65rem 0.25rem;
-    background: transparent;
-    border: 0;
-    /* reads as a field — testers took the bare gap for a label */
-    border-bottom: 1px solid var(--inputBorder);
-    color: var(--text);
-}
-
-.custom-form__amount::placeholder {
-    color: var(--textSubtile);
-    text-transform: uppercase;
-    font-size: 0.75rem;
 }
 
 /* 320px phones: the 3-up grid overflows the card and the circles starve the
@@ -1158,112 +905,7 @@ body {
     }
 }
 
-/* ---------- send-money tab ---------- */
-.send-form-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.send-form {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) 1fr minmax(0, 4fr) 1fr;
-    grid-template-areas: 'amount arrow recipient submit';
-    gap: 1rem;
-    align-items: center;
-    margin: 1rem 0 0;
-}
-
-.send-form__amount {
-    grid-area: amount;
-}
-.send-form__arrow {
-    grid-area: arrow;
-}
-.send-form__recipient {
-    grid-area: recipient;
-}
-.send-form .circle-action {
-    grid-area: submit;
-    justify-self: end;
-}
-
-/* the 4-column row crushed the recipient select on phones; the arrow is
-   decorative (aria-hidden) so it can go */
-@media (max-width: 36em) {
-    .send-form {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            'amount amount'
-            'recipient submit';
-    }
-    /* double selector out-cascades the base display rule below */
-    .send-form .send-form__arrow {
-        display: none;
-    }
-}
-
-.send-form__amount {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    background: var(--componentBackgroundLight);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
-    color: var(--text);
-    font-size: 0.95rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-.send-form__amount::placeholder {
-    color: var(--textSubtile);
-}
-
-.send-form__arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary);
-}
-.send-form__arrow svg {
-    width: 0.9rem;
-    height: 0.9rem;
-    fill: currentColor;
-}
-
-.send-form__recipient {
-    width: 100%;
-    appearance: none;
-    -webkit-appearance: none;
-    padding: 0.5rem 0.75rem;
-    background: var(--componentBackgroundLight);
-    border: 0;
-    border-radius: var(--borderRadius);
-    color: var(--buttonDefaultFont);
-    font-family: inherit;
-    font-size: 0.889rem; /* >= 16px: avoid iOS zoom-on-focus */
-    text-transform: uppercase;
-    text-align: center;
-    text-align-last: center;
-    cursor: pointer;
-    box-shadow: var(--level1);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.send-form__notes {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    background: var(--componentBackgroundLight);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
-    color: var(--text);
-    font-size: 0.889rem; /* >= 16px: avoid iOS zoom-on-focus */
-}
-.send-form__notes::placeholder {
-    color: var(--textSubtile);
-}
-
+/* ---------- recent transactions ---------- */
 .undo-form {
     display: contents;
 }
@@ -1302,12 +944,9 @@ body {
     align-items: center;
     gap: 0.3rem;
     min-height: var(--touch-target);
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--primary);
-    text-decoration: none;
+    color: var(--accent);
 }
 .user-detail-link:hover {
     text-decoration: underline;
@@ -1323,8 +962,6 @@ body {
     list-style: none;
     margin: 0;
     padding: 0;
-    /* unclamped rows put ~1000px between name and price on wide screens */
-    max-width: 56rem;
 }
 
 .article-row {
@@ -1346,21 +983,21 @@ body {
 }
 
 .article-row__name {
-    font-size: 1.25rem;
+    font-size: 1rem;
     color: var(--text);
     /* article names are up to 255 chars */
     overflow-wrap: anywhere;
 }
 
 .article-row__price {
-    font-size: 1.25rem;
+    font-size: 1rem;
     color: var(--text);
     font-variant-numeric: tabular-nums;
 }
 
 .article-row--inactive {
-    opacity: 0.7;
-} /* 4.65:1 for the 1.25rem text */
+    opacity: 0.75;
+}
 
 /* only used on the search-results page */
 .article-card__price {
@@ -1372,37 +1009,27 @@ body {
 .tag-filter {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    margin: 2rem;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
 }
 
-/* :visited/:hover pin the color — the global a:visited rule otherwise wins */
-.tag-chip,
-.tag-chip:visited,
-.tag-chip:hover {
-    display: inline-block;
-    padding: 0.625rem;
-    margin: 0.5rem;
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.5rem 1rem;
     background: var(--componentBackgroundLight);
-    border: 0;
-    border-radius: var(--borderRadius);
+    border-radius: 999px;
     box-shadow: var(--level1);
-    font-size: 1rem;
-    font-weight: 400;
-    text-transform: none;
-    letter-spacing: 0;
+    font-size: 0.85rem;
     color: var(--text);
-    text-decoration: none;
 }
 .tag-chip:hover {
     box-shadow: var(--level2);
 }
-.tag-chip--active,
-.tag-chip--active:visited,
-.tag-chip--active:hover {
-    background: var(--buttonHighlightBackground);
-    color: var(--buttonHighlightFont);
+.tag-chip--active {
+    background: var(--accent);
+    color: var(--accentFont);
 }
 
 /* article-edit barcode/tag chips */
@@ -1435,25 +1062,6 @@ body {
     font-size: 0.85rem;
     padding: 0.5rem 0;
 }
-.chip__remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    /* 44px touch target; the red circle draws smaller via background-clip */
-    width: var(--touch-target);
-    height: var(--touch-target);
-    padding: 0.475rem;
-    background-clip: content-box;
-    border-radius: 50%;
-    background: var(--buttonRedBackground);
-    color: var(--buttonRedFont);
-    border: 0;
-    cursor: pointer;
-}
-.chip__remove svg {
-    width: 0.6rem;
-    height: 0.6rem;
-}
 .inline-form {
     display: contents;
 }
@@ -1463,21 +1071,8 @@ body {
     align-items: flex-end;
     gap: 0.5rem;
 }
-.inline-add__field input {
-    min-width: 0;
-}
 .inline-add__field {
-    flex: 1;
-}
-/* 0.65rem matches the input's height so the button bottom-aligns with it */
-.inline-add .btn {
-    padding: 0.65rem 0.75rem;
-    white-space: nowrap;
-}
-
-.barcode-section,
-.tag-section {
-    margin-top: 1rem;
+    flex: 1 1 9rem;
 }
 
 .banner--info {
@@ -1490,86 +1085,61 @@ body {
 .buy-tab {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .buy-tab__search {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    max-width: 30rem;
+    justify-content: flex-end;
+    gap: 0.5rem;
 }
 
-.buy-tab__search-input {
-    flex: 1;
-    padding: 0.5rem 0.75rem;
+.buy-tab__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: 0.6rem;
+}
+
+.buy-tab__tile-form {
+    display: grid;
+}
+
+.buy-tab__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 4.5rem;
+    padding: 0.75rem;
     background: var(--componentBackgroundLight);
     color: var(--text);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
-    font-size: 0.95rem;
-}
-
-.buy-tab__search-input::placeholder {
-    color: var(--textSubtile);
-}
-
-.buy-tab__pills {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    width: 100%;
-}
-
-.buy-tab__pill-form {
-    display: contents;
-}
-
-.buy-tab__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    /* a 255-char article name must not force page-level scroll */
-    max-width: 100%;
-    padding: 0.5rem 0.75rem;
-    min-height: var(--touch-target);
-    background: var(--componentBackgroundLight);
-    color: var(--buttonDefaultFont);
-    border: 0;
     border-radius: var(--borderRadius);
     box-shadow: var(--level1);
-    font-family: inherit;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    text-align: left;
     cursor: pointer;
-    white-space: nowrap;
 }
 
-.buy-tab__pill:hover {
+.buy-tab__tile:hover {
     box-shadow: var(--level2);
 }
 
-.buy-tab__pill-name {
+/* article names are up to 255 chars */
+.buy-tab__tile-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    font-weight: 500;
 }
 
-.buy-tab__pill-sep {
+.buy-tab__tile-price {
     color: var(--textSubtile);
-    font-weight: 400;
-}
-
-.buy-tab__pill-price {
     font-variant-numeric: tabular-nums;
-}
-
-/* hidden state set by the article-filter controller */
-.buy-tab__pill-form[hidden] {
-    display: none !important;
 }
 
 /* no-JS barcode fallback row (hidden by the controller when JS is alive) */
@@ -1584,15 +1154,12 @@ body {
 .buy-tab__scan input[type='text'] {
     flex: 1 1 8rem;
     min-width: 0;
-    width: 11rem;
-    padding: 0.4rem 0.6rem;
-    background: var(--componentBackgroundLight);
-    color: var(--text);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
 }
+
+/* hidden state set by the article-filter controller */
+.buy-tab__tile-form[hidden],
 .buy-tab__scan[hidden] {
-    display: none !important;
+    display: none;
 }
 
 /* ---------- search page ---------- */
@@ -1606,12 +1173,6 @@ body {
 }
 .search-section {
     margin-bottom: 1.5rem;
-}
-.search-section h2 {
-    font-size: 0.95rem;
-    margin-bottom: 0.5rem;
-    text-transform: none;
-    letter-spacing: 0;
 }
 .search-results {
     list-style: none;
@@ -1633,37 +1194,18 @@ body {
 }
 
 /* ---------- split-invoice ---------- */
-.split-invoice-wrapper {
-    max-width: 30em;
-    margin: 2rem auto;
-    padding: 0 1rem;
-}
-.split-invoice__title {
-    text-align: center;
-    text-transform: uppercase;
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--text);
-    margin: 0 0 1rem;
-}
-
 .split-invoice-help {
-    text-align: center;
     color: var(--textSubtile);
     font-size: 0.85rem;
-    margin: 0 0 1.5rem;
+    line-height: 1.4;
+    margin-bottom: 1rem;
 }
 
 .split-invoice-preview {
     text-align: center;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--text);
-    margin: 1rem 0 0;
-}
-
-.split-invoice-form {
-    display: block;
+    margin-top: 1rem;
 }
 
 /* invisible default submit: display:none still receives implicit Enter submission */
@@ -1675,10 +1217,9 @@ body {
 .split-invoice-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 1rem;
-    margin: 1rem 0;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
     align-items: center;
-    justify-content: center;
 }
 
 @media (max-width: 36em) {
@@ -1687,116 +1228,39 @@ body {
     }
 }
 
-/* lift the base clamp — it truncated the "Select recipient" label */
-.split-invoice-grid .split-invoice-pick {
-    max-width: none;
-}
-
 .split-invoice-conj {
     text-align: center;
-    color: var(--text);
-    font-size: 1rem;
+    color: var(--textSubtile);
+    font-size: 0.85rem;
 }
 .split-invoice-conj--block {
-    margin: 1rem 0;
+    margin: 0.75rem 0;
 }
 
-.split-invoice-input {
-    width: 100%;
-    padding: 0.5rem;
-    background: var(--componentBackgroundDark);
-    border: 1px solid var(--inputBorder);
-    border-radius: var(--borderRadius);
-    color: var(--text);
-    font-size: 0.889rem; /* >= 16px: avoid iOS zoom-on-focus */
-    font-family: inherit;
-}
-.split-invoice-input::placeholder {
-    color: var(--textSubtile);
-}
-
-/* native <select> dressed as the SPA's picker button */
-.split-invoice-pick {
-    appearance: none;
-    -webkit-appearance: none;
-    background: var(--componentBackgroundLight);
-    color: var(--buttonDefaultFont);
-    border: 0;
-    border-radius: var(--borderRadius);
-    padding: 0.5rem;
-    font-family: inherit;
-    font-size: 0.889rem; /* >= 16px: avoid iOS zoom-on-focus */
-    letter-spacing: 0;
-    text-transform: uppercase;
-    text-align: center;
-    text-align-last: center;
-    cursor: pointer;
-    width: 100%;
-    max-width: 10.5rem;
-    margin: 0 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.split-invoice-participants {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
+.split-invoice-participants,
 .split-invoice-participants-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
+    gap: 0.75rem;
 }
 .participants__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    width: 100%;
+    gap: 0.5rem;
 }
-.participants__row .split-invoice-pick {
-    margin: 0;
-}
+/* keep the picker first visually; the button precedes it in the DOM */
 .participants__remove {
-    background: var(--buttonCancelBackground);
-    color: var(--buttonCancelFont);
-    font-size: 1rem;
-    line-height: 1;
+    order: 1;
 }
-.participants__remove[hidden] {
-    display: none !important;
-}
-
-/* same chrome as the picker; the action is JS-only */
-.split-invoice-add {
-    background: var(--componentBackgroundLight);
-    color: var(--buttonDefaultFont);
-    border: 0;
-    border-radius: var(--borderRadius);
-    padding: 0.5rem;
-    font-family: inherit;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    cursor: pointer;
-    max-width: 190px;
-    width: 100%;
-    white-space: nowrap;
-}
-
-.split-invoice-actions {
-    margin: 2rem 0 0;
-    display: flex;
-    justify-content: center;
+.participants__row > select,
+.participants__row > .ts-wrapper {
+    flex: 1;
+    min-width: 0;
 }
 .row-error {
+    order: 2;
+    flex-basis: 100%;
     color: var(--redText);
     font-size: 0.8rem;
 }
@@ -1804,14 +1268,6 @@ body {
 /* ---------- metrics chart (Chart.js) ---------- */
 .metrics-chart {
     margin: 1.5rem 0;
-}
-.metrics-chart h2 {
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--textSubtile);
-    margin-bottom: 0.75rem;
 }
 .metrics-chart__canvas-wrap {
     position: relative;
@@ -1847,14 +1303,12 @@ body {
 }
 .kpi__label {
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--textSubtile);
-    margin-bottom: 0.15rem;
+    margin-bottom: 0.25rem;
 }
 .kpi__value {
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: 1.3rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--text);
 }
@@ -1913,9 +1367,7 @@ body {
 .metrics-table thead th {
     background: var(--mainBackground);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 .metrics-table tfoot th {
     background: var(--mainBackground);
@@ -1939,148 +1391,62 @@ body {
     margin-bottom: 1.5rem;
 }
 
-/* ---------- list gutter rail — kept at EOF to out-cascade the margin
-   shorthands declared above. Desktop only: at tablet width the rail pushed
-   pages off-center with a dead left band. ---------- */
-@media (min-width: 64em) {
-    .list-toolbar {
-        margin-left: 8rem;
-    }
-    .user-grid {
-        margin-left: 8rem;
-    }
-    .article-rows {
-        margin-left: 8rem;
-    }
-    /* without the shift, wrapping tag chips slide under the FAB and get click-blocked */
-    .tag-filter {
-        margin-left: 8rem;
-    }
+/* ---------- dropdowns ----------
+   Native <select>s, some enhanced by Tom Select (symfony/ux-autocomplete) into
+   searchable comboboxes. Both look like the text fields plus a chevron. The
+   doubled .ts-wrapper beats tom-select.default.css whatever the load order. */
+select,
+.ts-wrapper.ts-wrapper.single .ts-control {
+    appearance: none;
+    background:
+        linear-gradient(45deg, transparent 50%, var(--textSubtile) 50%) right
+            1rem center / 0.35rem 0.35rem no-repeat,
+        linear-gradient(-45deg, transparent 50%, var(--textSubtile) 50%) right
+            0.7rem center / 0.35rem 0.35rem no-repeat,
+        var(--componentBackgroundDark);
+    cursor: pointer;
 }
-
-/* ----------------------------------------------------------------------------
-   Tom Select (symfony/ux-autocomplete)
-
-   The recipient pickers are native <select>s enhanced into searchable
-   comboboxes. With JS off they stay plain selects (graceful fallback), so this
-   block only dresses the enhanced widget. Rules are scoped under .ts-wrapper so
-   they out-cascade tom-select.default.css whatever the asset load order, and
-   they lean on the existing theme custom properties for light/dark parity.
-   ---------------------------------------------------------------------------- */
-.ts-wrapper {
-    font-family: inherit;
-}
-.ts-wrapper .ts-control {
-    min-height: 0;
-    padding: 0.5rem 0.75rem;
-    background: var(--componentBackgroundLight);
+.ts-wrapper.ts-wrapper.single .ts-control {
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.5rem 1.75rem 0.5rem 0.75rem !important; /* vendor uses !important */
     border: 1px solid var(--inputBorder);
     border-radius: var(--borderRadius);
     box-shadow: none;
+}
+.ts-wrapper.ts-wrapper.single .ts-control::after,
+.ts-wrapper .clear-button {
+    display: none;
+}
+.ts-wrapper .ts-control,
+.ts-wrapper .ts-control input {
     color: var(--text);
     font-size: 0.889rem;
-    cursor: pointer;
 }
-.ts-wrapper .ts-control input,
-.ts-wrapper .ts-control .item {
-    color: var(--text);
+.ts-wrapper .ts-control input {
+    min-height: 0;
 }
-.ts-wrapper .ts-control input::placeholder {
-    color: var(--textSubtile);
+/* the vendor paints the open control white, also in dark mode */
+.ts-wrapper.ts-wrapper.single.input-active .ts-control {
+    background: var(--componentBackgroundDark) !important;
 }
 .ts-wrapper.focus .ts-control {
-    border-color: var(--inputBorder);
-    outline: 3px solid var(--primary);
-    outline-offset: 0;
-    box-shadow: none;
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
 }
 .ts-wrapper .ts-dropdown {
-    margin: 0.25rem 0 0;
+    margin: 0.4rem 0 0;
     background: var(--componentBackgroundDark);
     border: 1px solid var(--border);
     border-radius: var(--borderRadius);
-    box-shadow: var(--level1);
+    box-shadow: var(--level2);
     color: var(--text);
+    overflow: hidden;
 }
-.ts-wrapper .ts-dropdown .option,
-.ts-wrapper .ts-dropdown .no-results,
-.ts-wrapper .ts-dropdown .create {
-    color: var(--text);
+.ts-wrapper .ts-dropdown .option {
+    padding: 0.6rem 0.75rem;
 }
-.ts-wrapper .ts-dropdown .option.active,
 .ts-wrapper .ts-dropdown .active {
-    background: var(--componentBackgroundLight);
-    color: var(--text);
-}
-
-/* Tom Select copies the original <select>'s classes onto .ts-wrapper, so the
-   native field chrome lands on the wrapper. Strip it there and re-apply on the
-   inner control, keeping each picker's original placement/sizing intact. */
-.send-form .ts-wrapper.send-form__recipient,
-.split-invoice-pick.ts-wrapper {
-    padding: 0;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    overflow: visible;
-}
-/* The inner control is what the user sees; rebuild it to match the no-JS native
-   <select> button. Qualifying with .single lifts these past tom-select.default
-   .css's own `.ts-wrapper.single .ts-control` rules regardless of asset load
-   order — without it the selectors merely tie and the vendor gradient, inset
-   shadow and caret padding win. */
-.send-form .ts-wrapper.send-form__recipient.single .ts-control,
-.split-invoice-pick.ts-wrapper.single .ts-control {
-    /* tom-select reserves right padding for the (now hidden) caret and clear
-       button via these vars and a `!important` padding-right; zero them so the
-       max() collapses to a symmetric 0.75rem and the label stays centred. The
-       units matter: a unitless 0 makes max(<length>, <number>) invalid, which
-       silently resets padding-right to 0 — keep them as 0px. */
-    --ts-pr-caret: 0px;
-    --ts-pr-clear-button: 0px;
-    --ts-pr-min: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--componentBackgroundLight);
-    background-image: none;
-    border: 0;
-    color: var(--buttonDefaultFont);
-    /* the control is a flexbox: text-align centres the placeholder/typed query
-       inside the input, justify-content centres the chosen .item — together they
-       reproduce the native select's text-align-last: center */
-    justify-content: center;
-    text-align: center;
-    text-transform: uppercase;
-}
-/* the native selects have no clear affordance; tom-select's clear_button is
-   absolutely positioned at the right and would both break the centred-label look
-   and collide with longer names, so drop it */
-.send-form .ts-wrapper.send-form__recipient.single .clear-button,
-.split-invoice-pick.ts-wrapper.single .clear-button {
-    display: none;
-}
-/* matches each picker's native counterpart: the send recipient is a raised
-   button, the split pickers sit flat next to their participant rows */
-.send-form .ts-wrapper.send-form__recipient.single .ts-control {
-    box-shadow: var(--level1);
-}
-.split-invoice-pick.ts-wrapper.single .ts-control {
-    box-shadow: none;
-}
-/* tom-select draws a dropdown caret and reserves right padding for it; the
-   native selects use appearance:none and show none, so drop both and keep the
-   label optically centred */
-.send-form .ts-wrapper.send-form__recipient.single .ts-control::after,
-.split-invoice-pick.ts-wrapper.single .ts-control::after {
-    display: none;
-}
-/* the placeholder and typed query live in tom-select's inner <input>, which
-   doesn't inherit the control's casing — carry the button styling onto both it
-   and the selected item */
-.send-form .ts-wrapper.send-form__recipient.single .ts-control .item,
-.send-form .ts-wrapper.send-form__recipient.single .ts-control input,
-.split-invoice-pick.ts-wrapper.single .ts-control .item,
-.split-invoice-pick.ts-wrapper.single .ts-control input {
-    color: var(--buttonDefaultFont);
-    text-align: center;
-    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--accentFont);
 }

@@ -38,7 +38,6 @@ export default class extends Controller {
         const source = document.getElementById(this.dataIdValue);
         if (!source) return;
 
-        // days arrive newest-first; the SPA shows newest on the left, so no reverse
         let days;
         try {
             days = JSON.parse(source.textContent);
@@ -46,6 +45,7 @@ export default class extends Controller {
             return;
         }
         if (!Array.isArray(days) || days.length === 0) return;
+        days.reverse(); // arrives newest-first; time reads left to right
 
         const labels = days.map((d) => d.date);
 
@@ -53,6 +53,7 @@ export default class extends Controller {
         const greenText =
             css.getPropertyValue('--greenText').trim() || '#15803d';
         const redText = css.getPropertyValue('--redText').trim() || '#c62828';
+        const accent = css.getPropertyValue('--accent').trim() || '#1d5fa7';
         const text = css.getPropertyValue('--text').trim() || '#343434';
         const surface =
             css.getPropertyValue('--componentBackgroundLight').trim() || '#fff';
@@ -76,8 +77,8 @@ export default class extends Controller {
                       {
                           label: L.users,
                           data: days.map((d) => d.distinctUsers ?? 0),
-                          backgroundColor: greenText,
-                          borderColor: greenText,
+                          backgroundColor: accent,
+                          borderColor: accent,
                           categoryPercentage: 0.8,
                           barPercentage: 0.9,
                       },
@@ -144,7 +145,7 @@ export default class extends Controller {
                 },
                 scales: {
                     x: {
-                        grid: { color: grid },
+                        grid: { display: false },
                         ticks: { color: text, maxRotation: 0, autoSkip: true },
                     },
                     y: {

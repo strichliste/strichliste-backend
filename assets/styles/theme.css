@@ -47,21 +47,20 @@
    breakpoint is 48em, repeated inline across app.css */
 
 :focus-visible {
-    outline: 3px solid var(--primary);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
 }
 
-/* skip link, hidden until focused. Highlight-button colors, not --primary —
-   that inverts per theme and went white-on-white in dark mode. */
+/* skip link, hidden until focused */
 .skip-link {
     position: absolute;
     left: 0.5rem;
     top: -3rem;
     z-index: 1000;
     padding: 0.5rem 1rem;
-    background: var(--buttonHighlightBackground, #213440);
-    color: var(--buttonHighlightFont, #e8eaeb);
-    border-radius: var(--borderRadius, 4px);
+    background: var(--accent);
+    color: var(--accentFont);
+    border-radius: var(--borderRadius);
     transition: top 0.15s ease-in-out;
 }
 
@@ -99,12 +98,9 @@ main:focus {
 }
 
 html {
-    --borderRadius: 4px;
+    --borderRadius: 10px;
     /* 44px touch-target floor at the 112.5% root */
     --touch-target: 2.444rem;
-    /* round icon button diameter */
-    --fab-size: var(--touch-target);
-    --buttonDisabled: #bababa;
     --border: #e5e6e5;
     --componentBackgroundDark: #fff;
     --componentBackgroundLight: #fff;
@@ -119,15 +115,14 @@ html {
      3.78:1 on #fff, 3.40:1 on #f2f3f2. */
     --inputBorder: #7d848c;
     --headerBackground: #fff;
-    /* 3.34:1 against the #ffedf0 icon (1.4.11 needs >= 3:1) */
-    --buttonCancelBackground: #e2515e;
     /* accent tokens are per-theme so each clears 4.5:1 on its own surfaces */
     --greenText: #0a7029;
     --redText: #b00020;
     --buttonGreenFont: #0a7029;
     --buttonRedFont: #b00020;
-    --buttonHighlightFont: #e8eaeb;
-    --buttonHighlightBackground: #213440;
+    /* the one accent: primary buttons, active tabs, focus. AA on all surfaces */
+    --accent: #1d5fa7;
+    --accentFont: #fff;
     --buttonGreenBackground: #cbf5d7;
     --buttonRedBackground: #ffdce0;
     --buttonDefaultBackground: #fff;
@@ -137,11 +132,6 @@ html {
     --level2:
         0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2),
         0 1px 5px 0 rgba(0, 0, 0, 0.12);
-    --level3:
-        0 3px 4px 0 rgba(0, 0, 0, 0.14), 0 3px 3px -2px rgba(0, 0, 0, 0.2),
-        0 1px 8px 0 rgba(0, 0, 0, 0.12);
-    /* same on both themes: its background is a mid red in both */
-    --buttonCancelFont: #ffedf0;
     font-family: 'Inter', sans-serif;
 }
 
@@ -165,9 +155,8 @@ html {
         --greenText: #46d96a;
         --redText: #ff7d90;
         --headerBackground: #1d2832;
-        --buttonCancelBackground: #f54963;
-        --buttonHighlightFont: #353535;
-        --buttonHighlightBackground: #f2f3f2;
+        --accent: #8cc4f5;
+        --accentFont: #10202e;
         --buttonGreenBackground: #155949;
         --buttonRedBackground: #544052;
         --buttonGreenFont: #9be7ad;
@@ -182,7 +171,7 @@ html {
 *::before,
 *::after {
     box-sizing: border-box;
-    outline-color: var(--primary);
+    outline-color: var(--accent);
 }
 
 html {
@@ -196,14 +185,6 @@ html {
 label {
     display: block;
 }
-h1,
-h2,
-h3 {
-    /* mixed-case headings; uppercase only via explicit class */
-    text-transform: none;
-    font-weight: lighter;
-}
-
 button,
 input[type='reset'],
 input[type='button'],
@@ -294,7 +275,18 @@ textarea {
 input,
 select,
 textarea {
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0.5rem 0.75rem;
     font-size: 0.889rem;
+    background: var(--componentBackgroundDark);
+    border: 1px solid var(--inputBorder);
+    border-radius: var(--borderRadius);
+    color: var(--text);
+}
+input::placeholder {
+    color: var(--textSubtile);
+    opacity: 1;
 }
 select[multiple],
 textarea {
@@ -302,18 +294,13 @@ textarea {
 }
 input[type='checkbox'],
 input[type='radio'] {
-    width: 1rem;
-    height: 1rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    min-height: 0;
+    accent-color: var(--accent);
 }
 textarea {
     overflow: auto;
-}
-input {
-    padding: 0.5rem;
-    font-family: 'Inter', sans-serif;
-    width: 100%;
-    border-radius: 2px;
-    color: inherit;
 }
 input,
 button {
@@ -321,8 +308,6 @@ button {
     align-content: center;
 }
 
-a:visited,
-a:hover,
 a {
     text-decoration: none;
     color: var(--primary);
