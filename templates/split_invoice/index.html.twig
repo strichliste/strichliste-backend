@@ -3,8 +3,8 @@
 {% block title %}{{ 'split_invoice.title'|trans }} · Strichliste{% endblock %}
 
 {% block main %}
-    <div class="split-invoice-wrapper">
-        <h1 class="split-invoice__title">{{ 'split_invoice.title'|trans }}</h1>
+    <div class="page-narrow">
+        <twig:PageHeader title="{{ 'split_invoice.title'|trans }}" />
         <p class="split-invoice-help">{{ 'split_invoice.help'|trans }}</p>
 
         {# announced via the persistent live regions (flash controller) — a swapped-in
@@ -19,7 +19,7 @@
 
         <form
             method="post"
-            class="split-invoice-form"
+            class="card"
             data-controller="split-participants"
             data-split-participants-row-label-value="{{ 'split_invoice.participants.row_label'|trans }}"
             data-split-participants-remove-label-value="{{ 'split_invoice.participants.remove'|trans }}"
@@ -33,7 +33,6 @@
 
             <div class="split-invoice-grid">
                 <input
-                    class="split-invoice-input"
                     type="text"
                     inputmode="decimal"
                     id="amount"
@@ -63,7 +62,6 @@
             </div>
 
             <input
-                class="split-invoice-input"
                 type="text"
                 id="comment"
                 name="comment"
@@ -81,17 +79,18 @@
                         <li class="participants__row">
                             <button
                                 type="button"
-                                class="participants__remove"
+                                class="participants__remove remove-btn"
                                 data-action="split-participants#remove"
                                 aria-label="{{ 'split_invoice.participants.remove'|trans }}"
                                 hidden
                             >
-                                ×
+                                <twig:ux:icon name="close" aria-hidden="true" />
                             </button>
                             <select
                                 class="split-invoice-pick"
                                 name="participants[]"
                                 aria-label="{{ 'split_invoice.participants.row_label'|trans }} {{ idx + 1 }}"
+                                {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
                                 {% if rowErrors[idx] is defined %}
                                     aria-invalid="true" aria-describedby="participant-error-{{ idx }}"
                                 {% endif %}
@@ -114,16 +113,17 @@
                     <li class="participants__row">
                         <button
                             type="button"
-                            class="participants__remove"
+                            class="participants__remove remove-btn"
                             data-action="split-participants#remove"
                             aria-label="{{ 'split_invoice.participants.remove'|trans }}"
                         >
-                            ×
+                            <twig:ux:icon name="close" aria-hidden="true" />
                         </button>
                         <select
                             class="split-invoice-pick"
                             name="participants[]"
                             aria-label="{{ 'split_invoice.participants.row_label'|trans }}"
+                            {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
                         >
                             <option value="">{{ 'split_invoice.participants.empty_slot'|trans }}</option>
                             {% for u in users %}
@@ -139,7 +139,7 @@
                     type="submit"
                     name="add_row"
                     value="1"
-                    class="split-invoice-add"
+                    class="btn"
                     data-split-participants-target="add"
                     data-action="split-participants#add"
                 >
@@ -150,8 +150,8 @@
             {# JS-only per-head preview; the help line above carries the no-JS explanation #}
             <p class="split-invoice-preview" id="split-preview" data-split-participants-target="preview" hidden></p>
 
-            <div class="split-invoice-actions">
-                <twig:AcceptCheck label="{{ 'split_invoice.submit'|trans }}" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn--highlight">{{ 'split_invoice.submit'|trans }}</button>
             </div>
         </form>
     </div>

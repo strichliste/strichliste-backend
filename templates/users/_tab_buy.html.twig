@@ -17,7 +17,7 @@
             data-action="input->article-filter#filter"
             hidden
         />
-        <twig:CancelCircle href="{{ path('users_detail', {id: user.id}) }}" label="{{ 'common.close'|trans }}" />
+        <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.close'|trans }}</a>
     </div>
 
     <p class="visually-hidden" role="status" aria-live="polite" data-article-filter-target="status"></p>
@@ -38,21 +38,20 @@
     {% if buy.articles is empty %}
         <twig:EmptyState>{{ 'user.buy.picker.empty'|trans }}</twig:EmptyState>
     {% else %}
-        <div class="buy-tab__pills">
+        <div class="buy-tab__tiles">
             {% for a in buy.articles %}
                 <form
                     method="post"
                     action="{{ path('transactions_buy', {id: user.id}) }}"
-                    class="buy-tab__pill-form"
+                    class="buy-tab__tile-form"
                     data-article-filter-target="item"
                     data-article-name="{{ a.name|lower }}"
                 >
                     <input type="hidden" name="_token" value="{{ csrf_token('buy' ~ user.id) }}" />
                     <input type="hidden" name="articleId" value="{{ a.id }}" />
-                    <button type="submit" class="buy-tab__pill">
-                        <span class="buy-tab__pill-name">{{ a.name }}</span>
-                        <span class="buy-tab__pill-sep" aria-hidden="true">|</span>
-                        <span class="buy-tab__pill-price">{{ a.amount|currency_format(signed=false) }}</span>
+                    <button type="submit" class="buy-tab__tile">
+                        <span class="buy-tab__tile-name">{{ a.name }}</span>
+                        <span class="buy-tab__tile-price">{{ a.amount|currency_format(signed=false) }}</span>
                     </button>
                 </form>
             {% endfor %}

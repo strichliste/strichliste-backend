@@ -1,28 +1,21 @@
 {%- set form = send.transfer_form -%}
-{{ form_start(form, {action: path('transactions_transfer', {id: user.id}), attr: {class: 'send-form-wrap' }})
-}}
-<div class="send-form">
+<div class="card form-card">
+    {{ form_start(form, {action: path('transactions_transfer', {id: user.id}), attr: {class: 'send-form-wrap' }}) }}
+    <label for="{{ form.amount.vars.id }}">{{ 'transactions.amount_label'|trans }}</label>
     <input
-        class="send-form__amount"
         type="text"
         inputmode="decimal"
         name="{{ form.amount.vars.full_name }}"
         id="{{ form.amount.vars.id }}"
         placeholder="0.00"
-        value=""
-        aria-label="{{ 'transactions.amount_label'|trans }}"
     />
 
-    <span class="send-form__arrow" aria-hidden="true">
-        <twig:ux:icon name="arrow-right" />
-    </span>
-
+    <label for="{{ form.recipient.vars.id }}">{{ 'transactions.transfer.recipient_label'|trans }}</label>
     <select
         class="send-form__recipient"
         name="{{ form.recipient.vars.full_name }}"
         id="{{ form.recipient.vars.id }}"
         required
-        aria-label="{{ 'transactions.transfer.recipient_label'|trans }}"
         {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
     >
         <option value="">{{ 'transactions.transfer.recipient_placeholder'|trans }}</option>
@@ -31,19 +24,19 @@
         {%- endfor -%}
     </select>
 
-    <twig:AcceptCheck label="{{ 'transactions.transfer.submit'|trans }}" />
+    <label for="{{ form.comment.vars.id }}">{{ 'transactions.comment_label'|trans }}</label>
+    <input
+        type="text"
+        name="{{ form.comment.vars.full_name }}"
+        id="{{ form.comment.vars.id }}"
+        maxlength="255"
+        placeholder="{{ 'transactions.transfer.notes_placeholder'|trans }}"
+    />
+
+    <div class="form-actions">
+        <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.cancel'|trans }}</a>
+        <button type="submit" class="btn btn--highlight">{{ 'transactions.transfer.submit'|trans }}</button>
+    </div>
+    {{ form_widget(form._token) }}
+    {{ form_end(form, {render_rest: false}) }}
 </div>
-
-<input
-    class="send-form__notes"
-    type="text"
-    name="{{ form.comment.vars.full_name }}"
-    id="{{ form.comment.vars.id }}"
-    maxlength="255"
-    placeholder="{{ 'transactions.transfer.notes_placeholder'|trans }}"
-    aria-label="{{ 'transactions.comment_label'|trans }}"
-    value=""
-/>
-
-{{ form_widget(form._token) }}
-{{ form_end(form, {render_rest: false}) }}

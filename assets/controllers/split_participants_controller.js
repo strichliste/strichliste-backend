@@ -18,12 +18,16 @@ export default class extends Controller {
         this.onInput = () => this.updatePreview();
         this.element.addEventListener('input', this.onInput);
         this.element.addEventListener('change', this.onInput);
+        // rows get their Tom Select after us; relabel once each one exists
+        this.onPicker = () => this.refresh();
+        this.element.addEventListener('autocomplete:connect', this.onPicker);
         this.updatePreview();
     }
 
     disconnect() {
         this.element.removeEventListener('input', this.onInput);
         this.element.removeEventListener('change', this.onInput);
+        this.element.removeEventListener('autocomplete:connect', this.onPicker);
     }
 
     add(event) {
@@ -33,11 +37,9 @@ export default class extends Controller {
         this.listTarget.appendChild(frag);
         this.refresh();
         this.updatePreview();
-        const rows = this.rows();
-        const select = rows[rows.length - 1]?.querySelector(
-            '.split-invoice-pick',
-        );
-        if (select) select.focus();
+        const row = this.rows().at(-1);
+        // wait a frame: Stimulus enhances the inserted select asynchronously
+        requestAnimationFrame(() => this.pickIn(row)?.focus());
     }
 
     remove(event) {
@@ -54,10 +56,18 @@ export default class extends Controller {
         this.updatePreview();
 
         const focusTarget =
-            prev?.querySelector('.split-invoice-pick') ||
-            next?.querySelector('.split-invoice-pick') ||
+            this.pickIn(prev) ||
+            this.pickIn(next) ||
             (this.hasAddTarget ? this.addTarget : null);
         if (focusTarget) focusTarget.focus();
+    }
+
+    // the focusable picker: Tom Select's input, or the plain select without it
+    pickIn(row) {
+        return (
+            row?.querySelector('.ts-control input') ||
+            row?.querySelector('select')
+        );
     }
 
     rows() {
@@ -74,7 +84,7 @@ export default class extends Controller {
             .replace(',', '.');
         const total = Number.parseFloat(raw);
         const people = this.rows().filter(
-            (r) => r.querySelector('.split-invoice-pick')?.value,
+            (r) => r.querySelector('select')?.value,
         ).length;
         if (!Number.isFinite(total) || total <= 0 || people === 0) {
             this.previewTarget.hidden = true;
@@ -102,13 +112,10 @@ export default class extends Controller {
                         `${this.removeLabelValue} ${i + 1}`,
                     );
             }
-            const select = row.querySelector('.split-invoice-pick');
-            if (select && this.hasRowLabelValue) {
-                select.setAttribute(
-                    'aria-label',
-                    `${this.rowLabelValue} ${i + 1}`,
-                );
-            }
+            if (!this.hasRowLabelValue) return;
+            row.querySelectorAll('select, .ts-control input').forEach((el) =>
+                el.setAttribute('aria-label', `${this.rowLabelValue} ${i + 1}`),
+            );
         });
     }
 }

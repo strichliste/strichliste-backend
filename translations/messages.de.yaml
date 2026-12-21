@@ -30,6 +30,7 @@ user:
     inactive:
         title: Inaktive Benutzer
     list:
+        heading: Benutzer
         empty_title: Noch keine Benutzer
         empty_active: Lege einen neuen Benutzer an, um loszulegen.
         empty_inactive: Keine inaktiven Benutzer.
@@ -83,6 +84,9 @@ transactions:
     amount_label: Betrag
     comment_label: Kommentar (optional)
     custom_amount: Eigener Betrag
+    date:
+        today: 'Heute %time%'
+        yesterday: 'Gestern %time%'
     step_disabled_help: Ein Button ist deaktiviert, wenn er das Guthaben über eine konfigurierte Grenze schieben würde.
     history:
         title: 'Transaktionen · %name%'
@@ -91,9 +95,11 @@ transactions:
         count_other: '%count% Transaktionen'
     deposit:
         title: Einzahlen
+        label: Einzahlung
         submit: Einzahlen
     dispense:
         title: Auszahlen
+        label: Auszahlung
         submit: Auszahlen
     transfer:
         recipient_label: Empfänger
@@ -239,6 +245,7 @@ errors:
 
 articles:
     list:
+        heading: Artikel
         title:
             active: Aktive Artikel
             inactive: Inaktive Artikel

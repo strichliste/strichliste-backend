@@ -1,4 +1,5 @@
-{#- clicking the active tab links back to the no-tab state -#}
+{#- clicking the active tab links back to deposit/withdraw; an explicit unknown tab keeps article.autoOpen from
+    reopening the buy tab -#}
 {%-
     set tabs = [
         {key: 'send',   gated: showSendTab},
@@ -10,7 +11,7 @@
 
 <nav class="user-tabs" aria-label="{{ 'user.detail.tabs_aria'|trans }}">
     {% for tab in tabs|filter(t => t.gated) %}
-        {%- set href = path('users_detail', tab.key == activeTab ? {id: user.id} : {id: user.id, tab: tab.key}) -%}
+        {%- set href = path('users_detail', tab.key == activeTab ? {id: user.id, tab: 'none'} : {id: user.id, tab: tab.key}) -%}
         <a href="{{ href }}" {% if activeTab == tab.key %}aria-current="page"{% endif %}>
             {# static names so ux-icons inlines the SVG at compile time #}
             {% if tab.key == 'send' %}

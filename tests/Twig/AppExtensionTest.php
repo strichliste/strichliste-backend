@@ -57,6 +57,15 @@ class AppExtensionTest extends TestCase
         self::assertSame('+$25.77', $this->makeExtension()->currencyFormat(2577, '$'));
     }
 
+    public function testConfiguredDateUnderstandsMomentTokens(): void
+    {
+        $date = new \DateTimeImmutable('2026-03-07 15:04:05');
+        $format = fn (string $f) => new AppExtension(new SettingsService(['i18n' => ['dateFormat' => $f]]))->configuredDate($date);
+
+        self::assertSame('2026-03-07 15:04:05', $format('YYYY-MM-DD HH:mm:ss'));
+        self::assertSame('7.3.26 3:04 PM', $format('D.M.YY h:mm A'));
+    }
+
     /**
      * @return iterable<string, array{int|null, string}>
      */

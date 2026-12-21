@@ -30,6 +30,7 @@ user:
     inactive:
         title: Inactive users
     list:
+        heading: Users
         empty_title: No users yet
         empty_active: Create a new user to get started.
         empty_inactive: No inactive users.
@@ -72,7 +73,7 @@ user:
         picker:
             empty: No active articles. Add one first.
         search_label: Search for article or scan barcode
-        search_placeholder: search for article
+        search_placeholder: Search for article
         results_label: matching articles
         no_results_label: No matching articles
         success: 'Bought %article%.'
@@ -83,6 +84,9 @@ transactions:
     amount_label: Amount
     comment_label: Comment (optional)
     custom_amount: Custom amount
+    date:
+        today: 'Today %time%'
+        yesterday: 'Yesterday %time%'
     step_disabled_help: A button is disabled when it would push the balance past a configured boundary.
     history:
         title: 'Transactions · %name%'
@@ -91,9 +95,11 @@ transactions:
         count_other: '%count% transactions'
     deposit:
         title: Deposit
+        label: Deposit
         submit: Deposit
     dispense:
         title: Withdraw
+        label: Withdrawal
         submit: Withdraw
     transfer:
         recipient_label: Recipient
@@ -212,15 +218,15 @@ split_invoice:
     help: The amount is split evenly between everyone listed; each share is booked as owed to the payer. The payer can be on the list too — their own share simply stays with them.
     preview: '≈ %share% per person'
     fields:
-        amount_placeholder: amount
-        comment_placeholder: comment
-        recipient_placeholder: select recipient
+        amount_placeholder: Amount
+        comment_placeholder: Comment
+        recipient_placeholder: Select recipient
         with: with
         and: and
     participants:
-        empty_slot: select participant
+        empty_slot: Select participant
         row_label: Participant
-        add: add participant
+        add: Add participant
         remove: Remove participant
     submit: Submit
     flash:
@@ -239,6 +245,7 @@ errors:
 
 articles:
     list:
+        heading: Articles
         title:
             active: Active articles
             inactive: Inactive articles
