@@ -576,24 +576,15 @@ Run with `php bin/console …` — inside Docker:
 
 | Command | Purpose |
 | --- | --- |
-| `app:import <file>` | Import a **strichliste 1** `database.sqlite`. **Wipes the target database first** (all existing users, transactions *and* articles are deleted) — only run it on a fresh install. Imports users + transactions; strichliste 1 had no articles, so the product list is re-entered by hand. |
 | `app:user:status <user> <true\|false>` | Enable/disable an account by name or id. |
 | `app:user:cleanup --days/--months/--years [--minBalance --maxBalance --confirm]` | Bulk-disable accounts inactive for longer than the interval (optionally only within a balance range). |
 | `app:retire-data --days/--months/--years [--confirm]` | **Delete** transactions older than the interval — the data-privacy lever. Check your bookkeeping retention duties first. |
-| `app:ldapimport --host … --bindDn … --baseDn …` | Create/update users from an LDAP directory (cron-able). Note: needs the `symfony/ldap` package, which is a dev dependency — for production use run `composer require symfony/ldap` (the Docker image ships the `ldap` PHP extension). |
 | `cache:clear` | Apply `strichliste.yaml` changes (bare metal; the Docker entrypoint does this on boot). |
 | `doctrine:migrations:migrate` | Apply schema migrations (automatic in Docker). |
 
-Importing into Docker — the file must be inside the container:
-
-```bash
-docker compose cp database.sqlite app:/tmp/old.sqlite
-docker compose exec app php bin/console app:import /tmp/old.sqlite
-```
-
-There is **no CSV / paper-list importer**. The practical route is a
-small shell loop over the API: `POST /api/user` per member, then
-`POST /api/user/{id}/transaction` with the opening balance.
+To set up accounts from a CSV or paper list, use `POST /api/user` for
+each member, then `POST /api/user/{id}/transaction` for each nonzero
+opening balance.
 
 Data export: see the backup commands in the README (SQL dump / SQLite
 file), or read everything as JSON via the API.
