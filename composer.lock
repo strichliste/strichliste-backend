@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d2948354b07e89241c092de3fb29327",
+    "content-hash": "e2106bc69047c1163620b0cffd71fb9f",
     "packages": [
         {
             "name": "composer/semver",
@@ -11168,85 +11168,6 @@
                 }
             ],
             "time": "2026-12-15T18:50:07+00:00"
-        },
-        {
-            "name": "symfony/ldap",
-            "version": "v8.2.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/ldap.git",
-                "reference": "6aacab20c533ac37da5a678b08c48c942e10feae"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ldap/zipball/6aacab20c533ac37da5a678b08c48c942e10feae",
-                "reference": "6aacab20c533ac37da5a678b08c48c942e10feae",
-                "shasum": ""
-            },
-            "require": {
-                "ext-ldap": "*",
-                "php": ">=8.4.1",
-                "symfony/options-resolver": "^7.4|^8.0"
-            },
-            "conflict": {
-                "symfony/security-core": "<8.0"
-            },
-            "require-dev": {
-                "symfony/password-hasher": "^7.4|^8.0",
-                "symfony/security-core": "^8.0",
-                "symfony/security-http": "^7.4|^8.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Ldap\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Charles Sarrazin",
-                    "email": "charles@sarraz.in"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides a LDAP client for PHP on top of PHP's ldap extension",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "active-directory",
-                "ldap"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/ldap/tree/v8.2.1"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-12-09T22:47:44+00:00"
         },
         {
             "name": "symfony/maker-bundle",

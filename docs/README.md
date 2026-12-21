@@ -28,5 +28,5 @@ See `Config.md` for the parameter reference.
 
 ## Commands
 
-CLI commands (import, cleanup, status) live under `src/Command/`. See
-`Commands.md` for usage.
+The commands for user status, account cleanup and transaction retention
+live under `src/Command/`. See [Commands.md](Commands.md) for usage.

@@ -176,8 +176,8 @@ docker run -d --restart unless-stopped \
 
 ### Reusing an existing database
 
-Already running strichliste and want to keep your data? You do **not**
-need an import step — point the app at the old database and start it.
+To reuse a **strichliste 2** database, point the app at it and start it.
+The older strichliste 1 schema is incompatible with these migrations.
 The schema migrations are written to be safe to run on a populated
 database (they detect an existing schema and skip it), so the entrypoint
 brings an old database up to the current version on first boot.
@@ -211,11 +211,6 @@ brings an old database up to the current version on first boot.
 is not transactional, so a forward migration that fails halfway cannot
 roll itself back. The pre-migration backup is your only safety net (see
 the backup one-liners below).
-
-Coming from the much older **strichliste 1** (different schema)? That one
-*does* need a conversion: `php bin/console app:import old.sqlite`. It
-**replaces** all current data and refuses to run against a non-empty
-database without `--force`.
 
 ### Backup, upgrades, rollback
 
