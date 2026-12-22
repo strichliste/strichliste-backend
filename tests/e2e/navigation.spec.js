@@ -88,7 +88,9 @@ test.describe('navigation, search and metrics', () => {
         );
     });
 
-    test('every page has the same width', async ({ page }) => {
+    test('every page has the same width and title position', async ({
+        page,
+    }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await createUser(page, uniqueName('width'));
         const user = new URL(page.url()).pathname;
@@ -113,7 +115,20 @@ test.describe('navigation, search and metrics', () => {
                         .filter((box) => box.height > 0);
                     const left = Math.min(...boxes.map((box) => box.left));
                     const right = Math.max(...boxes.map((box) => box.right));
-                    return `${Math.round(left)}-${Math.round(right)}`;
+                    const title = main
+                        .querySelector('h1')
+                        .getBoundingClientRect();
+                    const content = main
+                        .querySelector('.page-header, .user-hero')
+                        .nextElementSibling.getBoundingClientRect();
+                    return [
+                        left,
+                        right,
+                        title.top + title.height / 2,
+                        content.top,
+                    ]
+                        .map(Math.round)
+                        .join(' ');
                 }),
             );
         }

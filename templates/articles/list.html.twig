@@ -4,6 +4,16 @@
 
 {% block main %}
     <twig:PageHeader title="{{ 'articles.list.heading'|trans }}">
+        <twig:block name="nav">
+            <nav class="tabs" aria-label="{{ 'articles.list.filter_aria'|trans }}">
+                <a href="{{ path('articles_active') }}" {% if active %}aria-current="page"{% endif %}
+                    >{{ 'articles.list.title.active'|trans }}</a
+                >
+                <a href="{{ path('articles_inactive') }}" {% if not active %}aria-current="page"{% endif %}
+                    >{{ 'articles.list.title.inactive'|trans }}</a
+                >
+            </nav>
+        </twig:block>
         <twig:block name="actions">
             {% if active %}
                 <a class="btn btn--highlight" href="{{ path('articles_create') }}"
@@ -12,15 +22,6 @@
             {% endif %}
         </twig:block>
     </twig:PageHeader>
-
-    <nav class="tabs" aria-label="{{ 'articles.list.filter_aria'|trans }}">
-        <a href="{{ path('articles_active') }}" {% if active %}aria-current="page"{% endif %}
-            >{{ 'articles.list.title.active'|trans }}</a
-        >
-        <a href="{{ path('articles_inactive') }}" {% if not active %}aria-current="page"{% endif %}
-            >{{ 'articles.list.title.inactive'|trans }}</a
-        >
-    </nav>
 
     {% if tags is not empty %}
         <div class="tag-filter">
