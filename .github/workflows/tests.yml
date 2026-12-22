@@ -38,6 +38,36 @@ jobs:
       - run: php bin/console lint:yaml config translations
       - run: php bin/console lint:container
 
+  static:
+    name: static (phpstan, php-cs-fixer, prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: ctype, iconv, json, intl, pdo_sqlite
+          coverage: none
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-php8.5-composer-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: vendor/bin/php-cs-fixer fix --dry-run --diff
+      - run: npm run format:check
+
   phpunit:
     name: phpunit (${{ matrix.db }}, php ${{ matrix.php }})
     runs-on: ubuntu-latest
