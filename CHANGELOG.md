@@ -2,6 +2,11 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- Docker images are also built for arm64 (Raspberry Pi), with a `3` tag for the latest 3.x. `compose.image.yaml` runs them without a checkout or build.
+- Fix the Docker container not starting after an update from 2.x (`Class "App\Command\ImportCommand" not found`).
+
 ## [3.0.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.1) (2026-12-22)
 
 **Check your scripts**

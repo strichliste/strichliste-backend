@@ -274,7 +274,7 @@ php -S 127.0.0.1:8000 -t public   # or: symfony serve
 ## Running in production / installation
 
 > The short version: **use Docker**, set two values in `.env`, run one
-> command. The [README](README.md#run-with-docker-recommended) is the
+> command. The [README](README.md#run-with-docker-build-it-yourself) is the
 > full operations manual (TLS options, every knob, backup & restore,
 > upgrades, rollback); this section is the orientation.
 
@@ -347,9 +347,8 @@ Good to know, day 2:
   uncomment the memory-limit and `num_threads` knobs in
   `compose.prod.yaml`. Disk usage is the database plus ≤ 60 MB of
   rotated logs.
-- **There is no prebuilt image on a registry** — NAS/Portainer users
-  build with `docker build --target frankenphp_prod` and push to their
-  own registry (mind the baked-`.env` warning above).
+- **Prebuilt images** are at `ghcr.io/strichliste/strichliste-backend`
+  (amd64 and arm64). `compose.image.yaml` runs them without a checkout.
 - **Getting data out** (migration away, audits): the README backup
   commands give you a plain SQL dump or a single SQLite file, and
   everything is also readable as JSON via `/api/*`. There is no
@@ -471,7 +470,7 @@ Applying changes:
 - **Docker**: bind-mount your copy into the `app` service — the
   entrypoint recompiles the cache on every boot, so a restart applies
   it. See README →
-  ["Settings without rebuilding"](README.md#run-with-docker-recommended)
+  ["Settings without rebuilding"](README.md#run-with-docker-build-it-yourself)
   for the exact snippet and **which compose file to put it in** (your
   own extra file — not `compose.override.yaml`, which is dev-only).
 

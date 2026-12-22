@@ -23,20 +23,46 @@ The previous standalone React SPA (`strichliste-web-frontend/`) has been
 removed; its README and roadmap are preserved under `../specs/_archive/`
 for historical reference.
 
-## Run with Docker (recommended)
+## Run the published image
+
+Every release is published as `ghcr.io/strichliste/strichliste-backend` for
+amd64 and arm64 (Raspberry Pi 4/5 with a 64-bit OS). In an empty folder:
+
+```
+curl -fLo compose.yaml https://raw.githubusercontent.com/strichliste/strichliste-backend/master/compose.image.yaml
+echo "APP_SECRET=$(openssl rand -hex 32)" > .env
+docker compose up -d --wait
+```
+
+Open **`https://localhost`** and accept the certificate warning once. Data is
+stored in SQLite, in the `app_var` volume. To use another database, set
+`DATABASE_URL` in `.env`. `SERVER_NAME`, `HTTP_PORT` and `HTTPS_PORT` work there
+too.
+
+To update, [back up](#backup-upgrades-rollback) and run:
+
+```
+docker compose pull && docker compose up -d --wait
+```
+
+This stays on version 3. Set `STRICHLISTE_VERSION=3.0` in `.env` to pin it
+further.
+
+## Run with Docker (build it yourself)
 
 The container setup follows
 [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker):
 [FrankenPHP](https://frankenphp.dev/) (PHP 8.5, Caddy) running Symfony
 in **worker mode** — the app boots once and stays resident — plus
 Postgres 16. There is one `Dockerfile` with a dev and a prod stage, and
-three compose files:
+these compose files:
 
 | File | Role |
 | --- | --- |
 | `compose.yaml` | Base: `app` (FrankenPHP) + `database` (Postgres). |
 | `compose.override.yaml` | Dev override, picked up automatically: source bind-mounted, worker restarts on file changes, Xdebug available, Postgres reachable from the host on `127.0.0.1:5433`. |
 | `compose.prod.yaml` | Prod override: baked image, compiled assets and warmed cache. |
+| `compose.image.yaml` | Standalone: runs the published image, see above. |
 
 Requires a reasonably current Docker (Engine 25+ with Compose v2.30+ —
 any recent Docker Desktop or `docker-ce` qualifies).

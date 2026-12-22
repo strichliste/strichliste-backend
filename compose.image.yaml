@@ -1,0 +1,36 @@
+# Runs the published image. No git checkout and no build needed.
+# Save this file as compose.yaml in an empty folder, then:
+#   echo "APP_SECRET=$(openssl rand -hex 32)" > .env
+#   docker compose up -d --wait
+name: strichliste
+
+services:
+  app:
+    image: ghcr.io/strichliste/strichliste-backend:${STRICHLISTE_VERSION:-3}
+    restart: unless-stopped
+    environment:
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      # localhost = self-signed, real hostname = Let's Encrypt, ":80" = plain HTTP
+      SERVER_NAME: ${SERVER_NAME:-localhost}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/var/data.db}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      # holds the SQLite database
+      - app_var:/app/var
+      - caddy_data:/data
+      - caddy_config:/config
+      # your own settings:
+      # - ./strichliste.yaml:/app/config/strichliste.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  app_var:
+  caddy_data:
+  caddy_config:

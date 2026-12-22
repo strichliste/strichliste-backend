@@ -15,7 +15,9 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		fi
 
 		# config/strichliste.yaml is compiled into the container cache — recompile
-		# so a bind-mounted copy is honored.
+		# so a bind-mounted copy is honored. var/ outlives upgrades, and a cache from
+		# another version can keep the console from booting, so delete it first.
+		rm -rf var/cache/*
 		php bin/console cache:clear >/dev/null
 	fi
 
