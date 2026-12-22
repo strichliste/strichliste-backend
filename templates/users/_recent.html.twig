@@ -19,7 +19,7 @@
             <twig:ux:icon name="history" class="user-detail-link__icon" aria-hidden="true" />
             {{ 'user.detail.view_all'|trans }}
         </a>
-        <a href="{{ path('metrics_user', {id: user.id}) }}" class="user-detail-link">
+        <a href="{{ path('statistics_user', {id: user.id}) }}" class="user-detail-link">
             <twig:ux:icon name="chart" class="user-detail-link__icon" aria-hidden="true" />
             {{ 'user.detail.metrics'|trans }}
         </a>

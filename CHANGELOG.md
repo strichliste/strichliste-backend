@@ -2,6 +2,11 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.1.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.1) (2026-12-22)
+
+- Prometheus metrics moved from `/metrics/prometheus` to `/metrics`, the Prometheus default. If you already scrape them, remove `metrics_path` from your `prometheus.yml`.
+- The metrics page is now called Statistics and lives at `/statistics`. While Prometheus is off, `/metrics` still leads there. The JSON API did not change.
+
 ## [3.1.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.0) (2026-12-22)
 
 - Titles and content start at the same position on every page.

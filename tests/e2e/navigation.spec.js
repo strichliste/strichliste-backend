@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createUser, uniqueName } from './helpers.js';
 
-test.describe('navigation, search and metrics', () => {
+test.describe('navigation, search and statistics', () => {
     test('header nav reaches every section', async ({ page }) => {
         await page.goto('/user/active');
         await page
@@ -18,9 +18,9 @@ test.describe('navigation, search and metrics', () => {
         ).toBeVisible();
         await page
             .getByRole('navigation', { name: 'Main navigation' })
-            .getByRole('link', { name: 'Metrics' })
+            .getByRole('link', { name: 'Statistics' })
             .click();
-        await expect(page).toHaveURL(/metrics/);
+        await expect(page).toHaveURL(/statistics$/);
     });
 
     test('header search finds users and articles', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('navigation, search and metrics', () => {
         ).toBeVisible();
     });
 
-    test('metrics pages render KPIs, charts fall back to tables, top sellers listed', async ({
+    test('statistics pages render KPIs, charts fall back to tables, top sellers listed', async ({
         page,
     }) => {
         const name = uniqueName('metric');
@@ -59,7 +59,7 @@ test.describe('navigation, search and metrics', () => {
         await page.getByRole('link', { name: 'Buy article' }).click();
         await page.getByRole('button', { name: /Beer/ }).click();
 
-        await page.goto('/metrics');
+        await page.goto('/statistics');
         await expect(page.locator('.kpi')).toHaveCount(3);
         await expect(
             page.getByRole('heading', { name: /Top sellers/ }),
@@ -70,10 +70,10 @@ test.describe('navigation, search and metrics', () => {
 
         await page.goto('/user/active');
         await page.getByRole('link', { name: name }).click();
-        await page.getByRole('link', { name: 'My metrics' }).click();
+        await page.getByRole('link', { name: 'My statistics' }).click();
         await expect(
             page.getByRole('heading', {
-                name: new RegExp(`Metrics · ${name}`),
+                name: new RegExp(`Statistics · ${name}`),
             }),
         ).toBeVisible();
         await expect(
@@ -105,7 +105,7 @@ test.describe('navigation, search and metrics', () => {
             '/articles/add',
             '/articles/1/edit',
             '/split-invoice',
-            '/metrics',
+            '/statistics',
         ]) {
             await page.goto(path);
             edges.add(

@@ -47,7 +47,7 @@ parameters:
             idleTimeout: '%env(int:STRICHLISTE_COMMON_IDLE_TIMEOUT)%' # Time in ms
 
         metrics:
-            prometheus: '%env(bool:STRICHLISTE_METRICS_PROMETHEUS)%' # true serves /metrics/prometheus, without a login
+            prometheus: '%env(bool:STRICHLISTE_METRICS_PROMETHEUS)%' # true serves Prometheus metrics at /metrics, without a login
 
         paypal:
             enabled: '%env(bool:STRICHLISTE_PAYPAL_ENABLED)%'

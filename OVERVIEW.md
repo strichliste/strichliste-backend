@@ -61,7 +61,7 @@ everything below it is for the people who set things up.
   person knows this as "LAN/VPN only"; it's also spelled out below).
 - **The money is play-pretend until you reconcile it.** Pressing
   "deposit 10 €" does not check that 10 € went into the cash box. The
-  metrics page shows the sum of all balances so the treasurer can
+  statistics page shows the sum of all balances so the treasurer can
   compare books against the box. The same applies to PayPal top-ups:
   strichliste credits the account when the member returns from PayPal,
   but it cannot verify the payment really completed — check your PayPal
@@ -92,7 +92,7 @@ everything below it is for the people who set things up.
   production setup from the README on the box by the fridge, LAN-only,
   set up the nightly backup and show me a restore, set
   `account.boundary.lower` to the value the board picked, leave
-  `payment.undo.delete` off, and show me the metrics page."*
+  `payment.undo.delete` off, and show me the statistics page."*
 
 ---
 
@@ -124,9 +124,9 @@ everything below it is for the people who set things up.
   shows each person's share before you submit. Include each member
   once. Include the payer if they owe a share. The first rows get
   any remaining cents.
-- **Statistics** — a metrics page for the whole system (sum of all
+- **Statistics** — a page for the whole system (sum of all
   balances for cash-box reconciliation, transaction volume, top
-  articles, activity charts) and a personal metrics page per user.
+  articles, activity charts) and a personal one per user.
 - **PayPal top-up** *(optional)* — users can settle their balance via
   paypal.me-style payment links, with a configurable percentage fee
   passed on to the payer. (A convenience link, not a verified payment
@@ -157,7 +157,7 @@ process serves two faces:
 
 1. **The web UI** — server-rendered Twig pages at the user-facing
    routes (`/`, `/user/active`, `/user/{id}`, `/articles`,
-   `/split-invoice`, `/metrics`, `/search-results`). This is the
+   `/split-invoice`, `/statistics`, `/search-results`). This is the
    primary interface, designed for a wall-mounted kiosk:
    - It is **fully operable without JavaScript** — every action is a
      real HTML form, so it stays usable on old donated tablets.
@@ -199,7 +199,7 @@ served at `/api/doc` (Swagger UI) and `/api/doc.json`.
 
 | Path | What lives there |
 | --- | --- |
-| `src/Controller/Ui/` | The Twig UI controllers (users, articles, transactions, split invoice, metrics, search, PayPal). |
+| `src/Controller/Ui/` | The Twig UI controllers (users, articles, transactions, split invoice, statistics, search, PayPal). |
 | `src/Controller/Api/` | The frozen JSON API controllers, one per resource. |
 | `src/Service/` | Business logic shared by both: `TransactionService` (balance math, boundaries, undo, locking), `UserService`, `ArticleService`, `MetricsService`, `SettingsService`, `MoneyParser`. |
 | `src/Entity/` + `src/Repository/` | Doctrine entities (User, Article, Transaction, Barcode, ArticleTag) and queries. |
@@ -460,12 +460,12 @@ idle return to the user list); the OS side is yours:
 
 ## Prometheus metrics
 
-Set `metrics.prometheus` to `true`, then add this to `prometheus.yml`:
+Set `metrics.prometheus` to `true`, then add this to `prometheus.yml`.
+The path is Prometheus' default, `/metrics`:
 
 ```yaml
 scrape_configs:
   - job_name: strichliste
-    metrics_path: /metrics/prometheus
     static_configs:
       - targets: ["your-server:8080"]
 ```
@@ -547,7 +547,7 @@ Two recurring datatypes:
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `prometheus` | bool | `false` | Serves [Prometheus metrics](#prometheus-metrics) at `/metrics/prometheus`. There is no login, so everyone in your network can read them. |
+| `prometheus` | bool | `false` | Serves [Prometheus metrics](#prometheus-metrics) at `/metrics`. There is no login, so everyone in your network can read them. |
 
 ### `paypal`
 

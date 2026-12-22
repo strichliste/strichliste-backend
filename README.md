@@ -7,7 +7,7 @@ strichliste ([ʃtʀɪçˈlɪstə], German word for tally sheet) is a tool to rep
 This repository is a **single Symfony 8.2 application** that serves:
 
 - **The UI** as server-rendered Twig pages at the real user-facing routes
-  (`/`, `/user/active`, `/user/{id}`, `/articles/*`, `/split-invoice`, `/metrics`,
+  (`/`, `/user/active`, `/user/{id}`, `/articles/*`, `/split-invoice`, `/statistics`,
   `/search-results`, `/settings`). The UI is the **primary** way to use
   the application — it is operable without JavaScript (kiosk-grade
   progressive enhancement via Symfony UX: Turbo, Stimulus, twig-component).

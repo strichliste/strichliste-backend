@@ -22,11 +22,12 @@ class PrometheusController extends AbstractController
     }
 
     // no user names in here: Prometheus would keep everybody's habits for a long time
-    #[Route('/metrics/prometheus', name: 'metrics_prometheus', methods: ['GET'])]
+    #[Route('/metrics', name: 'metrics_prometheus', methods: ['GET'])]
     public function __invoke(): Response
     {
         if (!$this->settings->getOrDefault('metrics.prometheus', false)) {
-            throw $this->createNotFoundException();
+            // the statistics page used to live here
+            return $this->redirectToRoute('statistics_global');
         }
 
         $since = $this->userService->getStaleDateTime();

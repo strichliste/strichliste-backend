@@ -12,10 +12,10 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class PrometheusTest extends AbstractApplicationTestCase
 {
-    public function testIsOffByDefault(): void
+    public function testIsOffByDefaultAndLeadsToTheStatistics(): void
     {
-        $this->client->request('GET', '/metrics/prometheus');
-        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/metrics');
+        self::assertResponseRedirects('/statistics');
     }
 
     public function testMetrics(): void
@@ -45,7 +45,7 @@ class PrometheusTest extends AbstractApplicationTestCase
         $alice->setBalance(700);
         $em->flush();
 
-        $this->client->request('GET', '/metrics/prometheus');
+        $this->client->request('GET', '/metrics');
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
         $body = (string) $this->client->getResponse()->getContent();
