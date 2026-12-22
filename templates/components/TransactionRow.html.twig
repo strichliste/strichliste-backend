@@ -32,7 +32,7 @@
                 {% elseif day == 'yesterday'|date('Y-m-d') %}
                 {{ 'transactions.date.yesterday'|trans({'%time%': tx.created|date('H:i')}) }}
             {% else %}
-                {{ tx.created|configured_date }}
+                {{ tx.created|date(configured_date_format()) }}
             {% endif %}
         </time>
         {% if deletable and ownerUserId %}

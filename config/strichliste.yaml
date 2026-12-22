@@ -19,7 +19,7 @@ parameters:
 
         i18n:
             dateFormat: 'YYYY-MM-DD HH:mm:ss'
-            timezone: 'auto'
+            timezone: 'auto' # e.g. 'Europe/Berlin'; auto = server timezone (UTC in Docker)
             language: 'en'
             currency:
                 name: 'Euro'

@@ -35,7 +35,7 @@ is a valid paypal account.
 | field      | datatype | default    | description |
 |------------|----------|------------|-------------|
 | dateFormat | string   | YYYY-MM-DD HH:mm:ss | Date format for transactions older than yesterday (moment.js tokens) |
-| timezone   | string   | auto       | Timezone    |
+| timezone   | string   | auto       | Timezone for times shown in the UI, e.g. `Europe/Berlin`. `auto` uses the server's PHP timezone, which is UTC in Docker. The daily metrics are still grouped by server day. |
 | language   | string   | en         | Language    |
 
 ####  currency:

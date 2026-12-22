@@ -2,8 +2,11 @@
 
 namespace App\Tests\Controller\Ui;
 
+use App\Entity\Transaction;
+use App\Entity\User;
 use App\Service\SettingsService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
+use Doctrine\ORM\EntityManagerInterface;
 
 class UserDetailTest extends AbstractApplicationTestCase
 {
@@ -33,5 +36,28 @@ class UserDetailTest extends AbstractApplicationTestCase
         $this->client->disableReboot();
         $crawler = $this->client->click($crawler->filter('.user-tabs a[aria-current]')->link());
         $this->assertCount(1, $crawler->filter('.step-card'));
+    }
+
+    public function testTimesAreShownInTheConfiguredTimezone(): void
+    {
+        $settings = static::getContainer()->getParameter('strichliste');
+        $settings['i18n']['timezone'] = 'Pacific/Kiritimati'; // UTC+14, no DST
+        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+
+        $userId = $this->createUserDb('Timezone');
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $now = new \DateTime();
+        foreach ([$now, new \DateTime('2026-01-01 12:00:00 UTC')] as $created) {
+            $created->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+            $tx = new Transaction()->setUser($em->find(User::class, $userId))->setAmount(100)->setCreated($created);
+            $em->persist($tx);
+        }
+        $em->flush();
+
+        $crawler = $this->client->request('GET', '/user/'.$userId);
+        $text = $crawler->filter('.transaction-list')->text();
+        $local = (clone $now)->setTimezone(new \DateTimeZone('Pacific/Kiritimati'));
+        $this->assertStringContainsString('Today '.$local->format('H:i'), $text);
+        $this->assertStringContainsString('2026-01-02 02:00:00', $text);
     }
 }

@@ -69,16 +69,16 @@ class AppExtension
 
     // i18n.dateFormat uses moment.js tokens (YYYY-MM-DD HH:mm:ss), kept from the old frontend
     // ponytail: no [literal] escapes; add them if someone needs text in the format
-    #[AsTwigFilter('configured_date')]
-    public function configuredDate(\DateTimeInterface $date): string
+    #[AsTwigFunction('configured_date_format')]
+    public function configuredDateFormat(): string
     {
-        return $date->format(strtr((string) $this->settings->getOrDefault('i18n.dateFormat', 'YYYY-MM-DD HH:mm:ss'), [
+        return strtr((string) $this->settings->getOrDefault('i18n.dateFormat', 'YYYY-MM-DD HH:mm:ss'), [
             'YYYY' => 'Y', 'YY' => 'y',
             'MMMM' => 'F', 'MMM' => 'M', 'MM' => 'm', 'M' => 'n',
             'DD' => 'd', 'D' => 'j',
             'HH' => 'H', 'H' => 'G', 'hh' => 'h', 'h' => 'g',
             'mm' => 'i', 'ss' => 's', 'A' => 'A', 'a' => 'a',
-        ]));
+        ]);
     }
 
     #[AsTwigFilter('balance_class')]

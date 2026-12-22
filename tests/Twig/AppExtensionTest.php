@@ -60,7 +60,7 @@ class AppExtensionTest extends TestCase
     public function testConfiguredDateUnderstandsMomentTokens(): void
     {
         $date = new \DateTimeImmutable('2026-03-07 15:04:05');
-        $format = fn (string $f) => new AppExtension(new SettingsService(['i18n' => ['dateFormat' => $f]]))->configuredDate($date);
+        $format = fn (string $f) => $date->format(new AppExtension(new SettingsService(['i18n' => ['dateFormat' => $f]]))->configuredDateFormat());
 
         self::assertSame('2026-03-07 15:04:05', $format('YYYY-MM-DD HH:mm:ss'));
         self::assertSame('7.3.26 3:04 PM', $format('D.M.YY h:mm A'));
