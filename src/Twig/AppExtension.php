@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Service\SettingsService;
+use Composer\InstalledVersions;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
@@ -79,6 +80,13 @@ class AppExtension
             'HH' => 'H', 'H' => 'G', 'hh' => 'h', 'h' => 'g',
             'mm' => 'i', 'ss' => 's', 'A' => 'A', 'a' => 'a',
         ]);
+    }
+
+    // releases set it at build time, a checkout shows its branch
+    #[AsTwigFunction('app_version')]
+    public function appVersion(): string
+    {
+        return InstalledVersions::getRootPackage()['pretty_version'];
     }
 
     #[AsTwigFilter('balance_class')]

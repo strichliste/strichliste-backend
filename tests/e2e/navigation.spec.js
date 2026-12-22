@@ -81,6 +81,13 @@ test.describe('navigation, search and metrics', () => {
         ).toBeVisible();
     });
 
+    test('footer shows the version', async ({ page }) => {
+        await page.goto('/user/active');
+        await expect(page.locator('.app-footer')).toContainText(
+            /strichliste v\S+/,
+        );
+    });
+
     test('every page has the same width', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await createUser(page, uniqueName('width'));

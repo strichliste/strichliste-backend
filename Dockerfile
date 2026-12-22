@@ -79,10 +79,13 @@ RUN composer install --no-cache --prefer-dist --no-dev --no-autoloader --no-scri
 # Copy sources
 COPY --link --exclude=frankenphp/ . ./
 
+# shown in the footer; the release workflow passes the tag
+ARG VERSION=dev-local
+
 # post-install-cmd runs importmap:install, which downloads the gitignored assets/vendor JS.
 RUN <<-EOF
 	mkdir -p var/cache var/log
-	composer dump-autoload --classmap-authoritative --no-dev
+	COMPOSER_ROOT_VERSION="$VERSION" composer install --no-cache --no-dev --classmap-authoritative --no-scripts --no-progress
 	composer dump-env prod
 	composer run-script --no-dev post-install-cmd
 	php bin/console asset-map:compile

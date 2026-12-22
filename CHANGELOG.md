@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.0.3](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.3) (2026-12-22)
+
+- The footer shows the installed version.
+
 ## [3.0.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.2) (2026-12-22)
 
 - Much easier Docker install: download one `docker-compose.yml` and run `docker compose up -d`. No checkout, no build.
