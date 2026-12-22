@@ -2,22 +2,27 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## [Unreleased](https://github.com/strichliste/strichliste-backend/compare/v2.3.0...master)
+## [3.0.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.0) (2026-12-22)
 
 **Before you update**
 
 - The import commands for strichliste 1 and LDAP are gone. ([#153](https://github.com/strichliste/strichliste-backend/pull/153))
 - API: changing the price of a purchased article keeps its ID. Only renaming it creates a new article. ([0578f64](https://github.com/strichliste/strichliste-backend/commit/0578f64))
+- Pressing Enter in the custom amount field no longer books anything. Tap **+** or **−** instead. ([f5a4310](https://github.com/strichliste/strichliste-backend/commit/f5a4310))
 
 **New**
 
 - Cleaner, more consistent UI on desktop and phone. The buy tab shows the most bought articles first. ([#154](https://github.com/strichliste/strichliste-backend/pull/154))
 - Times can be shown in your own timezone with `i18n.timezone`. ([492711c](https://github.com/strichliste/strichliste-backend/commit/492711c))
 - The UI now uses the `i18n.dateFormat` setting. ([#154](https://github.com/strichliste/strichliste-backend/pull/154))
+- After a booking, you see a receipt with an Undo button. You can buy several articles in a row without leaving the page. ([f5a4310](https://github.com/strichliste/strichliste-backend/commit/f5a4310))
+- Find users by typing part of their name in the header, including inactive ones. ([f5a4310](https://github.com/strichliste/strichliste-backend/commit/f5a4310))
+- Split invoice shows everyone's exact share before you submit. ([f5a4310](https://github.com/strichliste/strichliste-backend/commit/f5a4310))
 
 **Fixed**
 
 - Clearer wording when splitting an invoice, and history links open the right article. ([d8f46f7](https://github.com/strichliste/strichliste-backend/commit/d8f46f7))
+- Error messages name the limit you hit, and a failed transfer keeps what you typed. ([f5a4310](https://github.com/strichliste/strichliste-backend/commit/f5a4310))
 - Renaming an old version of an article no longer crashes. ([0578f64](https://github.com/strichliste/strichliste-backend/commit/0578f64))
 
 ## [2.3.0](https://github.com/strichliste/strichliste-backend/releases/tag/v2.3.0) (2026-12-21)
