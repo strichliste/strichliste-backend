@@ -9,8 +9,8 @@ use App\Form\EditArticleType;
 use App\Repository\ArticleRepository;
 use App\Repository\TagRepository;
 use App\Repository\TransactionRepository;
+use App\Service\ArticleService;
 use App\Service\MoneyParser;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,9 +26,8 @@ class ArticleController extends AbstractController
         private readonly ArticleRepository $articleRepository,
         private readonly TagRepository $tagRepository,
         private readonly TransactionRepository $transactionRepository,
-        private readonly EntityManagerInterface $em,
         private readonly TranslatorInterface $translator,
-        private readonly \App\Service\ArticleService $articleService,
+        private readonly ArticleService $articleService,
     ) {
     }
 
@@ -66,7 +65,7 @@ class ArticleController extends AbstractController
         $articles = $qb->getQuery()->getResult();
         usort($articles, fn (Article $a, Article $b) => strnatcasecmp($a->getName() ?? '', $b->getName() ?? ''));
 
-        $allTags = $this->tagRepository->findAll();
+        $allTags = $this->tagRepository->findAllWithUsage();
         usort($allTags, fn (Tag $a, Tag $b) => $b->getUsageCount() <=> $a->getUsageCount());
 
         $total = count($articles);
@@ -94,11 +93,7 @@ class ArticleController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
-            $article = new Article();
-            $article->setName(trim((string) $data['name']));
-            $article->setAmount(MoneyParser::majorToCents((float) $data['amount']));
-            $this->em->persist($article);
-            $this->em->flush();
+            $article = $this->articleService->create(trim((string) $data['name']), MoneyParser::majorToCents((float) $data['amount']));
             $this->addFlash('success', $this->translator->trans('articles.create.success'));
 
             return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);

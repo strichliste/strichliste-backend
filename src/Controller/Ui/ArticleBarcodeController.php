@@ -3,9 +3,9 @@
 namespace App\Controller\Ui;
 
 use App\Entity\Article;
-use App\Entity\Barcode;
-use App\Repository\BarcodeRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Exception\ArticleBarcodeAlreadyExistsException;
+use App\Exception\BarcodeNotFoundException;
+use App\Service\ArticleService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,8 +15,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class ArticleBarcodeController extends AbstractController
 {
     public function __construct(
-        private readonly BarcodeRepository $barcodeRepository,
-        private readonly EntityManagerInterface $em,
+        private readonly ArticleService $articleService,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -37,21 +36,14 @@ class ArticleBarcodeController extends AbstractController
             return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        $existing = $this->barcodeRepository->findByBarcode($code);
-        if ($existing) {
+        try {
+            $this->articleService->addBarcode($article, $code);
+            $this->addFlash('success', $this->translator->trans('articles.barcodes.added'));
+        } catch (ArticleBarcodeAlreadyExistsException $e) {
             $this->addFlash('error', $this->translator->trans('articles.barcodes.errors.taken', [
-                '%other%' => $existing->getArticle()->getName(),
+                '%other%' => $e->barcode->getArticle()->getName(),
             ]));
-
-            return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
-
-        $barcode = new Barcode($code);
-        $barcode->setArticle($article);
-        $this->em->persist($barcode);
-        $this->em->flush();
-
-        $this->addFlash('success', $this->translator->trans('articles.barcodes.added'));
 
         return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
     }
@@ -63,11 +55,11 @@ class ArticleBarcodeController extends AbstractController
             return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        $barcode = $this->barcodeRepository->find($bid);
-        if ($barcode && $barcode->getArticle()->getId() === $article->getId()) {
-            $this->em->remove($barcode);
-            $this->em->flush();
+        try {
+            $this->articleService->removeBarcode($article, $bid);
             $this->addFlash('success', $this->translator->trans('articles.barcodes.removed'));
+        } catch (BarcodeNotFoundException) {
+            // already removed, e.g. from another tab
         }
 
         return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);

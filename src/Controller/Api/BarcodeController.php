@@ -7,12 +7,11 @@ use App\Dto\Api\Article as ArticleDto;
 use App\Dto\Api\Barcode as BarcodeDto;
 use App\Entity\Article;
 use App\Entity\Barcode;
-use App\Exception\ArticleBarcodeAlreadyExistsException;
 use App\Exception\ArticleInactiveException;
 use App\Exception\BarcodeNotFoundException;
-use App\Repository\BarcodeRepository;
 use App\Serializer\ArticleSerializer;
 use App\Serializer\BarcodeSerializer;
+use App\Service\ArticleService;
 use Doctrine\ORM\EntityManagerInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -126,22 +125,13 @@ class BarcodeController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function addArticleBarcode(Article $article, #[MapRequestPayload] AddBarcodeDto $dto, ArticleSerializer $articleSerializer, EntityManagerInterface $entityManager, BarcodeRepository $barcodeRepository): ArticleDto
+    public function addArticleBarcode(Article $article, #[MapRequestPayload] AddBarcodeDto $dto, ArticleSerializer $articleSerializer, ArticleService $articleService): ArticleDto
     {
         if (!$article->isActive()) {
             throw new ArticleInactiveException($article);
         }
 
-        $existingBarcode = $barcodeRepository->findByBarcode($dto->barcode);
-        if ($existingBarcode) {
-            throw new ArticleBarcodeAlreadyExistsException($existingBarcode);
-        }
-
-        $newBarcode = new Barcode($dto->barcode);
-        $article->addBarcode($newBarcode);
-
-        $entityManager->persist($article);
-        $entityManager->flush();
+        $articleService->addBarcode($article, $dto->barcode);
 
         return $articleSerializer->serialize($article);
     }
@@ -160,15 +150,9 @@ class BarcodeController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function deleteArticleBarcode(Article $article, int $barcodeId, ArticleSerializer $articleSerializer, EntityManagerInterface $entityManager): ArticleDto
+    public function deleteArticleBarcode(Article $article, int $barcodeId, ArticleSerializer $articleSerializer, ArticleService $articleService): ArticleDto
     {
-        $existingBarcode = $entityManager->getRepository(Barcode::class)->find($barcodeId);
-        if (!$existingBarcode || $existingBarcode->getArticle()->getId() !== $article->getId()) {
-            throw new BarcodeNotFoundException($barcodeId);
-        }
-
-        $entityManager->remove($existingBarcode);
-        $entityManager->flush();
+        $articleService->removeBarcode($article, $barcodeId);
 
         return $articleSerializer->serialize($article);
     }

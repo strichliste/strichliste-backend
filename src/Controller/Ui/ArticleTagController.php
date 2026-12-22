@@ -3,10 +3,9 @@
 namespace App\Controller\Ui;
 
 use App\Entity\Article;
-use App\Entity\ArticleTag;
-use App\Entity\Tag;
-use App\Repository\TagRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Exception\ArticleTagAlreadyExistsException;
+use App\Exception\TagNotFoundException;
+use App\Service\ArticleService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,8 +15,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class ArticleTagController extends AbstractController
 {
     public function __construct(
-        private readonly TagRepository $tagRepository,
-        private readonly EntityManagerInterface $em,
+        private readonly ArticleService $articleService,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -36,23 +34,12 @@ class ArticleTagController extends AbstractController
             return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        $tag = $this->tagRepository->findByTag($name);
-        if (!$tag) {
-            $tag = new Tag($name);
-            $this->em->persist($tag);
-        }
-
-        if ($article->hasTag($tag)) {
+        try {
+            $this->articleService->addTag($article, $name);
+            $this->addFlash('success', $this->translator->trans('articles.tags.added'));
+        } catch (ArticleTagAlreadyExistsException) {
             $this->addFlash('error', $this->translator->trans('articles.tags.errors.already_attached'));
-
-            return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
-
-        $article->addTag($tag);
-        $this->em->persist($article);
-        $this->em->flush();
-
-        $this->addFlash('success', $this->translator->trans('articles.tags.added'));
 
         return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
     }
@@ -64,31 +51,11 @@ class ArticleTagController extends AbstractController
             return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        $tag = $this->tagRepository->find($tid);
-        if ($tag) {
-            // one tx + fresh COUNT so two concurrent removers can't both delete the tag
-            $tagId = $tag->getId();
-            $this->em->wrapInTransaction(function () use ($article, $tag, $tagId) {
-                foreach ($article->getArticleTags() as $articleTag) {
-                    if ($articleTag->getTag()->getId() === $tagId) {
-                        $this->em->remove($articleTag);
-                        break;
-                    }
-                }
-                $this->em->flush();
-
-                $remaining = (int) $this->em->createQueryBuilder()
-                    ->select('COUNT(at.id)')
-                    ->from(ArticleTag::class, 'at')
-                    ->where('at.tag = :tag')
-                    ->setParameter('tag', $tag)
-                    ->getQuery()->getSingleScalarResult();
-                if (0 === $remaining) {
-                    $this->em->remove($tag);
-                    $this->em->flush();
-                }
-            });
+        try {
+            $this->articleService->removeTag($article, $tid);
             $this->addFlash('success', $this->translator->trans('articles.tags.removed'));
+        } catch (TagNotFoundException) {
+            // already removed, e.g. from another tab
         }
 
         return $this->redirectToRoute('articles_edit', ['id' => $article->getId()], Response::HTTP_SEE_OTHER);

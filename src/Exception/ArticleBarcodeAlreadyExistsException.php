@@ -6,7 +6,7 @@ use App\Entity\Barcode;
 
 class ArticleBarcodeAlreadyExistsException extends ApiException
 {
-    public function __construct(Barcode $barcode)
+    public function __construct(public readonly Barcode $barcode)
     {
         $article = $barcode->getArticle();
 

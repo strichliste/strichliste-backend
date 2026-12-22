@@ -8,11 +8,11 @@ use App\Dto\Api\Tag as TagDto;
 use App\Entity\Article;
 use App\Entity\ArticleTag;
 use App\Entity\Tag;
-use App\Exception\ArticleTagAlreadyExistsException;
 use App\Exception\TagNotFoundException;
 use App\Repository\TagRepository;
 use App\Serializer\ArticleSerializer;
 use App\Serializer\TagSerializer;
+use App\Service\ArticleService;
 use Doctrine\ORM\EntityManagerInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -43,9 +43,9 @@ class TagController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function listTags(EntityManagerInterface $entityManager): array
+    public function listTags(TagRepository $tagRepository): array
     {
-        $tags = $entityManager->getRepository(Tag::class)->findAll();
+        $tags = $tagRepository->findAllWithUsage();
 
         usort($tags, fn (Tag $a, Tag $b) => ($b->getUsageCount() <=> $a->getUsageCount())
                 ?: ($b->getCreated() <=> $a->getCreated())
@@ -129,22 +129,9 @@ class TagController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function addArticleTag(Article $article, #[MapRequestPayload] AddTagDto $dto, ArticleSerializer $articleSerializer, EntityManagerInterface $entityManager, TagRepository $tagRepository): ArticleDto
+    public function addArticleTag(Article $article, #[MapRequestPayload] AddTagDto $dto, ArticleSerializer $articleSerializer, ArticleService $articleService): ArticleDto
     {
-        $newTag = new Tag($dto->tag);
-        $existingTag = $tagRepository->findByTag($dto->tag);
-        if ($existingTag) {
-            if ($article->hasTag($existingTag)) {
-                throw new ArticleTagAlreadyExistsException($article, $existingTag);
-            }
-
-            $newTag = $existingTag;
-        }
-
-        $article->addTag($newTag);
-
-        $entityManager->persist($article);
-        $entityManager->flush();
+        $articleService->addTag($article, $dto->tag);
 
         return $articleSerializer->serialize($article);
     }
@@ -163,23 +150,9 @@ class TagController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function deleteArticleTag(Article $article, int $tagId, ArticleSerializer $articleSerializer, EntityManagerInterface $entityManager): ArticleDto
+    public function deleteArticleTag(Article $article, int $tagId, ArticleSerializer $articleSerializer, ArticleService $articleService): ArticleDto
     {
-        $articleTag = $entityManager->getRepository(ArticleTag::class)->findOneBy(['article' => $article, 'tag' => $tagId]);
-        if (!$articleTag) {
-            throw new TagNotFoundException($tagId);
-        }
-
-        $entityManager->wrapInTransaction(function () use ($entityManager, $articleTag) {
-            $entityManager->remove($articleTag);
-
-            $tag = $articleTag->getTag();
-            if (1 === $tag->getUsageCount()) {
-                $entityManager->remove($tag);
-            }
-
-            $entityManager->flush();
-        });
+        $articleService->removeTag($article, $tagId);
 
         return $articleSerializer->serialize($article);
     }

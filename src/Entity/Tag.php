@@ -18,7 +18,7 @@ class Tag
     private ?int $id = null;
 
     /** @var Collection<int, ArticleTag> */
-    #[ORM\OneToMany(targetEntity: ArticleTag::class, mappedBy: 'tag', cascade: ['persist', 'remove'], fetch: 'EAGER')]
+    #[ORM\OneToMany(targetEntity: ArticleTag::class, mappedBy: 'tag', cascade: ['persist', 'remove'])]
     private Collection $articleTags;
 
     #[ORM\Column(type: 'datetime')]

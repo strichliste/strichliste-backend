@@ -3,6 +3,15 @@
 namespace App\Service;
 
 use App\Entity\Article;
+use App\Entity\ArticleTag;
+use App\Entity\Barcode;
+use App\Entity\Tag;
+use App\Exception\ArticleBarcodeAlreadyExistsException;
+use App\Exception\ArticleTagAlreadyExistsException;
+use App\Exception\BarcodeNotFoundException;
+use App\Exception\TagNotFoundException;
+use App\Repository\BarcodeRepository;
+use App\Repository\TagRepository;
 use App\Repository\TransactionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -10,6 +19,8 @@ class ArticleService
 {
     public function __construct(
         private readonly TransactionRepository $transactionRepository,
+        private readonly TagRepository $tagRepository,
+        private readonly BarcodeRepository $barcodeRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -79,16 +90,79 @@ class ArticleService
         return $article;
     }
 
-    /**
-     * Build a new (unpersisted) article. Input is validated upstream by
-     * {@see \App\Dto\Api\WriteArticleDto}; `$amountCents` is raw integer cents.
-     */
     public function create(string $name, int $amountCents): Article
     {
-        $article = new Article();
-        $article->setName($name);
-        $article->setAmount($amountCents);
+        $article = new Article()->setName($name)->setAmount($amountCents);
+        $this->entityManager->persist($article);
+        $this->entityManager->flush();
 
         return $article;
+    }
+
+    /**
+     * @throws ArticleTagAlreadyExistsException
+     */
+    public function addTag(Article $article, string $name): void
+    {
+        $tag = $this->tagRepository->findByTag($name);
+        if ($tag && $article->hasTag($tag)) {
+            throw new ArticleTagAlreadyExistsException($article, $tag);
+        }
+
+        $article->addTag($tag ?? new Tag($name));
+        $this->entityManager->flush();
+    }
+
+    /**
+     * Also deletes the tag itself once no article uses it.
+     *
+     * @throws TagNotFoundException
+     */
+    public function removeTag(Article $article, int $tagId): void
+    {
+        $repository = $this->entityManager->getRepository(ArticleTag::class);
+        $articleTag = $repository->findOneBy(['article' => $article, 'tag' => $tagId]);
+        if (!$articleTag) {
+            throw new TagNotFoundException($tagId);
+        }
+
+        $this->entityManager->wrapInTransaction(function () use ($repository, $articleTag) {
+            $tag = $articleTag->getTag();
+            $this->entityManager->remove($articleTag);
+            $this->entityManager->flush();
+
+            // count in the database: a loaded collection can miss a concurrent change
+            if (0 === $repository->count(['tag' => $tag])) {
+                $this->entityManager->remove($tag);
+            }
+        });
+    }
+
+    /**
+     * @throws ArticleBarcodeAlreadyExistsException
+     */
+    public function addBarcode(Article $article, string $code): void
+    {
+        $existing = $this->barcodeRepository->findByBarcode($code);
+        if ($existing) {
+            throw new ArticleBarcodeAlreadyExistsException($existing);
+        }
+
+        $article->addBarcode(new Barcode($code));
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @throws BarcodeNotFoundException
+     */
+    public function removeBarcode(Article $article, int $barcodeId): void
+    {
+        $barcode = $this->barcodeRepository->findOneBy(['id' => $barcodeId, 'article' => $article]);
+        if (!$barcode) {
+            throw new BarcodeNotFoundException($barcodeId);
+        }
+
+        $this->entityManager->remove($barcode);
+        $this->entityManager->flush();
     }
 }

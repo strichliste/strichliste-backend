@@ -19,6 +19,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
@@ -41,60 +42,92 @@ class UserController extends AbstractController
     #[Route('/user/{id}', name: 'users_detail', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function detail(User $user, Request $request): Response
     {
-        $showSend = $this->settings->getOrDefault('payment.transactions.enabled', true) && !$user->isDisabled();
-        $showBuy = $this->settings->getOrDefault('article.enabled', true) && !$user->isDisabled();
+        $tabs = $this->enabledTabs($user);
         $tab = $request->query->getString('tab', $this->settings->getOrDefault('article.autoOpen', false) ? 'buy' : 'cash');
-        $cash = [
+        if (!($tabs[$tab] ?? false)) {
+            $tab = $tabs['cash'] ? 'cash' : ($tabs['buy'] ? 'buy' : null);
+        }
+
+        $recent = $this->transactionService->recentFor($user);
+        $receiptId = $this->takeFlash($request, 'receipt');
+        $draft = $this->takeFlash($request, 'transaction_draft');
+
+        return $this->render('users/detail.html.twig', [
+            'user' => $user,
+            'tabs' => $tabs,
+            'activeTab' => $tab,
+            'recentTransactions' => $recent,
+            'receipt' => array_find($recent, static fn ($row) => $row['tx']->getId() === $receiptId),
+            'draft' => $draft && $draft['user'] === $user->getId() && $draft['tab'] === $tab ? $draft : [],
+        ] + $this->tabData($user, $tab));
+    }
+
+    /**
+     * @return array<string, bool> in display order
+     */
+    private function enabledTabs(User $user): array
+    {
+        $active = !$user->isDisabled();
+
+        return [
+            'cash' => $active && in_array(true, $this->cashSettings(), true),
+            'buy' => $active && $this->settings->getOrDefault('article.enabled', true),
+            'send' => $active && $this->settings->getOrDefault('payment.transactions.enabled', true),
+            'edit' => true,
+            'paypal' => $active && $this->settings->getOrDefault('paypal.enabled', false),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed> what the template of the open tab needs
+     */
+    private function tabData(User $user, ?string $tab): array
+    {
+        return match ($tab) {
+            'cash' => ['cash' => $this->cashSettings() + [
+                'deposit' => $this->cashSteps($user, 'deposit'),
+                'dispense' => $this->cashSteps($user, 'dispense'),
+                'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
+            ]],
+            // no limit: a capped picker would make articles beyond the cap unpurchasable
+            'buy' => ['buy' => [
+                'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
+            ]],
+            'send' => ['transferForm' => $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView()],
+            'edit' => ['editForm' => $this->createEditForm($user)->createView()],
+            default => [],
+        };
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    private function cashSettings(): array
+    {
+        return [
             'deposit_enabled' => (bool) $this->settings->getOrDefault('payment.deposit.enabled', true),
             'deposit_custom' => (bool) $this->settings->getOrDefault('payment.deposit.custom', true),
             'dispense_enabled' => (bool) $this->settings->getOrDefault('payment.dispense.enabled', true),
             'dispense_custom' => (bool) $this->settings->getOrDefault('payment.dispense.custom', true),
         ];
-        $showCash = !$user->isDisabled() && in_array(true, $cash, true);
-        $showPaypal = $this->settings->getOrDefault('paypal.enabled', false) && !$user->isDisabled();
-        $enabledTabs = ['edit' => true, 'send' => $showSend, 'buy' => $showBuy, 'cash' => $showCash, 'paypal' => $showPaypal];
-        if (!($enabledTabs[$tab] ?? false)) {
-            $tab = $showCash ? 'cash' : ($showBuy ? 'buy' : null);
-        }
+    }
 
-        $editForm = null;
-        if ('edit' === $tab) {
-            $editForm = $this->createForm(EditUserType::class, [
-                'name' => $user->getName(),
-                'email' => $user->getEmail(),
-                'isDisabled' => $user->isDisabled(),
-            ])->createView();
-        }
-
-        // no limit: a capped picker would make articles beyond the cap unpurchasable
-        $buyData = 'buy' === $tab ? [
-            'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
-        ] : null;
-
-        $recent = $this->transactionService->recentFor($user);
+    private function takeFlash(Request $request, string $type): mixed
+    {
         $session = $request->getSession();
-        $flashes = $session instanceof FlashBagAwareSessionInterface ? $session->getFlashBag() : null;
-        $receiptId = $flashes?->get('receipt')[0] ?? null;
-        $draft = $flashes?->get('transaction_draft')[0] ?? null;
 
-        return $this->render('users/detail.html.twig', [
-            'user' => $user,
-            'activeTab' => $tab,
-            'recentTransactions' => $recent,
-            'receipt' => array_find($recent, static fn ($row) => $row['tx']->getId() === $receiptId),
-            'draft' => $draft && $draft['user'] === $user->getId() && $draft['tab'] === $tab ? $draft : [],
-            'showCashTab' => $showCash,
-            'editForm' => $editForm,
-            'showSendTab' => $enabledTabs['send'],
-            'showBuyTab' => $enabledTabs['buy'],
-            'showPaypalTab' => $enabledTabs['paypal'],
-            'transferForm' => 'send' === $tab ? $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView() : null,
-            'cash' => 'cash' === $tab ? $cash + [
-                'deposit' => $this->cashSteps($user, 'deposit'),
-                'dispense' => $this->cashSteps($user, 'dispense'),
-                'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
-            ] : null,
-            'buy' => $buyData,
+        return $session instanceof FlashBagAwareSessionInterface ? $session->getFlashBag()->get($type)[0] ?? null : null;
+    }
+
+    /**
+     * @return FormInterface<array<string, mixed>>
+     */
+    private function createEditForm(User $user): FormInterface
+    {
+        return $this->createForm(EditUserType::class, [
+            'name' => $user->getName(),
+            'email' => $user->getEmail(),
+            'isDisabled' => $user->isDisabled(),
         ]);
     }
 
@@ -155,11 +188,7 @@ class UserController extends AbstractController
     #[Route('/user/{id}/edit', name: 'users_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(User $user, Request $request): Response
     {
-        $form = $this->createForm(EditUserType::class, [
-            'name' => $user->getName(),
-            'email' => $user->getEmail(),
-            'isDisabled' => $user->isDisabled(),
-        ]);
+        $form = $this->createEditForm($user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

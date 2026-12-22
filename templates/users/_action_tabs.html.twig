@@ -1,30 +1,20 @@
-{%-
-    set tabs = [
-        {key: 'cash',   gated: showCashTab},
-        {key: 'buy',    gated: showBuyTab},
-        {key: 'send',   gated: showSendTab},
-        {key: 'edit',   gated: true},
-        {key: 'paypal', gated: showPaypalTab},
-    ]
--%}
-
 <nav class="user-tabs" aria-label="{{ 'user.detail.tabs_aria'|trans }}">
-    {% for tab in tabs|filter(t => t.gated) %}
-        {%- set href = path('users_detail', {id: user.id, tab: tab.key}) -%}
-        <a href="{{ href }}" {% if activeTab == tab.key %}aria-current="page"{% endif %}>
+    {% for tab, enabled in tabs|filter(t => t) %}
+        {%- set href = path('users_detail', {id: user.id, tab: tab}) -%}
+        <a href="{{ href }}" {% if activeTab == tab %}aria-current="page"{% endif %}>
             {# static names so ux-icons inlines the SVG at compile time #}
-            {% if tab.key == 'cash' %}
+            {% if tab == 'cash' %}
                 <twig:ux:icon name="tab-cash" aria-hidden="true" />
-                {% elseif tab.key == 'send' %}
-                <twig:ux:icon name="tab-send" aria-hidden="true" /> {% elseif tab.key == 'buy' %}<twig:ux:icon
+                {% elseif tab == 'send' %}
+                <twig:ux:icon name="tab-send" aria-hidden="true" /> {% elseif tab == 'buy' %}<twig:ux:icon
                     name="tab-buy"
                     aria-hidden="true"
                 />
-                {% elseif tab.key == 'edit' %}<twig:ux:icon name="tab-edit" aria-hidden="true" />
-                {% elseif tab.key == 'paypal' %}<twig:ux:icon name="tab-paypal" aria-hidden="true" />
+                {% elseif tab == 'edit' %}<twig:ux:icon name="tab-edit" aria-hidden="true" />
+                {% elseif tab == 'paypal' %}<twig:ux:icon name="tab-paypal" aria-hidden="true" />
             {% endif %}
-            <span class="long-label">{{ ('user.detail.tabs.' ~ tab.key)|trans }}</span>
-            <span class="short-label">{{ ('user.detail.short.' ~ tab.key)|trans }}</span>
+            <span class="long-label">{{ ('user.detail.tabs.' ~ tab)|trans }}</span>
+            <span class="short-label">{{ ('user.detail.short.' ~ tab)|trans }}</span>
         </a>
     {% endfor %}
 </nav>

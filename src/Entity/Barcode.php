@@ -16,7 +16,7 @@ class Barcode
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Article::class, inversedBy: 'barcodes', fetch: 'EAGER')]
+    #[ORM\ManyToOne(targetEntity: Article::class, inversedBy: 'barcodes')]
     #[ORM\JoinColumn(name: 'article_id', referencedColumnName: 'id', nullable: false)]
     private Article $article;
 

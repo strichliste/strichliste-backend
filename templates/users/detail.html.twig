@@ -14,7 +14,7 @@
             </div>
         </div>
         <div class="user-hero__status">
-            {% if showBuyTab %}
+            {% if tabs.buy %}
                 <button
                     type="button"
                     class="scan-status"
@@ -45,10 +45,7 @@
         include 'users/_action_tabs.html.twig' with {
             user: user,
             activeTab: activeTab,
-            showCashTab: showCashTab,
-            showSendTab: showSendTab,
-            showBuyTab: showBuyTab,
-            showPaypalTab: showPaypalTab,
+            tabs: tabs,
         } only
     %}
 
