@@ -23,7 +23,77 @@ The previous standalone React SPA (`strichliste-web-frontend/`) has been
 removed; its README and roadmap are preserved under `../specs/_archive/`
 for historical reference.
 
-## Run with Docker (recommended)
+## Install with Docker Compose (recommended)
+
+You need [Docker](https://docs.docker.com/engine/install/) with Compose v2.
+
+```
+mkdir strichliste && cd strichliste
+curl -fLO https://github.com/strichliste/strichliste-backend/releases/latest/download/docker-compose.yml
+docker compose up -d
+```
+
+Open **`http://localhost:8080`**, or `http://<server-ip>:8080` from another
+device. That's it: the database is created on the first start.
+
+There are no passwords, so keep it inside your own network.
+
+### Change settings
+
+**Port, version, database, reverse proxy:** save
+[`example.env`](docker/example.env) as `.env` next to `docker-compose.yml`, edit
+it and run `docker compose up -d` again.
+
+**Currency, limits, language, timezone and the rest:**
+
+1. Download the settings file:
+
+   ```
+   curl -fLO https://github.com/strichliste/strichliste-backend/releases/latest/download/strichliste.yaml
+   ```
+
+2. Edit it, then uncomment the `strichliste.yaml` line in `docker-compose.yml`.
+3. Run `docker compose up -d --force-recreate`.
+
+### Update
+
+[Back up](#backup-upgrades-rollback) first, then:
+
+```
+docker compose pull && docker compose up -d
+```
+
+You stay on version 3. Database changes are applied on start.
+
+### HTTPS
+
+Put your own reverse proxy (nginx, Traefik, Caddy) in front of port 8080 and set
+`TRUSTED_PROXIES=private_ranges` in `.env`. Or let strichliste do it: set
+`SERVER_NAME` to a public hostname and `HTTP_PORT=80` in `.env`, and uncomment the
+`443` line in `docker-compose.yml`.
+
+### Switch from a source build
+
+**Using the bundled Postgres (the source build's default)?** Stay on the source
+build, the new file doesn't include it.
+
+With SQLite or your own database server, you can keep your data:
+
+1. Stop the old one with `docker compose down`, **without** `-v`.
+2. Add these lines to the new `.env`:
+
+   ```dotenv
+   # the folder name of your old checkout
+   COMPOSE_PROJECT_NAME=strichliste-backend
+   # copy this from your old .env
+   DATABASE_URL="sqlite:////app/var/data.db"
+   ```
+
+3. Start the new one with `docker compose up -d`.
+
+## Build from source
+
+For development, or if you want to change the code.
 
 The container setup follows
 [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker):
@@ -75,7 +145,7 @@ creates on the bind mount (`vendor/`, `assets/vendor/`) end up
 root-owned — same trade-off as upstream symfony-docker. Run
 `make fix-perms` to hand them back to your user.
 
-### Production
+### Production build
 
 Set a real `APP_SECRET` in `.env` (the committed value is publicly
 known; the container warns loudly if you keep it), then:
@@ -159,21 +229,6 @@ What the containers do for you:
   If `up --wait` hangs or fails, `docker compose logs app` shows
   exactly what the entrypoint is waiting for.
 
-Single container without compose (generate the secret **once** and keep
-it — don't regenerate it on every run):
-
-```
-docker build --target frankenphp_prod -t strichliste .
-echo "APP_SECRET=$(openssl rand -hex 32)" > strichliste.env   # keep this file
-docker run -d --restart unless-stopped \
-  -p 80:80 -p 443:443 -p 443:443/udp \
-  -e SERVER_NAME=localhost \
-  -e DATABASE_URL="sqlite:////app/var/data.db" \
-  --env-file strichliste.env \
-  -v strichliste-data:/app/var \
-  strichliste
-```
-
 ### Reusing an existing database
 
 To reuse a **strichliste 2** database, point the app at it and start it.
@@ -227,6 +282,7 @@ Back up before every upgrade (cron-able one-liners):
 docker compose exec database pg_dump -U strichliste strichliste > strichliste-$(date +%F).sql
 
 # SQLite (consistent snapshot even while running)
+docker compose exec app rm -f /app/var/backup.db
 docker compose exec app php bin/console dbal:run-sql "VACUUM INTO '/app/var/backup.db'"
 docker compose cp app:/app/var/backup.db strichliste-$(date +%F).db
 ```
@@ -234,7 +290,7 @@ docker compose cp app:/app/var/backup.db strichliste-$(date +%F).db
 Restore Postgres with `docker compose exec -T database psql -U
 strichliste strichliste < dump.sql` (into an empty database).
 
-Upgrading is `git pull && make prod` — migrations apply automatically
+Upgrading a source build is `git pull && make prod` — migrations apply automatically
 on boot, and `make prod` re-pulls the base images so FrankenPHP/PHP and
 Postgres security patches arrive too (a plain `up --build` reuses the
 cached base layers forever). To roll back to an older build afterwards, first revert the

@@ -8,14 +8,23 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 	fi
 
 	if [ "${APP_ENV:-prod}" != 'dev' ]; then
+		# No secret given: create one on the first start and keep it in the var volume.
+		if [ -z "${APP_SECRET:-}" ]; then
+			[ -s var/app_secret ] || (umask 077 && php -r 'echo bin2hex(random_bytes(32));' >var/app_secret)
+			APP_SECRET=$(cat var/app_secret)
+			export APP_SECRET
+		fi
+
 		# The committed .env secret is publicly known — don't let it face a network silently.
-		if [ -z "${APP_SECRET:-}" ] || [ "${APP_SECRET:-}" = 'afcb8ed6bf80cf0d8d9196390e06a408' ]; then
-			echo 'WARNING: APP_SECRET is unset or the publicly-known development default.' >&2
+		if [ "$APP_SECRET" = 'afcb8ed6bf80cf0d8d9196390e06a408' ]; then
+			echo 'WARNING: APP_SECRET is the publicly-known development default.' >&2
 			echo '         Set a unique APP_SECRET for any real deployment.' >&2
 		fi
 
 		# config/strichliste.yaml is compiled into the container cache — recompile
-		# so a bind-mounted copy is honored.
+		# so a bind-mounted copy is honored. var/ outlives upgrades, and a cache from
+		# another version can keep the console from booting, so delete it first.
+		rm -rf var/cache/*
 		php bin/console cache:clear >/dev/null
 	fi
 

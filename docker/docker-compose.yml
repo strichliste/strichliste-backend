@@ -1,0 +1,37 @@
+# Install guide: https://www.strichliste.org/install/
+#
+# Use the file from the latest release. The one on master may be ahead of it:
+# https://github.com/strichliste/strichliste-backend/releases/latest/download/docker-compose.yml
+#
+# Settings go into .env, see example.env. All of them are optional.
+name: strichliste
+
+services:
+  app:
+    image: ghcr.io/strichliste/strichliste-backend:${STRICHLISTE_VERSION:-3}
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-:80}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/var/data.db}
+      # empty = created on first start and kept in the app_var volume
+      APP_SECRET: ${APP_SECRET:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      # only needed when SERVER_NAME is a hostname:
+      # - "443:443"
+    volumes:
+      # holds the SQLite database
+      - app_var:/app/var
+      - caddy_data:/data
+      # your own app settings:
+      # - ./strichliste.yaml:/app/config/strichliste.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  app_var:
+  caddy_data:
