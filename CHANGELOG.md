@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## [3.0.5](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.5) (2026-12-22)
+## [3.1.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.0) (2026-12-22)
 
 - Titles and content start at the same position on every page.
 - Every setting can be set with an environment variable, for example `STRICHLISTE_I18N_LANGUAGE=de`. With Docker, put them in `.env`. Your own `strichliste.yaml` keeps working.
