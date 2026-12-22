@@ -80,4 +80,36 @@ test.describe('navigation, search and metrics', () => {
             page.getByText('Reverted transactions are not counted here.'),
         ).toBeVisible();
     });
+
+    test('every page has the same width', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await createUser(page, uniqueName('width'));
+        const user = new URL(page.url()).pathname;
+        const edges = new Set();
+        for (const path of [
+            '/user/active',
+            '/user/active/add',
+            user,
+            `${user}/edit`,
+            `${user}/transactions`,
+            '/articles/active',
+            '/articles/add',
+            '/articles/1/edit',
+            '/split-invoice',
+            '/metrics',
+        ]) {
+            await page.goto(path);
+            edges.add(
+                await page.locator('main').evaluate((main) => {
+                    const boxes = [...main.children]
+                        .map((el) => el.getBoundingClientRect())
+                        .filter((box) => box.height > 0);
+                    const left = Math.min(...boxes.map((box) => box.left));
+                    const right = Math.max(...boxes.map((box) => box.right));
+                    return `${Math.round(left)}-${Math.round(right)}`;
+                }),
+            );
+        }
+        expect([...edges]).toHaveLength(1);
+    });
 });

@@ -1,5 +1,10 @@
 @import './theme.css';
 
+/* keep pages from shifting sideways when only some of them scroll */
+html {
+    scrollbar-gutter: stable;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -12,18 +17,9 @@ body {
 main {
     flex: 1;
     padding: 1rem;
-    max-width: 1200px;
+    /* the one page width: 60rem of content plus the padding */
+    max-width: 62rem;
     width: 100%;
-    margin: 0 auto;
-}
-
-.page-narrow {
-    max-width: 30rem;
-    margin: 0 auto;
-}
-
-.page-medium {
-    max-width: 60rem;
     margin: 0 auto;
 }
 
@@ -211,7 +207,8 @@ body {
 /* ---------- flash messages ---------- */
 .flashes {
     margin: 0 auto 1rem;
-    max-width: 1200px;
+    width: 100%;
+    max-width: 62rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -285,8 +282,7 @@ body {
 
 .user-tabs {
     gap: 0.65rem;
-    margin: 0.75rem auto 1.35rem;
-    max-width: 60rem;
+    margin: 0.75rem 0 1.35rem;
 }
 
 .tabs a,
@@ -665,13 +661,11 @@ button[hidden],
 /* ---------- transaction rows ---------- */
 .transaction-list {
     list-style: none;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
     gap: 0;
-    /* caps the full-history page on wide screens */
-    max-width: 64rem;
 }
 
 .transaction-row {
@@ -791,9 +785,7 @@ button[hidden],
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) auto;
     align-items: center;
-    max-width: 60rem;
     gap: 1rem;
-    margin: 0 auto;
     padding-block: 0.4rem;
 }
 .user-hero__identity {
@@ -947,10 +939,7 @@ button[hidden],
         /* fixed 24rem + 1fr ran ~22px over at exactly 768px */
         grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
         gap: 3rem;
-        justify-content: center;
         align-items: start;
-        margin: 0 auto;
-        max-width: 60rem;
     }
 }
 
