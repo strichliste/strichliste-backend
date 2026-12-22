@@ -9,6 +9,15 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class KioskTest extends AbstractApplicationTestCase
 {
+    public function testSearchEnginesStayOut(): void
+    {
+        $this->client->request('GET', '/user/active');
+        self::assertSelectorExists('meta[name="robots"][content="noindex, nofollow"]');
+
+        $this->client->request('GET', '/api/user');
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex');
+    }
+
     public function testCashNeedsAnExplicitDirectionAndAPositiveAmount(): void
     {
         $id = $this->createUserDb('Cash');

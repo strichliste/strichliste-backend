@@ -3,6 +3,9 @@ framework:
     trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
     trusted_hosts: '%env(default::TRUSTED_HOSTS)%'
 
+    # X-Robots-Tag: noindex on every response, also the API
+    disallow_search_engine_index: true
+
     # Enables session support. Note that the session will ONLY be started if you read or write from it.
     # Remove or comment this section to explicitly disable session support.
     session:
