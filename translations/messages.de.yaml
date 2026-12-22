@@ -220,9 +220,9 @@ split_invoice:
     fields:
         amount_placeholder: Betrag
         comment_placeholder: Kommentar
-        recipient_placeholder: Empfänger wählen
-        with: mit
-        and: und
+        recipient_placeholder: Zahler wählen
+        with: bezahlt von
+        and: geteilt zwischen
     participants:
         empty_slot: Teilnehmer wählen
         row_label: Teilnehmer
@@ -233,7 +233,7 @@ split_invoice:
         success: '%total% mit einem Teilnehmer geteilt.|%total% mit %count% Teilnehmern geteilt.'
         rolled_back: Keine Überweisungen angelegt. Korrigiere die markierten Zeilen und sende erneut.
     errors:
-        recipient_missing: Wähle einen gültigen Empfänger.
+        recipient_missing: Wähle einen gültigen Zahler.
         only_payer: Füge mindestens eine weitere Person neben dem Zahler hinzu.
         no_participants: Wähle mindestens einen Teilnehmer.
         invalid_amount: Der Gesamtbetrag muss positiv sein.
@@ -251,6 +251,7 @@ articles:
             inactive: Inaktive Artikel
         add_cta: Artikel anlegen
         empty: Noch keine Artikel.
+        empty_active: Lege über „Artikel anlegen“ den ersten an.
         empty_inactive: Keine inaktiven Artikel. Artikel landen hier, wenn sie archiviert oder durch eine Preisänderung ersetzt wurden.
         filter_aria: Artikel-Statusfilter
         filter:

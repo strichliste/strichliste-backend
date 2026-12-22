@@ -1,5 +1,5 @@
 {% props article %}
 <span class="article-badge">
     <twig:ux:icon name="tab-buy" class="article-badge__icon" aria-hidden="true" />
-    <a href="{{ path('articles_index') }}">{{ article.name }}</a>
+    <a href="{{ path('articles_edit', {id: article.id}) }}">{{ article.name }}</a>
 </span>

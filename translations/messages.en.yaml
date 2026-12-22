@@ -220,9 +220,9 @@ split_invoice:
     fields:
         amount_placeholder: Amount
         comment_placeholder: Comment
-        recipient_placeholder: Select recipient
-        with: with
-        and: and
+        recipient_placeholder: Select payer
+        with: paid by
+        and: split between
     participants:
         empty_slot: Select participant
         row_label: Participant
@@ -233,7 +233,7 @@ split_invoice:
         success: 'Split %total% with one participant.|Split %total% with %count% participants.'
         rolled_back: No transfers created. Fix the highlighted rows and submit again.
     errors:
-        recipient_missing: Pick a valid recipient.
+        recipient_missing: Pick a valid payer.
         only_payer: Add at least one person besides the payer.
         no_participants: Pick at least one participant.
         invalid_amount: Total amount must be positive.
@@ -251,7 +251,7 @@ articles:
             inactive: Inactive articles
         add_cta: Add article
         empty: No articles yet.
-        empty_active: Click the plus button to add one.
+        empty_active: Use "Add article" to create the first one.
         empty_inactive: No inactive articles. Articles land here when they are archived or replaced by a price change.
         filter_aria: Article status filter
         filter:
