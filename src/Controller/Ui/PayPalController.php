@@ -8,6 +8,7 @@ use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Service\MoneyParser;
 use App\Service\SettingsService;
+use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use App\Twig\AppExtension;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,7 @@ class PayPalController extends AbstractController
     public function __construct(
         private readonly SettingsService $settings,
         private readonly TransactionService $transactionService,
+        private readonly TransactionErrorMessage $errors,
         private readonly TranslatorInterface $translator,
         private readonly UriSigner $uriSigner,
         private readonly MoneyParser $moneyParser,
@@ -70,7 +72,9 @@ class PayPalController extends AbstractController
         $paymentUpper = (int) $this->settings->getOrDefault('payment.boundary.upper', PHP_INT_MAX);
         $accountUpper = (int) $this->settings->getOrDefault('account.boundary.upper', PHP_INT_MAX);
         if ($cents > $paymentUpper || $user->getBalance() + $cents > $accountUpper) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.boundary'));
+            $this->addFlash('error', $this->translator->trans('transactions.errors.credit_limit', [
+                '%limit%' => $this->appExtension->currencyFormat(max(0, min($paymentUpper, $accountUpper - $user->getBalance())), signed: false),
+            ]));
 
             return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
         }
@@ -149,8 +153,8 @@ class PayPalController extends AbstractController
                 '%amount%' => $this->appExtension->currencyFormat($amount, null, false),
             ]));
             $this->addFlash('transaction_success', '1');
-        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.boundary'));
+        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException $e) {
+            $this->addFlash('error', $this->errors->describe($e).' '.$this->translator->trans('paypal.return.error_body'));
         } catch (\Throwable $e) {
             // the member has already paid at this point — never fail silently
             $this->logger->critical('PayPal deposit could not be credited after payment.', ['exception' => $e, 'user' => $user->getId(), 'cents' => $amount]);

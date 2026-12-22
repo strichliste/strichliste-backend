@@ -55,28 +55,14 @@ class SearchController extends AbstractController
     private function searchUsers(string $q, int $page): array
     {
         $repo = $this->em->getRepository(User::class);
-        $like = '%'.$this->escapeLike($q).'%';
+        $result = $repo->searchEnabledPaginated($q, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
+        $lastPage = max(1, (int) ceil($result['total'] / self::PAGE_SIZE));
+        if ($page > $lastPage) {
+            $page = $lastPage;
+            $result = $repo->searchEnabledPaginated($q, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
+        }
 
-        $count = (int) $repo->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->where("LOWER(u.name) LIKE LOWER(:q) ESCAPE '!'")
-            ->andWhere('u.disabled = false')
-            ->setParameter('q', $like)
-            ->getQuery()->getSingleScalarResult();
-
-        $page = min($page, max(1, (int) ceil($count / self::PAGE_SIZE)));
-        $offset = ($page - 1) * self::PAGE_SIZE;
-
-        $results = $repo->createQueryBuilder('u')
-            ->where("LOWER(u.name) LIKE LOWER(:q) ESCAPE '!'")
-            ->andWhere('u.disabled = false')
-            ->setParameter('q', $like)
-            ->orderBy('u.name')
-            ->setFirstResult($offset)
-            ->setMaxResults(self::PAGE_SIZE)
-            ->getQuery()->getResult();
-
-        return [$results, $count, $page];
+        return [$result['users'], $result['total'], $page];
     }
 
     /**

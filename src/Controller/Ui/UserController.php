@@ -3,14 +3,17 @@
 namespace App\Controller\Ui;
 
 use App\Entity\User;
+use App\Exception\AccountBalanceBoundaryException;
+use App\Exception\TransactionBoundaryException;
+use App\Exception\TransactionInvalidException;
 use App\Form\CreateTransactionType;
 use App\Form\CreateUserType;
 use App\Form\EditUserType;
 use App\Form\TransferTransactionType;
 use App\Repository\ArticleRepository;
-use App\Repository\TransactionRepository;
 use App\Repository\UserRepository;
 use App\Service\SettingsService;
+use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +21,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -25,10 +29,10 @@ class UserController extends AbstractController
 {
     public function __construct(
         private readonly UserRepository $userRepository,
-        private readonly TransactionRepository $transactionRepository,
         private readonly SettingsService $settings,
         private readonly EntityManagerInterface $em,
         private readonly TransactionService $transactionService,
+        private readonly TransactionErrorMessage $transactionErrors,
         private readonly ArticleRepository $articleRepository,
         private readonly TranslatorInterface $translator,
     ) {
@@ -37,24 +41,21 @@ class UserController extends AbstractController
     #[Route('/user/{id}', name: 'users_detail', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function detail(User $user, Request $request): Response
     {
-        $enabledTabs = [
-            'edit' => true,
-            'send' => $this->settings->getOrDefault('payment.transactions.enabled', true) && !$user->isDisabled(),
-            'buy' => $this->settings->getOrDefault('article.enabled', true) && !$user->isDisabled(),
-            'paypal' => $this->settings->getOrDefault('paypal.enabled', false) && !$user->isDisabled(),
+        $showSend = $this->settings->getOrDefault('payment.transactions.enabled', true) && !$user->isDisabled();
+        $showBuy = $this->settings->getOrDefault('article.enabled', true) && !$user->isDisabled();
+        $tab = $request->query->getString('tab', $this->settings->getOrDefault('article.autoOpen', false) ? 'buy' : 'cash');
+        $cash = [
+            'deposit_enabled' => (bool) $this->settings->getOrDefault('payment.deposit.enabled', true),
+            'deposit_custom' => (bool) $this->settings->getOrDefault('payment.deposit.custom', true),
+            'dispense_enabled' => (bool) $this->settings->getOrDefault('payment.dispense.enabled', true),
+            'dispense_custom' => (bool) $this->settings->getOrDefault('payment.dispense.custom', true),
         ];
-
-        // no tab by default; article.autoOpen forces the buy tab only when no ?tab= is present at all
-        $tab = $request->query->getString('tab');
+        $showCash = !$user->isDisabled() && in_array(true, $cash, true);
+        $showPaypal = $this->settings->getOrDefault('paypal.enabled', false) && !$user->isDisabled();
+        $enabledTabs = ['edit' => true, 'send' => $showSend, 'buy' => $showBuy, 'cash' => $showCash, 'paypal' => $showPaypal];
         if (!($enabledTabs[$tab] ?? false)) {
-            $tab = null;
+            $tab = $showCash ? 'cash' : ($showBuy ? 'buy' : null);
         }
-        if (null === $tab && !$request->query->has('tab') && $enabledTabs['buy']
-            && $this->settings->getOrDefault('article.autoOpen', false)) {
-            $tab = 'buy';
-        }
-
-        $recent = $this->transactionRepository->findByUser($user, 5, 0);
 
         $editForm = null;
         if ('edit' === $tab) {
@@ -65,81 +66,58 @@ class UserController extends AbstractController
             ])->createView();
         }
 
-        $sendData = $this->prepareSendTab($user, 'send' === $tab);
         // no limit: a capped picker would make articles beyond the cap unpurchasable
         $buyData = 'buy' === $tab ? [
             'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
         ] : null;
 
-        $recentMeta = array_map(fn ($tx) => [
-            'tx' => $tx,
-            'deletable' => $this->transactionService->isDeletable($tx),
-        ], $recent);
+        $recent = $this->transactionService->recentFor($user);
+        $session = $request->getSession();
+        $flashes = $session instanceof FlashBagAwareSessionInterface ? $session->getFlashBag() : null;
+        $receiptId = $flashes?->get('receipt')[0] ?? null;
+        $draft = $flashes?->get('transaction_draft')[0] ?? null;
 
         return $this->render('users/detail.html.twig', [
             'user' => $user,
             'activeTab' => $tab,
-            'recentTransactions' => $recentMeta,
+            'recentTransactions' => $recent,
+            'receipt' => array_find($recent, static fn ($row) => $row['tx']->getId() === $receiptId),
+            'draft' => $draft && $draft['user'] === $user->getId() && $draft['tab'] === $tab ? $draft : [],
+            'showCashTab' => $showCash,
             'editForm' => $editForm,
             'showSendTab' => $enabledTabs['send'],
             'showBuyTab' => $enabledTabs['buy'],
             'showPaypalTab' => $enabledTabs['paypal'],
-            'send' => $sendData,
+            'transferForm' => 'send' === $tab ? $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView() : null,
+            'cash' => 'cash' === $tab ? $cash + [
+                'deposit' => $this->cashSteps($user, 'deposit'),
+                'dispense' => $this->cashSteps($user, 'dispense'),
+                'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
+            ] : null,
             'buy' => $buyData,
         ]);
     }
 
     /**
-     * @param bool $includeTransferForm true only when the send tab is active — skips an EntityType SELECT otherwise
-     *
-     * @return array<string, mixed>|null
+     * @return array{steps: list<array{amount: int, disabled: bool}>, help: string}
      */
-    private function prepareSendTab(User $user, bool $includeTransferForm = false): ?array
+    private function cashSteps(User $user, string $direction): array
     {
-        // payment.transactions.enabled gates only the send tab, not deposit/dispense
-        if ($user->isDisabled()) {
-            return null;
+        $steps = [];
+        $errors = [];
+        foreach ((array) $this->settings->getOrDefault("payment.$direction.steps", []) as $cents) {
+            $amount = 'deposit' === $direction ? (int) $cents : -(int) $cents;
+            $disabled = false;
+            try {
+                $this->transactionService->checkCashAmount($user, $amount);
+            } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException $e) {
+                $disabled = true;
+                $errors[] = $this->transactionErrors->describe($e);
+            }
+            $steps[] = ['amount' => $amount, 'disabled' => $disabled];
         }
 
-        $transferForm = $includeTransferForm
-            ? $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView()
-            : null;
-
-        $accountLower = (int) $this->settings->getOrDefault('account.boundary.lower', PHP_INT_MIN);
-        $accountUpper = (int) $this->settings->getOrDefault('account.boundary.upper', PHP_INT_MAX);
-        $paymentLower = (int) $this->settings->getOrDefault('payment.boundary.lower', PHP_INT_MIN);
-        $paymentUpper = (int) $this->settings->getOrDefault('payment.boundary.upper', PHP_INT_MAX);
-        $balance = (int) $user->getBalance();
-
-        $stepDisabled = function (int $signedAmount) use ($balance, $accountLower, $accountUpper, $paymentLower, $paymentUpper): bool {
-            if ($signedAmount > $paymentUpper || $signedAmount < $paymentLower) {
-                return true;
-            }
-            $resulting = $balance + $signedAmount;
-
-            return $resulting > $accountUpper || $resulting < $accountLower;
-        };
-
-        $depositSteps = array_map(
-            fn (int $cents) => ['amount' => $cents, 'disabled' => $stepDisabled($cents)],
-            (array) $this->settings->getOrDefault('payment.deposit.steps', [])
-        );
-        $dispenseSteps = array_map(
-            fn (int $cents) => ['amount' => -$cents, 'disabled' => $stepDisabled(-$cents)],
-            (array) $this->settings->getOrDefault('payment.dispense.steps', [])
-        );
-
-        return [
-            'deposit_enabled' => (bool) $this->settings->getOrDefault('payment.deposit.enabled', true),
-            'deposit_custom' => (bool) $this->settings->getOrDefault('payment.deposit.custom', true),
-            'deposit_steps' => $depositSteps,
-            'dispense_enabled' => (bool) $this->settings->getOrDefault('payment.dispense.enabled', true),
-            'dispense_custom' => (bool) $this->settings->getOrDefault('payment.dispense.custom', true),
-            'dispense_steps' => $dispenseSteps,
-            // one composer for both directions; the clicked submit button supplies direction
-            'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
-            'transfer_form' => $transferForm,
-        ];
+        return ['steps' => $steps, 'help' => implode(' ', array_unique($errors))];
     }
 
     #[Route('/user/active/add', name: 'users_create', methods: ['GET', 'POST'])]

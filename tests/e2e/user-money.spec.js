@@ -33,14 +33,14 @@ test.describe('user accounts and money', () => {
     }) => {
         await createUser(page, uniqueName('custom'));
 
-        await page.getByPlaceholder('Custom amount').fill('3.33');
+        await page.getByLabel('Custom amount').fill('3.33');
         await page
             .getByRole('button', { name: 'Deposit', exact: true })
             .last()
             .click();
         await expectBalance(page, '+€3.33');
 
-        await page.getByPlaceholder('Custom amount').fill('1,11');
+        await page.getByLabel('Custom amount').fill('1,11');
         await page
             .getByRole('button', { name: 'Withdraw', exact: true })
             .last()

@@ -3,6 +3,7 @@ app:
     skip_link: Skip to main content
 
 common:
+    clear: Clear
     cancel: Cancel
     close: Close
 
@@ -30,6 +31,8 @@ user:
     inactive:
         title: Inactive users
     list:
+        search: Find a user
+        matches: 'All users matching “%query%” (%count%)'
         heading: Users
         empty_title: No users yet
         empty_active: Create a new user to get started.
@@ -55,24 +58,34 @@ user:
         success: User updated.
         disabled_success: '%name% disabled.'
     detail:
+        done: Done
         recent_transactions: Recent transactions
         no_transactions: No transactions yet.
         view_all: All transactions
         metrics: My metrics
         disabled_banner: This user is disabled.
         tabs_aria: User actions
+        short:
+            buy: Buy
+            cash: Cash
+            send: Send
+            edit: Edit
+            paypal: PayPal
         tabs:
+            cash: Cash
             send: Send money
             buy: Buy article
             edit: Edit user
             paypal: PayPal
     buy:
         scan:
+            ready: Ready to scan
+            resume: Enable scanning
             input_label: Barcode
             submit: Buy
         picker:
             empty: No active articles. Add one first.
-        search_label: Search for article or scan barcode
+        search_label: Search for article
         search_placeholder: Search for article
         results_label: matching articles
         no_results_label: No matching articles
@@ -87,7 +100,6 @@ transactions:
     date:
         today: 'Today %time%'
         yesterday: 'Yesterday %time%'
-    step_disabled_help: A button is disabled when it would push the balance past a configured boundary.
     history:
         title: 'Transactions · %name%'
         empty: No transactions yet.
@@ -110,11 +122,15 @@ transactions:
         direction_to: Sent to
         direction_from: Received from
     undo:
+        label: Undo
         button_aria: 'Undo %amount% from %when%'
     reverted_label: (reverted)
     errors:
-        boundary: This transaction would cross a configured boundary.
-        invalid: The transaction is invalid.
+        debit_limit: 'You can spend, withdraw or send up to %limit% per transaction.'
+        credit_limit: 'You can deposit up to %limit% at a time.'
+        balance_high: 'The balance for %name% cannot exceed %limit%. Try a smaller amount.'
+        balance_low: 'The balance for %name% must stay at or above %limit%. Deposit money or try a smaller amount.'
+        invalid: Enter a positive amount with up to two decimal places.
         not_deletable: This transaction can no longer be undone.
         recipient_missing: Recipient was not found.
         self_transfer: You cannot transfer to yourself.
@@ -215,8 +231,9 @@ search:
 
 split_invoice:
     title: Split Invoice
-    help: The amount is split evenly between everyone listed; each share is booked as owed to the payer. The payer can be on the list too — their own share simply stays with them.
-    preview: '≈ %share% per person'
+    help: Add each person once. Include the payer if they owe a share. Their share stays with them.
+    preview: 'Payer receives %share%'
+    review: Preview shares
     fields:
         amount_placeholder: Amount
         comment_placeholder: Comment
@@ -231,9 +248,11 @@ split_invoice:
     submit: Submit
     flash:
         success: 'Split %total% with one participant.|Split %total% with %count% participants.'
-        rolled_back: No transfers created. Fix the highlighted rows and submit again.
+        rolled_back: No transfers were made. Check the amounts and try again.
     errors:
         recipient_missing: Pick a valid payer.
+        duplicate: This person is already included. Choose someone else or remove the extra row.
+        too_small: The total is too small to charge everyone a share.
         only_payer: Add at least one person besides the payer.
         no_participants: Pick at least one participant.
         invalid_amount: Total amount must be positive.

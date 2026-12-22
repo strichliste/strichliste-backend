@@ -31,6 +31,21 @@ class TransactionService
         }
     }
 
+    /** @return list<array{tx: Transaction, deletable: bool}> */
+    public function recentFor(User $user): array
+    {
+        $transactions = $this->entityManager->getRepository(Transaction::class)->findByUser($user, 5, 0);
+
+        return array_map(fn (Transaction $tx) => ['tx' => $tx, 'deletable' => $this->isDeletable($tx)], $transactions);
+    }
+
+    // Preview a preset without changing the user. Writes still validate under lock.
+    public function checkCashAmount(User $user, int $cents): void
+    {
+        $this->checkTransactionBoundary($cents);
+        $this->checkAccountBalanceBoundary($user, $cents);
+    }
+
     public function isDeletable(Transaction $transaction): bool
     {
         if ($transaction->isDeleted()) {
@@ -363,9 +378,9 @@ class TransactionService
      * @throws AccountBalanceBoundaryException
      * @throws ParameterNotFoundException
      */
-    private function checkAccountBalanceBoundary(User $user): void
+    private function checkAccountBalanceBoundary(User $user, int $delta = 0): void
     {
-        $balance = $user->getBalance();
+        $balance = $user->getBalance() + $delta;
 
         $upper = $this->settingsService->getOrDefault('account.boundary.upper', false);
         if (false !== $upper && $balance > $upper) {

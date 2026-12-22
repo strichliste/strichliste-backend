@@ -50,15 +50,7 @@
         {% block flashes %}
             {% include '_partials/flash_messages.html.twig' %}
         {% endblock %}
-
-        {% if app.flashes('transaction_success') is not empty %}
-            <div
-                hidden
-                aria-hidden="true"
-                data-controller="sound"
-                data-sound-asset-value="{{ asset('audio/ka-ching.wav') }}"
-            ></div>
-        {% endif %}
+        {% include '_partials/transaction_sound.html.twig' %}
 
         <main id="main-content" tabindex="-1">{% block main %}{% endblock %}</main>
 

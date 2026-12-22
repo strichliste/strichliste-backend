@@ -3,10 +3,13 @@
 namespace App\Controller\Ui;
 
 use App\Entity\User;
+use App\Exception\AccountBalanceBoundaryException;
+use App\Exception\TransactionBoundaryException;
 use App\Repository\UserRepository;
 use App\Service\MoneyParser;
 use App\Service\SettingsService;
 use App\Service\SplitCalculator;
+use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use App\Twig\AppExtension;
 use Psr\Log\LoggerInterface;
@@ -21,6 +24,7 @@ class SplitInvoiceController extends AbstractController
 {
     public function __construct(
         private readonly SettingsService $settings,
+        private readonly TransactionErrorMessage $transactionErrors,
         private readonly UserRepository $userRepository,
         private readonly TransactionService $transactionService,
         private readonly TranslatorInterface $translator,
@@ -47,6 +51,8 @@ class SplitInvoiceController extends AbstractController
             'amount_major' => null,
             'comment' => null,
             'participants' => [],
+            'shares' => [],
+            'credit' => null,
         ];
 
         // by reference: the closure must see values filled in during POST handling.
@@ -110,19 +116,27 @@ class SplitInvoiceController extends AbstractController
         // share isn't transferred — it already belongs to them
         $debtors = [];
         $debtorAmounts = [];
-        if ($recipient) {
-            $shares = $this->splitCalculator->distribute($amountCents ?? 0, max(1, count($cleanParticipants)));
+        if ($recipient && !$errors && !$rowErrors) {
+            $shares = $this->splitCalculator->distribute($amountCents, count($cleanParticipants));
             $i = 0;
-            foreach ($cleanParticipants as $participant) {
+            foreach ($cleanParticipants as $idx => $participant) {
+                $formData['shares'][$idx] = $shares[$i];
                 if ($participant->getId() !== $recipient->getId()) {
                     $debtors[] = $participant;
                     $debtorAmounts[] = $shares[$i];
                 }
                 ++$i;
             }
-            if ([] === $debtors && count($cleanParticipants) > 0 && !$errors && !$rowErrors) {
+            $formData['credit'] = array_sum($debtorAmounts);
+            if ([] === $debtors) {
                 $errors[] = $this->translator->trans('split_invoice.errors.only_payer');
+            } elseif (in_array(0, $debtorAmounts, true)) {
+                $errors[] = $this->translator->trans('split_invoice.errors.too_small');
             }
+        }
+
+        if (!$errors && !$rowErrors && $request->query->has('preview')) {
+            return $this->render('split_invoice/index.html.twig', $renderArgs());
         }
 
         if (!$errors && !$rowErrors) {
@@ -135,6 +149,8 @@ class SplitInvoiceController extends AbstractController
                 $this->addFlash('transaction_success', '1');
 
                 return $this->redirectToRoute('users_detail', ['id' => $recipient->getId()], Response::HTTP_SEE_OTHER);
+            } catch (AccountBalanceBoundaryException|TransactionBoundaryException $e) {
+                $errors[] = $this->transactionErrors->describe($e);
             } catch (\Throwable $e) {
                 $this->logger->error('Split invoice failed and was rolled back.', ['exception' => $e]);
                 $errors[] = $this->translator->trans('split_invoice.flash.rolled_back');
@@ -153,10 +169,16 @@ class SplitInvoiceController extends AbstractController
     private function resolveParticipants(array $participantIds, array &$rowErrors): array
     {
         $clean = [];
+        $seen = [];
         foreach ($participantIds as $idx => $pid) {
             if ($pid <= 0) {
                 continue;
             }
+            if (isset($seen[$pid])) {
+                $rowErrors[$idx] = $this->translator->trans('split_invoice.errors.duplicate');
+                continue;
+            }
+            $seen[$pid] = true;
             $p = $this->userRepository->find($pid);
             if (!$p || $p->isDisabled()) {
                 $rowErrors[$idx] = $this->translator->trans('transactions.errors.recipient_disabled');

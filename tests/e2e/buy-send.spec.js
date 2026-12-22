@@ -11,10 +11,16 @@ test.describe('buying and sending', () => {
         page,
     }) => {
         await createUser(page, uniqueName('buyer'));
-
         await page.getByRole('link', { name: 'Buy article' }).click();
+
+        await expect(
+            page.getByRole('link', { name: 'Buy article' }),
+        ).toHaveAttribute('aria-current', 'page');
         const filter = page.getByPlaceholder('search for article');
         await expect(filter).toBeVisible(); // revealed by JS, hidden without it
+        await filter.fill('missing');
+        await expect(page.getByText('No matching articles')).toBeVisible();
+        await page.getByRole('button', { name: 'Clear' }).click();
         await filter.fill('club');
         await expect(page.getByRole('button', { name: /Beer/ })).toBeHidden();
 
@@ -23,6 +29,13 @@ test.describe('buying and sending', () => {
             'Bought Club Mate.',
         );
         await expectBalance(page, '-€1.50');
+        await expect(filter).toHaveValue('club');
+        await expect(page.locator('.user-receipt')).toContainText('-€1.50');
+        await page.getByRole('button', { name: 'Undo', exact: true }).click();
+        await expectBalance(page, '€0.00');
+        await expect(filter).toBeVisible();
+        await page.getByRole('link', { name: 'Done' }).click();
+        await expect(page).toHaveURL(/user\/active$/);
     });
 
     test('send money to another user with a note', async ({ page }) => {

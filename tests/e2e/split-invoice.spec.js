@@ -22,17 +22,22 @@ test.describe('split invoice', () => {
             payer,
         );
 
-        await page.getByRole('button', { name: 'add participant' }).click();
-        await page.getByRole('button', { name: 'add participant' }).click();
         const picks = page.locator('.participants__row .ts-wrapper');
-        await expect(picks.nth(2).getByLabel('Participant 3')).toBeFocused();
         await pickRecipient(picks.nth(0), payer);
+        await page.getByRole('button', { name: 'add participant' }).click();
         await pickRecipient(picks.nth(1), friend1);
+        await page.getByRole('button', { name: 'add participant' }).click();
+        await expect(picks.nth(2).getByLabel('Participant 3')).toBeFocused();
         await pickRecipient(picks.nth(2), friend2);
 
-        // live preview: 27.50 / 3 people
+        // First two people receive the extra cent, including the payer.
+        await expect(page.locator('.participants__share')).toHaveText([
+            '€9.17',
+            '€9.17',
+            '€9.16',
+        ]);
         await expect(page.locator('#split-preview')).toContainText(
-            '€9.17 per person',
+            'Payer receives €18.33',
         );
 
         await page.getByRole('button', { name: 'Submit' }).click();

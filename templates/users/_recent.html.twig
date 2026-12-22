@@ -1,0 +1,27 @@
+<section aria-labelledby="recent-tx-heading" class="recent-tx">
+    <h2 id="recent-tx-heading" class="section-heading">{{ 'user.detail.recent_transactions'|trans }}</h2>
+    {% if recentTransactions is empty %}
+        <twig:EmptyState>{{ 'user.detail.no_transactions'|trans }}</twig:EmptyState>
+    {% else %}
+        <ul class="transaction-list">
+            {% for row in recentTransactions %}
+                <twig:TransactionRow
+                    tx="{{ row.tx }}"
+                    deletable="{{ row.deletable }}"
+                    ownerUserId="{{ user.id }}"
+                    returnTo="{{ activeTab }}"
+                />
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <div class="recent-tx__footer">
+        <a href="{{ path('users_transactions', {id: user.id}) }}" class="user-detail-link">
+            <twig:ux:icon name="history" class="user-detail-link__icon" aria-hidden="true" />
+            {{ 'user.detail.view_all'|trans }}
+        </a>
+        <a href="{{ path('metrics_user', {id: user.id}) }}" class="user-detail-link">
+            <twig:ux:icon name="chart" class="user-detail-link__icon" aria-hidden="true" />
+            {{ 'user.detail.metrics'|trans }}
+        </a>
+    </div>
+</section>

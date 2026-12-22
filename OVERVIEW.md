@@ -100,13 +100,16 @@ everything below it is for the people who set things up.
 
 - **User accounts** — anyone can add themselves at the kiosk with just
   a name (optionally an e-mail). Users who haven't booked anything for
-  a while (default: 10 days) are tucked away on an "inactive" tab to
-  keep the main list short; they reappear on their next booking.
+  a while (default 10 days) appear on the "inactive" tab and return
+  to the active list on their next booking. Type part of a name in the
+  header to search both lists. Press Enter to also search articles.
   Accounts can be disabled (e.g. people who left) without deleting
   their history.
 - **Deposit / dispense** — put money in or take money out, via
   configurable one-tap amount buttons (50 ct, 1 €, 2 €, …) or a free
-  amount field. Balances may go negative down to a configurable limit,
+  amount field. Cash opens by default. Enter a positive amount and tap
+  **+** to deposit or **−** to withdraw. Pressing Enter alone leaves the balance unchanged.
+  Balances may go negative down to a configurable limit,
   so "I'll pay next week" works — but only up to the boundary you set.
 - **Articles with barcodes** — maintain a product list ("Club-Mate,
   1.50 €") and buy with one tap. On a user's page, a USB barcode
@@ -118,7 +121,9 @@ everything below it is for the people who set things up.
 - **Transfers** — send money from one account to another, with an
   optional comment ("thanks for the pizza").
 - **Split invoice** — one person paid for the group order; this page
-  splits the total across any set of members in one step.
+  shows each person's share before you submit. Include each member
+  once. Include the payer if they owe a share. The first rows get
+  any remaining cents.
 - **Statistics** — a metrics page for the whole system (sum of all
   balances for cash-box reconciliation, transaction volume, top
   articles, activity charts) and a personal metrics page per user.
@@ -424,9 +429,11 @@ idle return to the user list); the OS side is yours:
   burst (keys < 200 ms apart, ending with Enter, ≥ 3 characters), so no
   driver or configuration is needed. Precisely:
   - Scanning works **on a user's detail page only** — the flow at the
-    fridge is: tap your name, scan the bottle. (Set
-    `article.autoOpen: true` so the page opens on the buy tab — that's
-    the intended scanner-kiosk mode.)
+    fridge is to tap your name, scan a bottle, then tap **Done**.
+    Scanning works from Cash too. Set `article.autoOpen` to `true` to
+    open Buy first. Tap **Enable scanning** if a focused field has
+    paused the keyboard scanner. The receipt
+    shows the amount and an Undo button while reversal is available.
   - An unknown barcode shows an "unknown barcode" message and changes
     nothing.
   - To teach an article its barcode: open the article's edit page,
@@ -479,13 +486,13 @@ Two recurring datatypes:
 | key | type | default | what it does |
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Master switch for the article system. Off: no *Buy* tab on user pages, no article routes in the UI. |
-| `autoOpen` | bool | `false` | When on, a user's page opens directly on the *Buy* tab (instead of the transaction history) — the intended mode for scanner kiosks. |
+| `autoOpen` | bool | `false` | Selecting a member opens Cash by default. Set to `true` to open Buy first. |
 
 ### `common`
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `idleTimeout` | int (ms) | `30000` | After this many milliseconds without input, the kiosk returns to the user list — so the screen is never left on someone's account page. `0` disables. (Needs JavaScript; without JS there is simply no auto-return.) |
+| `idleTimeout` | int (ms) | `30000` | Returns to the active user list after inactivity, including during searches. A focused form field or unfinished form pauses the timer. Requires JavaScript. Set to `0` to disable. |
 
 ### `paypal`
 

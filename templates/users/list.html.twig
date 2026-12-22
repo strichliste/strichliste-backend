@@ -3,40 +3,51 @@
 {% block title %}{{ (active ? 'user.active.title' : 'user.inactive.title')|trans }} · Strichliste{% endblock %}
 
 {% block main %}
-    <twig:PageHeader title="{{ 'user.list.heading'|trans }}">
-        <twig:block name="actions">
+    {% set listUrl = active ? path('users_active') : path('users_inactive') %}
+    <turbo-frame id="user-results" target="_top">
+        <div class="user-list-bar">
+            <h1>{{ 'user.list.heading'|trans }}</h1>
+            {% if query != '' %}
+                <div class="user-list-filter" role="status">
+                    {{ 'user.list.matches'|trans({'%count%': total, '%query%': query}) }}
+                    <a class="btn" href="{{ listUrl }}">{{ 'common.clear'|trans }}</a>
+                </div>
+            {% else %}
+                <nav class="tabs" aria-label="{{ 'user.list.filter_aria'|trans }}">
+                    <a href="{{ path('users_active') }}" {% if active %}aria-current="page"{% endif %}
+                        >{{ 'user.active.title'|trans }}</a
+                    >
+                    <a href="{{ path('users_inactive') }}" {% if not active %}aria-current="page"{% endif %}
+                        >{{ 'user.inactive.title'|trans }}</a
+                    >
+                </nav>
+            {% endif %}
             {% if active %}
                 <a class="btn btn--highlight" href="{{ path('users_create') }}"
                     ><span aria-hidden="true">+</span> {{ 'user.list.add_cta'|trans }}</a
                 >
             {% endif %}
-        </twig:block>
-    </twig:PageHeader>
-
-    <nav class="tabs" aria-label="{{ 'user.list.filter_aria'|trans }}">
-        <a href="{{ path('users_active') }}" {% if active %}aria-current="page"{% endif %}
-            >{{ 'user.active.title'|trans }}</a
-        >
-        <a href="{{ path('users_inactive') }}" {% if not active %}aria-current="page"{% endif %}
-            >{{ 'user.inactive.title'|trans }}</a
-        >
-    </nav>
-
-    {% if users is empty %}
-        <twig:EmptyState title="{{ 'user.list.empty_title'|trans }}">
-            {{ (active ? 'user.list.empty_active' : 'user.list.empty_inactive')|trans }}
-        </twig:EmptyState>
-    {% else %}
-        <div class="user-grid">
-            {% for user in users %}
-                <twig:UserCard user="{{ user }}" />
-            {% endfor %}
         </div>
 
-        <twig:Pagination
-            currentPage="{{ page }}"
-            totalPages="{{ totalPages }}"
-            baseUrl="{{ active ? path('users_active') : path('users_inactive') }}"
-        />
-    {% endif %}
+        {% if users is empty and query != '' %}
+            <twig:EmptyState>{{ 'search.no_results.users'|trans }}</twig:EmptyState>
+            {% elseif users is empty %}
+            <twig:EmptyState title="{{ 'user.list.empty_title'|trans }}">
+                {{ (active ? 'user.list.empty_active' : 'user.list.empty_inactive')|trans }}
+            </twig:EmptyState>
+        {% else %}
+            <div class="user-grid">
+                {% for user in users %}
+                    <twig:UserCard user="{{ user }}" />
+                {% endfor %}
+            </div>
+
+            <twig:Pagination
+                currentPage="{{ page }}"
+                totalPages="{{ totalPages }}"
+                baseUrl="{{ listUrl }}"
+                extraParams="{{ query != '' ? {q: query} : {} }}"
+            />
+        {% endif %}
+    </turbo-frame>
 {% endblock %}

@@ -18,7 +18,7 @@
         {% endif %}
 
         <div class="form-actions">
-            <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.cancel'|trans }}</a>
+            <a class="btn" href="{{ path('users_detail', {id: user.id}) }}">{{ 'common.cancel'|trans }}</a>
             <button type="submit" class="btn btn--highlight">{{ 'paypal.tab.submit'|trans }}</button>
         </div>
     </form>

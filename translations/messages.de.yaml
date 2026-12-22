@@ -3,6 +3,7 @@ app:
     skip_link: Zum Inhalt springen
 
 common:
+    clear: Löschen
     cancel: Abbrechen
     close: Schließen
 
@@ -30,6 +31,8 @@ user:
     inactive:
         title: Inaktive Benutzer
     list:
+        search: Benutzer finden
+        matches: 'Alle Benutzer für „%query%“ (%count%)'
         heading: Benutzer
         empty_title: Noch keine Benutzer
         empty_active: Lege einen neuen Benutzer an, um loszulegen.
@@ -55,24 +58,34 @@ user:
         success: Benutzer aktualisiert.
         disabled_success: '%name% deaktiviert.'
     detail:
+        done: Fertig
         recent_transactions: Letzte Transaktionen
         no_transactions: Noch keine Transaktionen.
         view_all: Alle Transaktionen
         metrics: Meine Statistiken
         disabled_banner: Dieser Benutzer ist deaktiviert.
         tabs_aria: Benutzeraktionen
+        short:
+            buy: Kaufen
+            cash: Bargeld
+            send: Senden
+            edit: Ändern
+            paypal: PayPal
         tabs:
+            cash: Bargeld
             send: Geld senden
             buy: Artikel kaufen
             edit: Benutzer bearbeiten
             paypal: PayPal
     buy:
         scan:
+            ready: Scanbereit
+            resume: Scanner aktivieren
             input_label: Barcode
             submit: Kaufen
         picker:
             empty: Keine aktiven Artikel. Lege zuerst einen an.
-        search_label: Artikel suchen oder Barcode scannen
+        search_label: Artikel suchen
         search_placeholder: Artikel suchen
         results_label: passende Artikel
         no_results_label: Keine passenden Artikel
@@ -87,7 +100,6 @@ transactions:
     date:
         today: 'Heute %time%'
         yesterday: 'Gestern %time%'
-    step_disabled_help: Ein Button ist deaktiviert, wenn er das Guthaben über eine konfigurierte Grenze schieben würde.
     history:
         title: 'Transaktionen · %name%'
         empty: Noch keine Transaktionen.
@@ -110,11 +122,15 @@ transactions:
         direction_to: Gesendet an
         direction_from: Erhalten von
     undo:
+        label: Rückgängig
         button_aria: '%amount% vom %when% rückgängig machen'
     reverted_label: (storniert)
     errors:
-        boundary: Diese Transaktion würde eine konfigurierte Grenze überschreiten.
-        invalid: Die Transaktion ist ungültig.
+        debit_limit: 'Du kannst pro Buchung bis zu %limit% ausgeben, abheben oder senden.'
+        credit_limit: 'Du kannst bis zu %limit% auf einmal einzahlen.'
+        balance_high: 'Das Guthaben von %name% darf %limit% nicht überschreiten. Wähle einen kleineren Betrag.'
+        balance_low: 'Der Kontostand von %name% muss mindestens %limit% betragen. Zahle Geld ein oder wähle einen kleineren Betrag.'
+        invalid: Gib einen positiven Betrag mit maximal zwei Nachkommastellen ein.
         not_deletable: Diese Transaktion kann nicht mehr rückgängig gemacht werden.
         recipient_missing: Empfänger wurde nicht gefunden.
         self_transfer: Du kannst dir selbst nichts überweisen.
@@ -215,8 +231,9 @@ search:
 
 split_invoice:
     title: Rechnung teilen
-    help: Der Betrag wird gleichmäßig auf alle in der Liste verteilt; jeder Anteil wird als Schuld an den Zahler gebucht. Der Zahler darf selbst in der Liste stehen — sein Anteil bleibt einfach bei ihm.
-    preview: '≈ %share% pro Person'
+    help: Wähle jede Person nur einmal. Wer bezahlt hat, kann selbst teilnehmen und behält den eigenen Anteil.
+    preview: 'Erstattung an die zahlende Person %share%'
+    review: Anteile anzeigen
     fields:
         amount_placeholder: Betrag
         comment_placeholder: Kommentar
@@ -231,9 +248,11 @@ split_invoice:
     submit: Abschicken
     flash:
         success: '%total% mit einem Teilnehmer geteilt.|%total% mit %count% Teilnehmern geteilt.'
-        rolled_back: Keine Überweisungen angelegt. Korrigiere die markierten Zeilen und sende erneut.
+        rolled_back: Es wurde nichts überwiesen. Prüfe die Beträge und versuche es erneut.
     errors:
         recipient_missing: Wähle einen gültigen Zahler.
+        duplicate: Diese Person ist bereits dabei. Wähle jemand anderen oder entferne die doppelte Zeile.
+        too_small: Der Gesamtbetrag reicht nicht für alle Anteile.
         only_payer: Füge mindestens eine weitere Person neben dem Zahler hinzu.
         no_participants: Wähle mindestens einen Teilnehmer.
         invalid_amount: Der Gesamtbetrag muss positiv sein.

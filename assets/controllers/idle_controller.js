@@ -52,19 +52,21 @@ export default class extends Controller {
         const active = document.activeElement;
         if (
             active &&
+            !active.matches('[data-idle-search]') &&
             active.matches('input, select, textarea, [contenteditable="true"]')
         ) {
             return true;
         }
         const changedField = Array.from(
-            document.querySelectorAll('input:not([type="hidden"]), textarea'),
+            document.querySelectorAll(
+                'input:not([type="hidden"], [data-idle-search]), textarea',
+            ),
         ).some((el) => el.value !== el.defaultValue);
         if (changedField) return true;
         // A picked <select> (e.g. a transfer recipient) counts as mid-form too.
-        return Array.from(document.querySelectorAll('select')).some((el) => {
-            const selected = el.options[el.selectedIndex];
-            return (selected && !selected.defaultSelected) || el.value !== '';
-        });
+        return Array.from(document.querySelectorAll('select')).some(
+            (el) => el.value !== '',
+        );
     }
 
     redirect() {
@@ -74,7 +76,11 @@ export default class extends Controller {
         }
         // Already on the target? Re-visiting would reload-loop the idle kiosk.
         const target = new URL(this.redirectValue, window.location.origin);
-        if (window.location.pathname === target.pathname) {
+        if (
+            window.location.pathname === target.pathname &&
+            !location.search &&
+            !document.querySelector('#hsearch')?.value
+        ) {
             this.reset();
             return;
         }

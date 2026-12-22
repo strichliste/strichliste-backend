@@ -19,17 +19,18 @@
 
         <form
             method="post"
+            action="{{ path('split_invoice_index') }}"
             class="card"
             data-controller="split-participants"
             data-split-participants-row-label-value="{{ 'split_invoice.participants.row_label'|trans }}"
             data-split-participants-remove-label-value="{{ 'split_invoice.participants.remove'|trans }}"
             data-split-participants-preview-label-value="{{ 'split_invoice.preview'|trans }}"
+            data-split-participants-duplicate-label-value="{{ 'split_invoice.errors.duplicate'|trans }}"
             data-split-participants-currency-value="{{ setting('i18n.currency.symbol', '€') }}"
         >
             <input type="hidden" name="_token" value="{{ csrf_token('split_invoice') }}" />
-            {# catches implicit Enter submission — must precede the add_row submit.
-           display:none, not aria-hidden: engines repair aria-hidden buttons into nameless ghosts. #}
-            <button type="submit" class="default-submit" tabindex="-1"></button>
+            {# Only an explicit tap should book a split. #}
+            <button type="submit" hidden disabled></button>
 
             <div class="split-invoice-grid">
                 <input
@@ -50,7 +51,8 @@
                     name="recipient"
                     required
                     aria-label="{{ 'split_invoice.fields.recipient_placeholder'|trans }}"
-                    {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
+                    {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+                    }}
                 >
                     <option value="">{{ 'split_invoice.fields.recipient_placeholder'|trans }}</option>
                     {% for u in users %}
@@ -90,7 +92,8 @@
                                 class="split-invoice-pick"
                                 name="participants[]"
                                 aria-label="{{ 'split_invoice.participants.row_label'|trans }} {{ idx + 1 }}"
-                                {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
+                                {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+                                }}
                                 {% if rowErrors[idx] is defined %}
                                     aria-invalid="true" aria-describedby="participant-error-{{ idx }}"
                                 {% endif %}
@@ -102,6 +105,9 @@
                                     </option>
                                 {% endfor %}
                             </select>
+                            <span class="participants__share"
+                                >{% if formData.shares[idx] is defined %}{{ formData.shares[idx]|currency_format(signed=false) }}{% endif %}</span
+                            >
                             {% if rowErrors[idx] is defined %}
                                 <span class="row-error" id="participant-error-{{ idx }}">{{ rowErrors[idx] }}</span>
                             {% endif %}
@@ -123,13 +129,15 @@
                             class="split-invoice-pick"
                             name="participants[]"
                             aria-label="{{ 'split_invoice.participants.row_label'|trans }}"
-                            {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
+                            {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+                            }}
                         >
                             <option value="">{{ 'split_invoice.participants.empty_slot'|trans }}</option>
                             {% for u in users %}
                                 <option value="{{ u.id }}">{{ u.name }}</option>
                             {% endfor %}
                         </select>
+                        <span class="participants__share"></span>
                     </li>
                 </template>
 
@@ -138,6 +146,7 @@
                 <button
                     type="submit"
                     name="add_row"
+                    formnovalidate
                     value="1"
                     class="btn"
                     data-split-participants-target="add"
@@ -147,11 +156,25 @@
                 </button>
             </div>
 
-            {# JS-only per-head preview; the help line above carries the no-JS explanation #}
-            <p class="split-invoice-preview" id="split-preview" data-split-participants-target="preview" hidden></p>
+            <p class="split-invoice-preview" role="status" id="split-preview" data-split-participants-target="preview">
+                {% if formData.credit is not null %}
+                    {{ 'split_invoice.preview'|trans({'%share%': formData.credit|currency_format(signed=false)}) }}
+                {% endif %}
+            </p>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn--highlight">{{ 'split_invoice.submit'|trans }}</button>
+                <button
+                    type="submit"
+                    formaction="{{ path('split_invoice_index', {preview: 1}) }}"
+                    data-turbo="false"
+                    class="btn"
+                    data-split-participants-target="review"
+                >
+                    {{ 'split_invoice.review'|trans }}
+                </button>
+                <button type="submit" data-split-participants-target="submit" class="btn btn--highlight">
+                    {{ 'split_invoice.submit'|trans }}
+                </button>
             </div>
         </form>
     </div>

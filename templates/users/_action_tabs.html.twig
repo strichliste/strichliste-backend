@@ -1,9 +1,8 @@
-{#- clicking the active tab links back to deposit/withdraw; an explicit unknown tab keeps article.autoOpen from
-    reopening the buy tab -#}
 {%-
     set tabs = [
-        {key: 'send',   gated: showSendTab},
+        {key: 'cash',   gated: showCashTab},
         {key: 'buy',    gated: showBuyTab},
+        {key: 'send',   gated: showSendTab},
         {key: 'edit',   gated: true},
         {key: 'paypal', gated: showPaypalTab},
     ]
@@ -11,10 +10,12 @@
 
 <nav class="user-tabs" aria-label="{{ 'user.detail.tabs_aria'|trans }}">
     {% for tab in tabs|filter(t => t.gated) %}
-        {%- set href = path('users_detail', tab.key == activeTab ? {id: user.id, tab: 'none'} : {id: user.id, tab: tab.key}) -%}
+        {%- set href = path('users_detail', {id: user.id, tab: tab.key}) -%}
         <a href="{{ href }}" {% if activeTab == tab.key %}aria-current="page"{% endif %}>
             {# static names so ux-icons inlines the SVG at compile time #}
-            {% if tab.key == 'send' %}
+            {% if tab.key == 'cash' %}
+                <twig:ux:icon name="tab-cash" aria-hidden="true" />
+                {% elseif tab.key == 'send' %}
                 <twig:ux:icon name="tab-send" aria-hidden="true" /> {% elseif tab.key == 'buy' %}<twig:ux:icon
                     name="tab-buy"
                     aria-hidden="true"
@@ -22,7 +23,8 @@
                 {% elseif tab.key == 'edit' %}<twig:ux:icon name="tab-edit" aria-hidden="true" />
                 {% elseif tab.key == 'paypal' %}<twig:ux:icon name="tab-paypal" aria-hidden="true" />
             {% endif %}
-            {{ ('user.detail.tabs.' ~ tab.key)|trans }}
+            <span class="long-label">{{ ('user.detail.tabs.' ~ tab.key)|trans }}</span>
+            <span class="short-label">{{ ('user.detail.short.' ~ tab.key)|trans }}</span>
         </a>
     {% endfor %}
 </nav>

@@ -19,14 +19,14 @@ class CreateTransactionType extends AbstractType
     {
         $builder
             ->add('direction', HiddenType::class, [
-                'constraints' => [new Assert\Choice(choices: ['deposit', 'dispense'])],
+                'constraints' => [new Assert\NotBlank(), new Assert\Choice(choices: ['deposit', 'dispense'])],
             ])
             // MoneyType binds major units (€); the controller converts to cents
             ->add('amount', MoneyType::class, [
                 'label' => 'transactions.amount_label',
                 'currency' => false,
                 'scale' => 2,
-                'constraints' => [new Assert\NotBlank(), new Assert\NotEqualTo(value: 0), new Assert\Range(min: -1000000, max: 1000000)],
+                'constraints' => [new Assert\NotBlank(), new Assert\Positive(), new Assert\LessThanOrEqual(1000000)],
             ])
             ->add('comment', TextareaType::class, [
                 'label' => 'transactions.comment_label',

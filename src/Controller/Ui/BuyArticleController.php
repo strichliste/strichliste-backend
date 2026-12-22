@@ -10,6 +10,7 @@ use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Repository\ArticleRepository;
 use App\Repository\BarcodeRepository;
+use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\UX\Turbo\TurboBundle;
 
 class BuyArticleController extends AbstractController
 {
@@ -24,6 +26,7 @@ class BuyArticleController extends AbstractController
         private readonly ArticleRepository $articleRepository,
         private readonly BarcodeRepository $barcodeRepository,
         private readonly TransactionService $transactionService,
+        private readonly TransactionErrorMessage $errors,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
     ) {
@@ -35,14 +38,14 @@ class BuyArticleController extends AbstractController
         if (!$this->isCsrfTokenValid('buy'.$user->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
         }
 
         // the buy tab is hidden for disabled users, but enforce it on the POST too
         if ($user->isDisabled()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.account_disabled'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
         }
 
         $articleId = $request->request->getString('articleId');
@@ -59,19 +62,19 @@ class BuyArticleController extends AbstractController
         }
 
         if (!$article) {
-            $this->addFlash('error', $this->translator->trans('user.buy.errors.unknown_barcode', ['%barcode%' => $code]));
+            $this->addFlash('error', $this->translator->trans('' !== $articleId ? 'articles.errors.inactive' : 'user.buy.errors.unknown_barcode', ['%barcode%' => $code]));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
         }
 
         try {
-            $this->transactionService->purchaseArticle($user, $article);
+            $tx = $this->transactionService->purchaseArticle($user, $article);
             $this->addFlash('success', $this->translator->trans('user.buy.success', [
                 '%article%' => $article->getName(),
             ]));
             $this->addFlash('transaction_success', '1');
-        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.boundary'));
+        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException $e) {
+            $this->addFlash('error', $this->errors->describe($e));
         } catch (ArticleInactiveException) {
             $this->addFlash('error', $this->translator->trans('articles.errors.inactive'));
         } catch (ArticleNotFoundException) {
@@ -81,6 +84,19 @@ class BuyArticleController extends AbstractController
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
         }
 
-        return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+        if (isset($tx)) {
+            // Leave the picker untouched, including its order, search text and scroll position.
+            if (TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
+                return $this->render('users/_purchase.stream.html.twig', [
+                    'user' => $user,
+                    'activeTab' => 'buy',
+                    'receipt' => ['tx' => $tx, 'deletable' => $this->transactionService->isDeletable($tx)],
+                    'recentTransactions' => $this->transactionService->recentFor($user),
+                ], new Response(headers: ['Content-Type' => TurboBundle::STREAM_MEDIA_TYPE]));
+            }
+            $this->addFlash('receipt', $tx->getId());
+        }
+
+        return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
     }
 }

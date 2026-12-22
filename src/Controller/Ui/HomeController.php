@@ -28,6 +28,7 @@ class HomeController extends AbstractController
             fn (int $offset) => $this->userRepository->findAllActivePaginated($since, self::PAGE_SIZE, $offset),
             max(1, $request->query->getInt('page', 1)),
             true,
+            trim($request->query->getString('q')),
         );
     }
 
@@ -40,14 +41,18 @@ class HomeController extends AbstractController
             fn (int $offset) => $this->userRepository->findAllInactivePaginated($since, self::PAGE_SIZE, $offset),
             max(1, $request->query->getInt('page', 1)),
             false,
+            trim($request->query->getString('q')),
         );
     }
 
     /**
      * @param callable(int $offset): array{users: list<\App\Entity\User>, total: int} $fetch
      */
-    private function renderList(callable $fetch, int $page, bool $active): Response
+    private function renderList(callable $fetch, int $page, bool $active, string $query): Response
     {
+        if ('' !== $query) {
+            $fetch = fn (int $offset) => $this->userRepository->searchEnabledPaginated($query, self::PAGE_SIZE, $offset);
+        }
         $result = $fetch(($page - 1) * self::PAGE_SIZE);
         $totalPages = max(1, (int) ceil($result['total'] / self::PAGE_SIZE));
 
@@ -59,6 +64,7 @@ class HomeController extends AbstractController
 
         return $this->render('users/list.html.twig', [
             'users' => $result['users'],
+            'query' => $query,
             'page' => $page,
             'totalPages' => $totalPages,
             'total' => $result['total'],

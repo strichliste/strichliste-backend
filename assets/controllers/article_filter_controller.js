@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['input', 'item', 'status', 'scanForm'];
+    static targets = ['input', 'item', 'status', 'scanForm', 'clear'];
     static values = { resultsLabel: String, noResultsLabel: String };
 
     connect() {
@@ -9,6 +9,13 @@ export default class extends Controller {
         // form is the no-JS scanner fallback, so hide it once JS is alive
         this.inputTarget.hidden = false;
         if (this.hasScanFormTarget) this.scanFormTarget.hidden = true;
+        this.filter();
+    }
+
+    clear() {
+        this.inputTarget.value = '';
+        this.filter();
+        this.inputTarget.focus();
     }
 
     filter() {
@@ -20,6 +27,11 @@ export default class extends Controller {
             el.hidden = !match;
             if (match) visible += 1;
         });
+        this.clearTarget.hidden = !this.inputTarget.value;
+        this.statusTarget.classList.toggle(
+            'visually-hidden',
+            !q || visible > 0,
+        );
         this.announce(q, visible);
     }
 

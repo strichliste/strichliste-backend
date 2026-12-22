@@ -1,0 +1,12 @@
+<turbo-stream action="update" target="balance-{{ user.id }}">
+    <template><twig:BalancePill amount="{{ user.balance }}" /></template>
+</turbo-stream>
+<turbo-stream action="update" target="receipt-{{ user.id }}">
+    <template>
+        {% include '_partials/flash_messages.html.twig' %}
+        {% include '_partials/transaction_sound.html.twig' %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="recent-{{ user.id }}">
+    <template>{% include 'users/_recent.html.twig' %}</template>
+</turbo-stream>

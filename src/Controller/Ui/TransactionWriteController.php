@@ -13,6 +13,7 @@ use App\Form\CreateTransactionType;
 use App\Form\TransferTransactionType;
 use App\Repository\TransactionRepository;
 use App\Service\MoneyParser;
+use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +27,7 @@ class TransactionWriteController extends AbstractController
 {
     public function __construct(
         private readonly TransactionService $transactionService,
+        private readonly TransactionErrorMessage $errors,
         private readonly TransactionRepository $transactionRepository,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
@@ -39,7 +41,7 @@ class TransactionWriteController extends AbstractController
         if ($user->isDisabled()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.account_disabled'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'cash'], Response::HTTP_SEE_OTHER);
         }
 
         $form = $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()]);
@@ -48,19 +50,13 @@ class TransactionWriteController extends AbstractController
         if (!$form->isSubmitted() || !$form->isValid()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.invalid'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->retry($user, $request, 'cash', $form->getName());
         }
 
         $data = $form->getData();
-        $direction = $data['direction'] ?? 'deposit';
-        // ignore the submitted sign and apply direction explicitly so a crafted negative can't flip a deposit
-        $cents = MoneyParser::majorToCents(abs((float) $data['amount']));
+        $direction = $data['direction'];
+        $cents = MoneyParser::majorToCents((float) $data['amount']);
         $amount = 'dispense' === $direction ? -$cents : $cents;
-        if (0 === $amount) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.invalid'));
-
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
-        }
         $comment = $data['comment'] ?: null;
 
         try {
@@ -69,14 +65,17 @@ class TransactionWriteController extends AbstractController
                 'dispense' === $direction ? 'transactions.flash.dispense_success' : 'transactions.flash.deposit_success'
             ));
             $this->addFlash('transaction_success', '1');
-        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.boundary'));
+            $this->addFlash('receipt', $tx->getId());
+
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'cash'], Response::HTTP_SEE_OTHER);
+        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException $e) {
+            $this->addFlash('error', $this->errors->describe($e));
         } catch (\Throwable $e) {
             $this->logger->error('Transaction create failed unexpectedly.', ['exception' => $e, 'user' => $user->getId()]);
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
         }
 
-        return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+        return $this->retry($user, $request, 'cash', $form->getName());
     }
 
     #[Route('/user/{id}/transactions/transfer', name: 'transactions_transfer', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -93,9 +92,10 @@ class TransactionWriteController extends AbstractController
 
         // reopen the send tab on errors so the form doesn't vanish behind a flash
         if (!$form->isSubmitted() || !$form->isValid()) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.invalid'));
+            $this->addFlash('error', $this->translator->trans($form->get('recipient')->getErrors()->count()
+                ? 'transactions.errors.recipient_missing' : 'transactions.errors.invalid'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'send'], Response::HTTP_SEE_OTHER);
+            return $this->retry($user, $request, 'send', $form->getName());
         }
 
         $data = $form->getData();
@@ -103,29 +103,30 @@ class TransactionWriteController extends AbstractController
         if ($recipient->getId() === $user->getId()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.self_transfer'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'send'], Response::HTTP_SEE_OTHER);
+            return $this->retry($user, $request, 'send', $form->getName());
         }
         if ($recipient->isDisabled()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.recipient_disabled'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'send'], Response::HTTP_SEE_OTHER);
+            return $this->retry($user, $request, 'send', $form->getName());
         }
 
         // amount is major units; transfer always debits the current user.
-        $cents = MoneyParser::majorToCents(abs((float) $data['amount']));
+        $cents = MoneyParser::majorToCents((float) $data['amount']);
         $amount = -$cents;
         $comment = $data['comment'] ?: null;
 
         try {
-            $this->transactionService->transferBetween($user, $recipient, $amount, $comment);
+            $tx = $this->transactionService->transferBetween($user, $recipient, $amount, $comment);
             $this->addFlash('success', $this->translator->trans('transactions.flash.transfer_success', [
                 '%recipient%' => $recipient->getName(),
             ]));
             $this->addFlash('transaction_success', '1');
+            $this->addFlash('receipt', $tx->getId());
 
             return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
-        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException) {
-            $this->addFlash('error', $this->translator->trans('transactions.errors.boundary'));
+        } catch (TransactionBoundaryException|AccountBalanceBoundaryException|TransactionInvalidException $e) {
+            $this->addFlash('error', $this->errors->describe($e));
         } catch (UserNotFoundException) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.recipient_missing'));
         } catch (\Throwable $e) {
@@ -133,16 +134,38 @@ class TransactionWriteController extends AbstractController
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
         }
 
-        return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'send'], Response::HTTP_SEE_OTHER);
+        return $this->retry($user, $request, 'send', $form->getName());
+    }
+
+    // A failed write may have closed Doctrine's entity manager. Redirect to
+    // reload the actual balance and keep only the editable fields for one GET.
+    private function retry(User $user, Request $request, string $tab, string $formName): Response
+    {
+        $fields = $request->request->all($formName);
+        $draft = ['user' => $user->getId(), 'tab' => $tab];
+        foreach (['amount', 'recipient', 'comment'] as $name) {
+            if (is_string($fields[$name] ?? null)) {
+                $draft[$name] = mb_substr($fields[$name], 0, 255);
+            }
+        }
+        $this->addFlash('transaction_draft', $draft);
+
+        return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => $tab], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/user/{id}/transactions/{txId}/undo', name: 'transactions_undo', methods: ['POST'], requirements: ['id' => '\d+', 'txId' => '\d+'])]
     public function undo(User $user, int $txId, Request $request): Response
     {
+        $return = $request->request->getString('return');
+        $back = ['id' => $user->getId()];
+        if (in_array($return, ['cash', 'buy'], true)) {
+            $back['tab'] = $return;
+        }
+
         if (!$this->isCsrfTokenValid('undo'.$user->getId().'_'.$txId, $request->request->getString('_token'))) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', $back, Response::HTTP_SEE_OTHER);
         }
 
         // make sure the transaction belongs to this user — the {id} segment alone authorizes nothing
@@ -155,7 +178,7 @@ class TransactionWriteController extends AbstractController
         if (!$this->transactionService->isDeletable($transaction)) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.not_deletable'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', $back, Response::HTTP_SEE_OTHER);
         }
 
         try {
@@ -171,11 +194,10 @@ class TransactionWriteController extends AbstractController
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
         }
 
-        $return = $request->request->getString('return');
         if ('history' === $return) {
-            return $this->redirectToRoute('users_transactions', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_transactions', $back, Response::HTTP_SEE_OTHER);
         }
 
-        return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('users_detail', $back, Response::HTTP_SEE_OTHER);
     }
 }

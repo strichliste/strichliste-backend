@@ -30,12 +30,25 @@ class UserDetailTest extends AbstractApplicationTestCase
         static::getContainer()->set(SettingsService::class, new SettingsService($settings));
 
         $crawler = $this->client->request('GET', '/user/'.$this->createUserDb('AutoOpen'));
+        $this->assertCount(1, $crawler->filter('.buy-tab'));
         $this->assertCount(0, $crawler->filter('.step-card'));
 
         // the kernel reboots between requests and would drop the settings override
         $this->client->disableReboot();
-        $crawler = $this->client->click($crawler->filter('.user-tabs a[aria-current]')->link());
+        $crawler = $this->client->click($crawler->filter('.user-tabs a[href*="tab=cash"]')->link());
         $this->assertCount(1, $crawler->filter('.step-card'));
+    }
+
+    public function testKioskLabelsAndAmountsRespectGermanLocale(): void
+    {
+        $settings = static::getContainer()->getParameter('strichliste');
+        $settings['i18n']['language'] = 'de';
+        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->createArticleDb('Sprudel', 125);
+        $this->client->request('GET', '/user/'.$this->createUserDb('Käufer').'?tab=buy');
+        $this->assertSelectorTextContains('.done', 'Fertig');
+        $this->assertSelectorTextContains('.user-tabs', 'Bargeld');
+        $this->assertSelectorTextContains('.buy-tab__tile', '€1,25');
     }
 
     public function testTimesAreShownInTheConfiguredTimezone(): void

@@ -1,4 +1,3 @@
-{%- set form = send.transfer_form -%}
 <div class="card form-card">
     {{ form_start(form, {action: path('transactions_transfer', {id: user.id}), attr: {class: 'send-form-wrap' }}) }}
     <label for="{{ form.amount.vars.id }}">{{ 'transactions.amount_label'|trans }}</label>
@@ -8,6 +7,8 @@
         name="{{ form.amount.vars.full_name }}"
         id="{{ form.amount.vars.id }}"
         placeholder="0.00"
+        required
+        value="{{ draft.amount|default('') }}"
     />
 
     <label for="{{ form.recipient.vars.id }}">{{ 'transactions.transfer.recipient_label'|trans }}</label>
@@ -16,11 +17,14 @@
         name="{{ form.recipient.vars.full_name }}"
         id="{{ form.recipient.vars.id }}"
         required
-        {{ stimulus_controller('symfony/ux-autocomplete/autocomplete') }}
+        {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+        }}
     >
         <option value="">{{ 'transactions.transfer.recipient_placeholder'|trans }}</option>
         {%- for choice in form.recipient.vars.choices -%}
-            <option value="{{ choice.value }}">{{ choice.label }}</option>
+            <option value="{{ choice.value }}" {% if draft.recipient|default('') == choice.value %}selected{% endif %}>
+                {{ choice.label }}
+            </option>
         {%- endfor -%}
     </select>
 
@@ -30,11 +34,12 @@
         name="{{ form.comment.vars.full_name }}"
         id="{{ form.comment.vars.id }}"
         maxlength="255"
+        value="{{ draft.comment|default('') }}"
         placeholder="{{ 'transactions.transfer.notes_placeholder'|trans }}"
     />
 
     <div class="form-actions">
-        <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.cancel'|trans }}</a>
+        <a class="btn" href="{{ path('users_detail', {id: user.id}) }}">{{ 'common.cancel'|trans }}</a>
         <button type="submit" class="btn btn--highlight">{{ 'transactions.transfer.submit'|trans }}</button>
     </div>
     {{ form_widget(form._token) }}

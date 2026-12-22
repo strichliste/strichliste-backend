@@ -13,4 +13,10 @@ export default function globalSetup() {
     php(
         `bin/console dbal:run-sql "INSERT INTO article (name, amount, active, created, usage_count) VALUES ('Club Mate', 150, 1, datetime('now'), 0), ('Beer', 90, 1, datetime('now'), 0)"`,
     );
+    php(
+        `bin/console dbal:run-sql "INSERT INTO barcode (article_id, barcode, created) SELECT id, '12345678', datetime('now') FROM article WHERE name = 'Club Mate'"`,
+    );
+    php(
+        `bin/console dbal:run-sql "INSERT INTO user (name, balance, disabled, created, updated) VALUES ('Dormant member', 0, 0, datetime('now','-30 days'), NULL)"`,
+    );
 }

@@ -38,7 +38,19 @@
     </details>
     <form method="get" action="{{ path('search_results') }}" class="app-header__search" role="search">
         <label class="visually-hidden" for="hsearch">{{ 'nav.search.input_label'|trans }}</label>
-        <input type="text" id="hsearch" name="q" placeholder="{{ 'nav.search.input_placeholder'|trans }}" />
+        {% set userList = route in ['users_active', 'users_inactive'] %}
+        <input
+            type="text"
+            id="hsearch"
+            name="q"
+            autocomplete="off"
+            data-idle-search
+            placeholder="{{ (userList ? 'user.list.search' : 'nav.search.input_placeholder')|trans }}"
+            {% if userList %}
+                value="{{ query }}" data-controller="user-filter" data-action="input->user-filter#filter
+                keydown.esc->user-filter#clear" aria-controls="user-results"
+            {% endif %}
+        />
         <button type="submit" aria-label="{{ 'nav.search.submit'|trans }}">
             <twig:ux:icon name="search" aria-hidden="true" />
         </button>

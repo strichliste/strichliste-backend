@@ -7,7 +7,26 @@
         {% for label, messages in _flashes %}
             {% for message in messages %}
                 <div class="flash flash--{{ label }}" data-flash-level="{{ label == 'error' ? 'alert' : 'status' }}">
-                    {{ message }}
+                    <span>{{ message }}</span>
+                    {% if label == 'success' and receipt|default(null) %}
+                        <strong>{{ receipt.tx.amount|currency_format }}</strong>
+                        {% if receipt.deletable %}
+                            <form
+                                method="post"
+                                action="{{ path('transactions_undo', {id: user.id, txId: receipt.tx.id}) }}"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('undo' ~ user.id ~ '_' ~ receipt.tx.id) }}"
+                                />
+                                <input type="hidden" name="return" value="{{ activeTab }}" />
+                                <button type="submit" class="btn receipt-undo">
+                                    {{ 'transactions.undo.label'|trans }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
                 </div>
             {% endfor %}
         {% endfor %}

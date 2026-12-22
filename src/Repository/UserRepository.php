@@ -111,6 +111,20 @@ class UserRepository extends ServiceEntityRepository
         return $this->findOneBy(['name' => $name]);
     }
 
+    /** @return array{users: list<User>, total: int} */
+    public function searchEnabledPaginated(string $query, int $limit, int $offset): array
+    {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query);
+        $base = $this->getBaseQueryBuilder()
+            ->andWhere("LOWER(u.name) LIKE LOWER(:query) ESCAPE '!'")
+            ->setParameter('query', '%'.$escaped.'%');
+
+        return [
+            'total' => (int) (clone $base)->select('COUNT(u.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult(),
+            'users' => $base->setFirstResult($offset)->setMaxResults($limit)->getQuery()->getResult(),
+        ];
+    }
+
     public function getBaseQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('u')

@@ -12,7 +12,12 @@ export default class extends Controller {
         minLength: { type: Number, default: 3 },
     };
 
+    static interactive =
+        'input, textarea, select, button, a, summary, [role="button"], [contenteditable="true"]';
+
     connect() {
+        this.element.hidden = false;
+        this.update();
         this.buffer = '';
         this.lastKeyAt = 0;
         this.submitted = false;
@@ -26,17 +31,24 @@ export default class extends Controller {
         });
     }
 
+    update() {
+        this.element.classList.toggle(
+            'is-paused',
+            document.activeElement?.matches(this.constructor.interactive),
+        );
+    }
+
+    resume() {
+        this.element.blur();
+    }
+
     onKey(e) {
         // ignore typing in fields and on interactive elements (Enter on a focused
         // button must press the button, not commit a barcode); autorepeat fires
         // every ~30ms — inside the scanner gap — so it has to be excluded too
         const t = e.target;
-        if (
-            t &&
-            t.matches?.(
-                'input, textarea, select, button, a, summary, [role="button"], [contenteditable="true"]',
-            )
-        ) {
+        if (t?.matches?.(this.constructor.interactive)) {
+            this.buffer = '';
             return;
         }
         if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !e.isTrusted) {
@@ -72,6 +84,15 @@ export default class extends Controller {
     }
 
     submit(barcode) {
+        const scan = document.getElementById('buy-scan');
+        if (scan) {
+            scan.value = barcode;
+            scan.form.requestSubmit();
+            scan.value = '';
+            this.submitted = false;
+            return;
+        }
+
         // hidden form keeps this on Symfony's normal CSRF/redirect/flash path
         const form = document.createElement('form');
         form.method = 'post';

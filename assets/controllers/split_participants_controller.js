@@ -5,11 +5,12 @@ import { Controller } from '@hotwired/stimulus';
 // aren't dropped to <body>, and every select / remove button gets a numbered
 // accessible name — identical names are indistinguishable in a SR rotor.
 export default class extends Controller {
-    static targets = ['list', 'template', 'add', 'preview'];
+    static targets = ['list', 'template', 'add', 'preview', 'submit', 'review'];
     static values = {
         rowLabel: String,
         removeLabel: String,
         previewLabel: String,
+        duplicateLabel: String,
         currency: String,
     };
 
@@ -21,7 +22,7 @@ export default class extends Controller {
         // rows get their Tom Select after us; relabel once each one exists
         this.onPicker = () => this.refresh();
         this.element.addEventListener('autocomplete:connect', this.onPicker);
-        this.updatePreview();
+        this.updatePreview(true);
     }
 
     disconnect() {
@@ -76,27 +77,52 @@ export default class extends Controller {
         );
     }
 
-    // advisory per-head figure; the server distributes the exact cents
-    updatePreview() {
-        if (!this.hasPreviewTarget) return;
-        const raw = (this.element.querySelector('#amount')?.value || '')
-            .trim()
-            .replace(',', '.');
-        const total = Number.parseFloat(raw);
-        const people = this.rows().filter(
-            (r) => r.querySelector('select')?.value,
-        ).length;
-        if (!Number.isFinite(total) || total <= 0 || people === 0) {
-            this.previewTarget.hidden = true;
-            this.previewTarget.textContent = '';
-            return;
+    // Same integer-cent remainder rule as SplitCalculator. Use the server's
+    // preview for grouped or other complex formats handled by MoneyParser.
+    updatePreview(initial = false) {
+        const entries = this.rows().map((row) => ({
+            id: row.querySelector('select').value,
+            share: row.querySelector('.participants__share'),
+        }));
+        const selected = entries.filter((entry) => entry.id);
+        const duplicate =
+            new Set(selected.map((entry) => entry.id)).size !== selected.length;
+        this.submitTarget.disabled = duplicate;
+        this.previewTarget.classList.toggle('row-error', duplicate);
+
+        const raw = this.element.querySelector('#amount').value.trim();
+        const match = raw.match(/^([0-9]+)(?:[.,]([0-9]{1,2}))?$/);
+        this.reviewTarget.hidden = !raw || !!match;
+        if (initial && raw && !match && !duplicate) return;
+        this.previewTarget.textContent = duplicate
+            ? this.duplicateLabelValue
+            : '';
+        entries.forEach((entry) => (entry.share.textContent = ''));
+        if (!match || duplicate || !selected.length) return;
+
+        const cents =
+            Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+        if (!Number.isSafeInteger(cents) || cents < 1) return;
+        const formatter = new Intl.NumberFormat(document.documentElement.lang, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
+        const format = (n) => this.currencyValue + formatter.format(n / 100);
+        const payer = this.element.querySelector('#recipient').value;
+        const base = Math.floor(cents / selected.length);
+        const remainder = cents % selected.length;
+        let credit = 0;
+        selected.forEach(({ id, share }, i) => {
+            const amount = base + (i < remainder ? 1 : 0);
+            share.textContent = format(amount);
+            if (id !== payer) credit += amount;
+        });
+        if (payer) {
+            this.previewTarget.textContent = this.previewLabelValue.replace(
+                '%share%',
+                format(credit),
+            );
         }
-        const share = `${this.currencyValue}${(total / people).toFixed(2)}`;
-        this.previewTarget.textContent = this.previewLabelValue.replace(
-            '%share%',
-            share,
-        );
-        this.previewTarget.hidden = false;
     }
 
     refresh() {

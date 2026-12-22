@@ -10,6 +10,7 @@
         <input
             type="text"
             id="buy-search"
+            data-idle-search
             class="buy-tab__search-input"
             placeholder="{{ 'user.buy.search_placeholder'|trans }}"
             autocomplete="off"
@@ -17,7 +18,9 @@
             data-action="input->article-filter#filter"
             hidden
         />
-        <a class="btn" href="{{ path('users_detail', {id: user.id, tab: 'none'}) }}">{{ 'common.close'|trans }}</a>
+        <button type="button" class="btn" hidden data-article-filter-target="clear" data-action="article-filter#clear">
+            {{ 'common.clear'|trans }}
+        </button>
     </div>
 
     <p class="visually-hidden" role="status" aria-live="polite" data-article-filter-target="status"></p>
