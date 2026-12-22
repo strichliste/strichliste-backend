@@ -3,179 +3,175 @@
 {% block title %}{{ 'split_invoice.title'|trans }} · Strichliste{% endblock %}
 
 {% block main %}
-    <div class="page-narrow">
-        <twig:PageHeader title="{{ 'split_invoice.title'|trans }}" />
-        <p class="split-invoice-help">{{ 'split_invoice.help'|trans }}</p>
+    <twig:PageHeader title="{{ 'split_invoice.title'|trans }}" />
+    <p class="split-invoice-help">{{ 'split_invoice.help'|trans }}</p>
 
-        {# announced via the persistent live regions (flash controller) — a swapped-in
+    {# announced via the persistent live regions (flash controller) — a swapped-in
        role=alert isn't reliably read, and the role here would double-announce #}
-        {% if errors is not empty %}
-            <div data-controller="flash" data-turbo-temporary>
-                {% for error in errors %}
-                    <div class="flash flash--error" data-flash-level="alert">{{ error }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    {% if errors is not empty %}
+        <div data-controller="flash" data-turbo-temporary>
+            {% for error in errors %}
+                <div class="flash flash--error" data-flash-level="alert">{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
-        <form
-            method="post"
-            action="{{ path('split_invoice_index') }}"
-            class="card"
-            data-controller="split-participants"
-            data-split-participants-row-label-value="{{ 'split_invoice.participants.row_label'|trans }}"
-            data-split-participants-remove-label-value="{{ 'split_invoice.participants.remove'|trans }}"
-            data-split-participants-preview-label-value="{{ 'split_invoice.preview'|trans }}"
-            data-split-participants-duplicate-label-value="{{ 'split_invoice.errors.duplicate'|trans }}"
-            data-split-participants-currency-value="{{ setting('i18n.currency.symbol', '€') }}"
-        >
-            <input type="hidden" name="_token" value="{{ csrf_token('split_invoice') }}" />
-            {# Only an explicit tap should book a split. #}
-            <button type="submit" hidden disabled></button>
+    <form
+        method="post"
+        action="{{ path('split_invoice_index') }}"
+        class="card"
+        data-controller="split-participants"
+        data-split-participants-row-label-value="{{ 'split_invoice.participants.row_label'|trans }}"
+        data-split-participants-remove-label-value="{{ 'split_invoice.participants.remove'|trans }}"
+        data-split-participants-preview-label-value="{{ 'split_invoice.preview'|trans }}"
+        data-split-participants-duplicate-label-value="{{ 'split_invoice.errors.duplicate'|trans }}"
+        data-split-participants-currency-value="{{ setting('i18n.currency.symbol', '€') }}"
+    >
+        <input type="hidden" name="_token" value="{{ csrf_token('split_invoice') }}" />
+        {# Only an explicit tap should book a split. #}
+        <button type="submit" hidden disabled></button>
 
-            <div class="split-invoice-grid">
-                <input
-                    type="text"
-                    inputmode="decimal"
-                    id="amount"
-                    name="amount"
-                    placeholder="{{ 'split_invoice.fields.amount_placeholder'|trans }}"
-                    value="{{ formData.amount_major }}"
-                    required
-                    aria-label="{{ 'split_invoice.fields.amount_placeholder'|trans }}"
-                    aria-describedby="split-preview"
-                />
-                <div class="split-invoice-conj">{{ 'split_invoice.fields.with'|trans }}</div>
-                <select
-                    class="split-invoice-pick"
-                    id="recipient"
-                    name="recipient"
-                    required
-                    aria-label="{{ 'split_invoice.fields.recipient_placeholder'|trans }}"
-                    {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
-                    }}
-                >
-                    <option value="">{{ 'split_invoice.fields.recipient_placeholder'|trans }}</option>
-                    {% for u in users %}
-                        <option value="{{ u.id }}" {% if formData.recipient == u.id %}selected{% endif %}>
-                            {{ u.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
+        <div class="split-invoice-grid">
             <input
                 type="text"
-                id="comment"
-                name="comment"
-                maxlength="255"
-                placeholder="{{ 'split_invoice.fields.comment_placeholder'|trans }}"
-                value="{{ formData.comment }}"
-                aria-label="{{ 'split_invoice.fields.comment_placeholder'|trans }}"
+                inputmode="decimal"
+                id="amount"
+                name="amount"
+                placeholder="{{ 'split_invoice.fields.amount_placeholder'|trans }}"
+                value="{{ formData.amount_major }}"
+                required
+                aria-label="{{ 'split_invoice.fields.amount_placeholder'|trans }}"
+                aria-describedby="split-preview"
             />
+            <div class="split-invoice-conj">{{ 'split_invoice.fields.with'|trans }}</div>
+            <select
+                class="split-invoice-pick"
+                id="recipient"
+                name="recipient"
+                required
+                aria-label="{{ 'split_invoice.fields.recipient_placeholder'|trans }}"
+                {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+                }}
+            >
+                <option value="">{{ 'split_invoice.fields.recipient_placeholder'|trans }}</option>
+                {% for u in users %}
+                    <option value="{{ u.id }}" {% if formData.recipient == u.id %}selected{% endif %}>
+                        {{ u.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-            <div class="split-invoice-conj split-invoice-conj--block">{{ 'split_invoice.fields.and'|trans }}</div>
+        <input
+            type="text"
+            id="comment"
+            name="comment"
+            maxlength="255"
+            placeholder="{{ 'split_invoice.fields.comment_placeholder'|trans }}"
+            value="{{ formData.comment }}"
+            aria-label="{{ 'split_invoice.fields.comment_placeholder'|trans }}"
+        />
 
-            <div class="split-invoice-participants">
-                <ul class="split-invoice-participants-list" data-split-participants-target="list">
-                    {% for idx, p in formData.participants %}
-                        <li class="participants__row">
-                            <button
-                                type="button"
-                                class="participants__remove remove-btn"
-                                data-action="split-participants#remove"
-                                aria-label="{{ 'split_invoice.participants.remove'|trans }}"
-                                hidden
-                            >
-                                <twig:ux:icon name="close" aria-hidden="true" />
-                            </button>
-                            <select
-                                class="split-invoice-pick"
-                                name="participants[]"
-                                aria-label="{{ 'split_invoice.participants.row_label'|trans }} {{ idx + 1 }}"
-                                {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
-                                }}
-                                {% if rowErrors[idx] is defined %}
-                                    aria-invalid="true" aria-describedby="participant-error-{{ idx }}"
-                                {% endif %}
-                            >
-                                <option value="">{{ 'split_invoice.participants.empty_slot'|trans }}</option>
-                                {% for u in users %}
-                                    <option value="{{ u.id }}" {% if p == u.id %}selected{% endif %}>
-                                        {{ u.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                            <span class="participants__share"
-                                >{% if formData.shares[idx] is defined %}{{ formData.shares[idx]|currency_format(signed=false) }}{% endif %}</span
-                            >
-                            {% if rowErrors[idx] is defined %}
-                                <span class="row-error" id="participant-error-{{ idx }}">{{ rowErrors[idx] }}</span>
-                            {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
+        <div class="split-invoice-conj split-invoice-conj--block">{{ 'split_invoice.fields.and'|trans }}</div>
 
-                <template data-split-participants-target="template">
+        <div class="split-invoice-participants">
+            <ul class="split-invoice-participants-list" data-split-participants-target="list">
+                {% for idx, p in formData.participants %}
                     <li class="participants__row">
                         <button
                             type="button"
                             class="participants__remove remove-btn"
                             data-action="split-participants#remove"
                             aria-label="{{ 'split_invoice.participants.remove'|trans }}"
+                            hidden
                         >
                             <twig:ux:icon name="close" aria-hidden="true" />
                         </button>
                         <select
                             class="split-invoice-pick"
                             name="participants[]"
-                            aria-label="{{ 'split_invoice.participants.row_label'|trans }}"
+                            aria-label="{{ 'split_invoice.participants.row_label'|trans }} {{ idx + 1 }}"
                             {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
                             }}
+                            {% if rowErrors[idx] is defined %}
+                                aria-invalid="true" aria-describedby="participant-error-{{ idx }}"
+                            {% endif %}
                         >
                             <option value="">{{ 'split_invoice.participants.empty_slot'|trans }}</option>
                             {% for u in users %}
-                                <option value="{{ u.id }}">{{ u.name }}</option>
+                                <option value="{{ u.id }}" {% if p == u.id %}selected{% endif %}>{{ u.name }}</option>
                             {% endfor %}
                         </select>
-                        <span class="participants__share"></span>
+                        <span class="participants__share"
+                            >{% if formData.shares[idx] is defined %}{{ formData.shares[idx]|currency_format(signed=false) }}{% endif %}</span
+                        >
+                        {% if rowErrors[idx] is defined %}
+                            <span class="row-error" id="participant-error-{{ idx }}">{{ rowErrors[idx] }}</span>
+                        {% endif %}
                     </li>
-                </template>
+                {% endfor %}
+            </ul>
 
-                {# without JS the server appends a row; with JS the controller
+            <template data-split-participants-target="template">
+                <li class="participants__row">
+                    <button
+                        type="button"
+                        class="participants__remove remove-btn"
+                        data-action="split-participants#remove"
+                        aria-label="{{ 'split_invoice.participants.remove'|trans }}"
+                    >
+                        <twig:ux:icon name="close" aria-hidden="true" />
+                    </button>
+                    <select
+                        class="split-invoice-pick"
+                        name="participants[]"
+                        aria-label="{{ 'split_invoice.participants.row_label'|trans }}"
+                        {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', {tomSelectOptions: {refreshThrottle: 0 }})
+                        }}
+                    >
+                        <option value="">{{ 'split_invoice.participants.empty_slot'|trans }}</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}">{{ u.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="participants__share"></span>
+                </li>
+            </template>
+
+            {# without JS the server appends a row; with JS the controller
                preventDefault()s and adds it client-side #}
-                <button
-                    type="submit"
-                    name="add_row"
-                    formnovalidate
-                    value="1"
-                    class="btn"
-                    data-split-participants-target="add"
-                    data-action="split-participants#add"
-                >
-                    {{ 'split_invoice.participants.add'|trans }}
-                </button>
-            </div>
+            <button
+                type="submit"
+                name="add_row"
+                formnovalidate
+                value="1"
+                class="btn"
+                data-split-participants-target="add"
+                data-action="split-participants#add"
+            >
+                {{ 'split_invoice.participants.add'|trans }}
+            </button>
+        </div>
 
-            <p class="split-invoice-preview" role="status" id="split-preview" data-split-participants-target="preview">
-                {% if formData.credit is not null %}
-                    {{ 'split_invoice.preview'|trans({'%share%': formData.credit|currency_format(signed=false)}) }}
-                {% endif %}
-            </p>
+        <p class="split-invoice-preview" role="status" id="split-preview" data-split-participants-target="preview">
+            {% if formData.credit is not null %}
+                {{ 'split_invoice.preview'|trans({'%share%': formData.credit|currency_format(signed=false)}) }}
+            {% endif %}
+        </p>
 
-            <div class="form-actions">
-                <button
-                    type="submit"
-                    formaction="{{ path('split_invoice_index', {preview: 1}) }}"
-                    data-turbo="false"
-                    class="btn"
-                    data-split-participants-target="review"
-                >
-                    {{ 'split_invoice.review'|trans }}
-                </button>
-                <button type="submit" data-split-participants-target="submit" class="btn btn--highlight">
-                    {{ 'split_invoice.submit'|trans }}
-                </button>
-            </div>
-        </form>
-    </div>
+        <div class="form-actions">
+            <button
+                type="submit"
+                formaction="{{ path('split_invoice_index', {preview: 1}) }}"
+                data-turbo="false"
+                class="btn"
+                data-split-participants-target="review"
+            >
+                {{ 'split_invoice.review'|trans }}
+            </button>
+            <button type="submit" data-split-participants-target="submit" class="btn btn--highlight">
+                {{ 'split_invoice.submit'|trans }}
+            </button>
+        </div>
+    </form>
 {% endblock %}

@@ -3,18 +3,16 @@
 {% block title %}{{ 'articles.create.title'|trans }} · Strichliste{% endblock %}
 
 {% block main %}
-    <div class="page-narrow">
-        <twig:PageHeader title="{{ 'articles.create.title'|trans }}" />
-        <div class="card form-card">
-            {{ form_start(form) }}
-            {{ form_errors(form) }}
-            {{ form_row(form.name) }}
-            {{ form_row(form.amount) }}
-            <div class="form-actions">
-                <a class="btn" href="{{ path('articles_active') }}">{{ 'common.cancel'|trans }}</a>
-                <button type="submit" class="btn btn--highlight">{{ 'articles.create.submit'|trans }}</button>
-            </div>
-            {{ form_end(form) }}
+    <twig:PageHeader title="{{ 'articles.create.title'|trans }}" />
+    <div class="card form-card">
+        {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.amount) }}
+        <div class="form-actions">
+            <a class="btn" href="{{ path('articles_active') }}">{{ 'common.cancel'|trans }}</a>
+            <button type="submit" class="btn btn--highlight">{{ 'articles.create.submit'|trans }}</button>
         </div>
+        {{ form_end(form) }}
     </div>
 {% endblock %}

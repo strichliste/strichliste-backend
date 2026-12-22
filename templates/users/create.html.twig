@@ -3,16 +3,14 @@
 {% block title %}{{ 'user.create.title'|trans }} · Strichliste{% endblock %}
 
 {% block main %}
-    <div class="page-narrow">
-        <twig:PageHeader title="{{ 'user.create.title'|trans }}" />
-        <div class="card form-card">
-            {{ form_start(form, {attr: {novalidate: 'novalidate' }}) }} {{ form_errors(form) }}
-            {{ form_row(form.name) }}
-            <div class="form-actions">
-                <a class="btn" href="{{ path('users_active') }}">{{ 'user.create.cancel'|trans }}</a>
-                <button type="submit" class="btn btn--highlight">{{ 'user.create.submit'|trans }}</button>
-            </div>
-            {{ form_end(form) }}
+    <twig:PageHeader title="{{ 'user.create.title'|trans }}" />
+    <div class="card form-card">
+        {{ form_start(form, {attr: {novalidate: 'novalidate' }}) }} {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+        <div class="form-actions">
+            <a class="btn" href="{{ path('users_active') }}">{{ 'user.create.cancel'|trans }}</a>
+            <button type="submit" class="btn btn--highlight">{{ 'user.create.submit'|trans }}</button>
         </div>
+        {{ form_end(form) }}
     </div>
 {% endblock %}

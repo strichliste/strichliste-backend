@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.0.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.2) (2026-12-22)
+
+- All pages now have the same width.
+
 ## [3.0.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.1) (2026-12-22)
 
 **Check your scripts**
