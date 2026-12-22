@@ -37,6 +37,6 @@ Dockerfile
 compose.yaml
 compose.override.yaml
 compose.prod.yaml
-compose.image.yaml
+docker/
 .dockerignore
 *.md

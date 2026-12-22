@@ -273,10 +273,10 @@ php -S 127.0.0.1:8000 -t public   # or: symfony serve
 
 ## Running in production / installation
 
-> The short version: **use Docker**, set two values in `.env`, run one
-> command. The [README](README.md#run-with-docker-build-it-yourself) is the
-> full operations manual (TLS options, every knob, backup & restore,
-> upgrades, rollback); this section is the orientation.
+> The short version: download one `docker-compose.yml` and run
+> `docker compose up -d`. The
+> [README](README.md#install-with-docker-compose-recommended) has the steps,
+> plus settings, HTTPS, updates and backups.
 
 **Security first:** everything — the UI, `/api/*`, and the Swagger UI
 at `/api/doc` — is unauthenticated by design. Keep the published ports
@@ -284,9 +284,10 @@ at `/api/doc` — is unauthenticated by design. Keep the published ports
 LAN/VPN at the firewall, or put a reverse proxy with HTTP basic auth in
 front. Do not port-forward strichliste to the internet.
 
-### Docker (recommended)
+### Docker: building from source
 
-The repository ships a production-grade container setup modeled on
+Only needed if you change the code. The repository ships a
+production-grade container setup modeled on
 [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker):
 FrankenPHP (Caddy + PHP 8.5) running the app in **worker mode** —
 Symfony boots once and stays resident, which a Raspberry-Pi-class kiosk
@@ -348,7 +349,7 @@ Good to know, day 2:
   `compose.prod.yaml`. Disk usage is the database plus ≤ 60 MB of
   rotated logs.
 - **Prebuilt images** are at `ghcr.io/strichliste/strichliste-backend`
-  (amd64 and arm64). `compose.image.yaml` runs them without a checkout.
+  (amd64 and arm64).
 - **Getting data out** (migration away, audits): the README backup
   commands give you a plain SQL dump or a single SQLite file, and
   everything is also readable as JSON via `/api/*`. There is no
@@ -469,10 +470,8 @@ Applying changes:
 - **Bare metal**: edit the file, then `php bin/console cache:clear`.
 - **Docker**: bind-mount your copy into the `app` service — the
   entrypoint recompiles the cache on every boot, so a restart applies
-  it. See README →
-  ["Settings without rebuilding"](README.md#run-with-docker-build-it-yourself)
-  for the exact snippet and **which compose file to put it in** (your
-  own extra file — not `compose.override.yaml`, which is dev-only).
+  it. See README → [Change settings](README.md#change-settings), or
+  "Settings without rebuilding" there if you build from source.
 
 Two recurring datatypes:
 
