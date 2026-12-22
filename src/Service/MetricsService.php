@@ -188,4 +188,61 @@ class MetricsService
 
         return ['cnt' => (int) ($r['cnt'] ?? 0), 'amount' => (int) ($r['amount'] ?? 0)];
     }
+
+    /**
+     * @return array{positive: int, negative: int}
+     */
+    public function balanceBySign(): array
+    {
+        $r = $this->em->createQueryBuilder()
+            ->select('SUM(CASE WHEN u.balance > 0 THEN u.balance ELSE 0 END) as positive')
+            ->addSelect('SUM(CASE WHEN u.balance < 0 THEN u.balance ELSE 0 END) as negative')
+            ->from(User::class, 'u')
+            ->where('u.disabled = false')
+            ->getQuery()->getSingleResult(Query::HYDRATE_ARRAY);
+
+        return ['positive' => (int) $r['positive'], 'negative' => (int) $r['negative']];
+    }
+
+    /**
+     * All bookings ever, reverted ones included: a counter must not go down.
+     *
+     * @return array<string, array{cnt: int, amount: int}>
+     */
+    public function transactionTotals(): array
+    {
+        $rows = $this->em->createQueryBuilder()
+            ->select("(CASE
+                WHEN t.article IS NOT NULL THEN 'purchase'
+                WHEN t.recipientTransaction IS NOT NULL THEN 'transfer'
+                WHEN t.amount < 0 THEN 'withdrawal'
+                ELSE 'deposit' END) as kind")
+            ->addSelect('COUNT(t.id) as cnt, SUM(ABS(t.amount)) as amount')
+            ->from(Transaction::class, 't')
+            // a transfer is two rows, count only the sender's
+            ->where('t.senderTransaction IS NULL')
+            ->groupBy('kind')
+            ->getQuery()->getArrayResult();
+
+        $totals = array_fill_keys(['deposit', 'withdrawal', 'purchase', 'transfer'], ['cnt' => 0, 'amount' => 0]);
+        foreach ($rows as $row) {
+            $totals[$row['kind']] = ['cnt' => (int) $row['cnt'], 'amount' => (int) $row['amount']];
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @return list<array{name: string, cnt: int|numeric-string}> reverted purchases included
+     */
+    public function purchasesByArticleName(): array
+    {
+        return $this->em->createQueryBuilder()
+            ->select('a.name as name, COUNT(t.id) as cnt')
+            ->from(Transaction::class, 't')
+            ->innerJoin('t.article', 'a')
+            ->groupBy('a.name')
+            ->orderBy('a.name')
+            ->getQuery()->getArrayResult();
+    }
 }

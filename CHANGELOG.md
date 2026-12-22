@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- New Prometheus endpoint at `/metrics/prometheus` with users, balances, bookings and purchases per article. It is off by default, turn it on with `metrics.prometheus: true`.
+
 ## [3.0.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.4) (2026-12-22)
 
 - The user page shows your three most bought articles as buttons. One tap buys. Change the number with `article.favorites`, or set it to `0` to hide them.

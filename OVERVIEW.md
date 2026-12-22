@@ -458,6 +458,33 @@ idle return to the user list); the OS side is yours:
 
 ---
 
+## Prometheus metrics
+
+Set `metrics.prometheus` to `true`, then add this to `prometheus.yml`:
+
+```yaml
+scrape_configs:
+  - job_name: strichliste
+    metrics_path: /metrics/prometheus
+    static_configs:
+      - targets: ["your-server:8080"]
+```
+
+| Metric | Type | Meaning |
+| --- | --- | --- |
+| `strichliste_info{version}` | gauge | Installed version, always 1. |
+| `strichliste_users{state}` | gauge | Users that are `active`, `inactive` or `disabled`. |
+| `strichliste_balance_cents{sign}` | gauge | Sum of all `positive` and all `negative` balances. Disabled users are left out. |
+| `strichliste_transactions_total{type}` | counter | Bookings: `deposit`, `withdrawal`, `purchase`, `transfer`. |
+| `strichliste_transaction_amount_cents_total{type}` | counter | Money moved, per type. |
+| `strichliste_article_purchases_total{article}` | counter | Purchases per article name. |
+
+- Amounts are in cents. User names never appear.
+- Counters include reverted bookings, because they must not go down. With
+  `payment.undo.delete: true`, reverted bookings are gone and counters can drop.
+
+---
+
 ## Configuration reference (`config/strichliste.yaml`)
 
 All application-level behavior is configured in **one file**,
@@ -493,6 +520,12 @@ Two recurring datatypes:
 | key | type | default | what it does |
 | --- | --- | --- | --- |
 | `idleTimeout` | int (ms) | `30000` | Returns to the active user list after inactivity, including during searches. A focused form field or unfinished form pauses the timer. Requires JavaScript. Set to `0` to disable. |
+
+### `metrics`
+
+| key | type | default | what it does |
+| --- | --- | --- | --- |
+| `prometheus` | bool | `false` | Serves [Prometheus metrics](#prometheus-metrics) at `/metrics/prometheus`. There is no login, so everyone in your network can read them. |
 
 ### `paypal`
 

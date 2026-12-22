@@ -10,6 +10,9 @@ parameters:
         common:
             idleTimeout: 30000 # Time in ms
 
+        metrics:
+            prometheus: false # true serves /metrics/prometheus, without a login
+
         paypal:
             enabled: false
             recipient: "foo@bar.de"
