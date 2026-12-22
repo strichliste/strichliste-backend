@@ -2,15 +2,12 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.0.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.2) (2026-12-22)
 
 - Much easier Docker install: download one `docker-compose.yml` and run `docker compose up -d`. No checkout, no build.
 - Docker images are also built for arm64 (Raspberry Pi). The `3` tag is always the latest 3.x.
 - The container creates its own `APP_SECRET` if you don't set one.
 - Fix the Docker container not starting after an update from 2.x (`Class "App\Command\ImportCommand" not found`).
-
-## [3.0.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.2) (2026-12-22)
-
 - All pages now have the same width.
 
 ## [3.0.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.1) (2026-12-22)
