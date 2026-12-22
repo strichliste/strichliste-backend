@@ -1,15 +1,27 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['input', 'item', 'status', 'scanForm', 'clear'];
-    static values = { resultsLabel: String, noResultsLabel: String };
+    static targets = ['input', 'item', 'status', 'scanForm', 'clear', 'more'];
+    static values = {
+        perPage: Number,
+        resultsLabel: String,
+        noResultsLabel: String,
+    };
 
     connect() {
         // the search input ships hidden (useless without JS); the manual barcode
         // form is the no-JS scanner fallback, so hide it once JS is alive
         this.inputTarget.hidden = false;
         if (this.hasScanFormTarget) this.scanFormTarget.hidden = true;
+        this.shown = this.perPageValue || Infinity;
         this.filter();
+    }
+
+    more(event) {
+        this.shown += this.perPageValue;
+        this.filter();
+        // a focused button would swallow barcode scans
+        event.currentTarget.blur();
     }
 
     clear() {
@@ -21,12 +33,17 @@ export default class extends Controller {
     filter() {
         const q = (this.inputTarget.value || '').trim().toLowerCase();
         let visible = 0;
-        this.itemTargets.forEach((el) => {
-            const match =
-                q === '' || (el.dataset.articleName || '').includes(q);
+        this.itemTargets.forEach((el, index) => {
+            const match = q
+                ? (el.dataset.articleName || '').includes(q)
+                : index < this.shown;
             el.hidden = !match;
             if (match) visible += 1;
         });
+        if (this.hasMoreTarget) {
+            this.moreTarget.hidden =
+                q !== '' || this.shown >= this.itemTargets.length;
+        }
         this.clearTarget.hidden = !this.inputTarget.value;
         this.statusTarget.classList.toggle(
             'visually-hidden',

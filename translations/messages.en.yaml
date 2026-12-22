@@ -84,6 +84,7 @@ user:
             submit: Buy
         picker:
             empty: No active articles. Add one first.
+        more: Show more
         search_label: Search for article
         search_placeholder: Search for article
         results_label: matching articles

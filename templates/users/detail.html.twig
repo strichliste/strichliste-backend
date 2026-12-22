@@ -49,18 +49,14 @@
                         <input type="hidden" name="_token" value="{{ csrf_token('buy' ~ user.id) }}" />
                         <input type="hidden" name="articleId" value="{{ article.id }}" />
                         <input type="hidden" name="return" value="cash" />
-                        <button type="submit" class="favorites__btn">
-                            <twig:ux:icon name="tab-buy" aria-hidden="true" />
-                            <span class="favorites__name">{{ article.name }}</span>
-                            <span class="favorites__price">{{ article.amount|currency_format(signed=false) }}</span>
-                        </button>
+                        <button type="submit" class="favorites__btn">{{ article.name }}</button>
                     </form>
                 {% endfor %}
             </div>
         {% endif %}
     </div>
 
-    <div class="user-detail-grid{{ activeTab == 'buy' ? ' user-detail-grid--buy' }}">
+    <div class="user-detail-grid">
         <aside class="user-detail-grid__actions">
             {% if activeTab %}
                 <section class="tab-panel" aria-label="{{ ('user.detail.tabs.' ~ activeTab)|trans }}">

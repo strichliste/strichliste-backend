@@ -17,8 +17,8 @@ body {
 main {
     flex: 1;
     padding: 1rem;
-    /* the one page width: 60rem of content plus the padding */
-    max-width: 62rem;
+    /* the one page width: 72rem of content plus the padding */
+    max-width: 74rem;
     width: 100%;
     margin: 0 auto;
 }
@@ -208,7 +208,7 @@ body {
 .flashes {
     margin: 0 auto 1rem;
     width: 100%;
-    max-width: 62rem;
+    max-width: 74rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -303,11 +303,21 @@ body {
 .favorites form {
     min-width: 0;
 }
+/* stay next to the tabs and shorten long names instead of wrapping */
+@media (min-width: 75em) {
+    .favorites {
+        flex: 1 1 24rem;
+        min-width: 0;
+        justify-content: flex-end;
+    }
+    .favorites:not(:has(form:nth-child(4))) {
+        flex-wrap: nowrap;
+    }
+}
 .favorites__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     width: 100%;
     max-width: 13rem;
     min-height: var(--touch-target);
@@ -324,21 +334,6 @@ body {
 }
 .favorites__btn:hover {
     box-shadow: var(--level2);
-}
-.favorites__btn svg {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    fill: var(--textSubtile);
-}
-.favorites__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.favorites__price {
-    color: var(--textSubtile);
-    font-variant-numeric: tabular-nums;
 }
 
 .tabs a,
@@ -372,11 +367,6 @@ body {
         max-width: none;
         padding-inline: 0.35rem;
         font-size: 0.8rem;
-    }
-    /* no room for the price, but screen readers still get it */
-    .favorites__price {
-        position: absolute;
-        clip-path: inset(50%);
     }
     .user-tabs a {
         justify-content: center;
@@ -994,14 +984,6 @@ button[hidden],
     }
 }
 
-@media (min-width: 48em) {
-    /* article tiles need the room more than the history does */
-    .user-detail-grid--buy {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        gap: 1.8rem;
-    }
-}
-
 .step-card {
     background: var(--componentBackgroundLight);
     border-radius: var(--borderRadius);
@@ -1118,9 +1100,6 @@ button[hidden],
     }
 }
 @media (max-width: 22.5em) {
-    .favorites__btn svg {
-        display: none;
-    }
     .step-card {
         padding-inline: 0.75rem;
     }

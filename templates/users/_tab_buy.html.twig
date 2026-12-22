@@ -1,6 +1,7 @@
 <section
     class="buy-tab"
     data-controller="article-filter"
+    data-article-filter-per-page-value="{{ buy.per_page }}"
     data-article-filter-results-label-value="{{ 'user.buy.results_label'|trans }}"
     data-article-filter-no-results-label-value="{{ 'user.buy.no_results_label'|trans }}"
 >
@@ -49,6 +50,7 @@
                     class="buy-tab__tile-form"
                     data-article-filter-target="item"
                     data-article-name="{{ a.name|lower }}"
+                    {{ buy.per_page and loop.index > buy.per_page ? 'hidden' }}
                 >
                     <input type="hidden" name="_token" value="{{ csrf_token('buy' ~ user.id) }}" />
                     <input type="hidden" name="articleId" value="{{ a.id }}" />
@@ -59,5 +61,25 @@
                 </form>
             {% endfor %}
         </div>
+        {% if buy.per_page and buy.articles|length > buy.per_page %}
+            <button
+                type="button"
+                class="btn buy-tab__more"
+                data-article-filter-target="more"
+                data-action="article-filter#more"
+            >
+                {{ 'user.buy.more'|trans }}
+            </button>
+            <noscript>
+                <style>
+                    .buy-tab__tile-form[hidden] {
+                        display: grid !important;
+                    }
+                    .buy-tab__more {
+                        display: none;
+                    }
+                </style>
+            </noscript>
+        {% endif %}
     {% endif %}
 </section>

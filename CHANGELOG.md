@@ -5,6 +5,8 @@ What changed for people who use or run strichliste, newest first. Routine depend
 ## [3.0.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.4) (2026-12-22)
 
 - The user page shows your three most bought articles as buttons. One tap buys. Change the number with `article.favorites`, or set it to `0` to hide them.
+- The Buy tab shows the 20 most bought articles, with a "Show more" button for the rest. The search still finds all of them. Change the number with `article.perPage`, or set it to `0` to show everything.
+- Pages are wider on large screens, and the transactions no longer jump sideways when you switch tabs on the user page.
 - Remove the "Ready to scan" label. Scanning works as before.
 - On phones, the purchase message with Undo is now at the bottom of the screen.
 

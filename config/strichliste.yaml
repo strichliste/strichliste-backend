@@ -4,6 +4,7 @@ parameters:
         article:
             enabled: true
             autoOpen: false
+            perPage: 20 # articles on the buy tab before "Show more"; 0 or false shows all
             favorites: 3 # most bought articles on the user page; 0 or false hides them
 
         common:

@@ -13,6 +13,14 @@ export default function globalSetup() {
     php(
         `bin/console dbal:run-sql "INSERT INTO article (name, amount, active, created, usage_count) VALUES ('Club Mate', 150, 1, datetime('now'), 0), ('Beer', 90, 1, datetime('now'), 0)"`,
     );
+    // enough to fill more than one page of the buy tab
+    const filler = Array.from(
+        { length: 25 },
+        (_, i) => `('Snack ${i + 10}', 100, 1, datetime('now'), 0)`,
+    );
+    php(
+        `bin/console dbal:run-sql "INSERT INTO article (name, amount, active, created, usage_count) VALUES ${filler.join(', ')}"`,
+    );
     php(
         `bin/console dbal:run-sql "INSERT INTO barcode (article_id, barcode, created) SELECT id, '12345678', datetime('now') FROM article WHERE name = 'Club Mate'"`,
     );

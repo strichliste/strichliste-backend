@@ -38,6 +38,29 @@ test.describe('buying and sending', () => {
         await expect(page).toHaveURL(/user\/active$/);
     });
 
+    test('more articles are revealed on demand, but search finds all', async ({
+        page,
+    }) => {
+        await createUser(page, uniqueName('more'));
+        const recent = page.locator('.recent-tx');
+        const before = await recent.boundingBox();
+        await page.getByRole('link', { name: 'Buy article' }).click();
+        const tiles = page.locator('.buy-tab__tile:visible');
+        await expect(tiles).toHaveCount(20);
+        const after = await recent.boundingBox();
+        expect([after.x, after.width]).toEqual([before.x, before.width]);
+
+        await page.getByPlaceholder('search for article').fill('snack 34');
+        await expect(tiles).toHaveText([/Snack 34/]);
+        await page.getByRole('button', { name: 'Clear' }).click();
+        await expect(tiles).toHaveCount(20);
+
+        const more = page.getByRole('button', { name: 'Show more' });
+        await more.click();
+        await expect(more).toBeHidden();
+        expect(await tiles.count()).toBeGreaterThan(20);
+    });
+
     test('send money to another user with a note', async ({ page }) => {
         const recipient = uniqueName('recv');
         const sender = uniqueName('send');

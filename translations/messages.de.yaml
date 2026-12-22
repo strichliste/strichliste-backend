@@ -84,6 +84,7 @@ user:
             submit: Kaufen
         picker:
             empty: Keine aktiven Artikel. Lege zuerst einen an.
+        more: Mehr anzeigen
         search_label: Artikel suchen
         search_placeholder: Artikel suchen
         results_label: passende Artikel

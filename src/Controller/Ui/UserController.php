@@ -90,8 +90,9 @@ class UserController extends AbstractController
                 'dispense' => $this->cashSteps($user, 'dispense'),
                 'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
             ], 'favorites' => $this->favorites($user)],
-            // no limit: a capped picker would make articles beyond the cap unpurchasable
+            // all of them: the template only hides those after perPage, so the search still finds them
             'buy' => ['buy' => [
+                'per_page' => max(0, (int) $this->settings->getOrDefault('article.perPage', 20)),
                 'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
             ]],
             'send' => ['transferForm' => $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView()],

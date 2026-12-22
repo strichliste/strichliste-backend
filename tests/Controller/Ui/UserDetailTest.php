@@ -99,7 +99,7 @@ class UserDetailTest extends AbstractApplicationTestCase
         $em->flush();
 
         $crawler = $this->client->request('GET', "/user/$userId");
-        self::assertSame(['Thrice', 'Twice', 'Another'], $crawler->filter('.favorites__name')->each(static fn ($node) => $node->text()));
+        self::assertSame(['Thrice', 'Twice', 'Another'], $crawler->filter('.favorites__btn')->each(static fn ($node) => $node->text()));
 
         $this->client->submit($crawler->filter('.favorites form')->form(), [], ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html, text/html']);
         self::assertResponseRedirects("/user/$userId?tab=cash");
@@ -129,5 +129,23 @@ class UserDetailTest extends AbstractApplicationTestCase
 
         $this->client->request('GET', "/user/$userId");
         self::assertSelectorCount($expected, '.favorites form');
+    }
+
+    #[TestWith([1, 2])]
+    #[TestWith([0, 0])]
+    #[TestWith([false, 0])]
+    public function testBuyTabHidesArticlesAfterTheConfiguredNumber(int|bool $setting, int $hidden): void
+    {
+        $settings = static::getContainer()->getParameter('strichliste');
+        $settings['article']['perPage'] = $setting;
+        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        foreach (['Cola', 'Mate', 'Water'] as $name) {
+            $this->createArticleDb($name, 100);
+        }
+
+        $this->client->request('GET', '/user/'.$this->createUserDb('Buyer').'?tab=buy');
+        self::assertSelectorCount(3, '.buy-tab__tile-form');
+        self::assertSelectorCount($hidden, '.buy-tab__tile-form[hidden]');
+        self::assertSelectorCount($hidden ? 1 : 0, '.buy-tab__more');
     }
 }
