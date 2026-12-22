@@ -93,7 +93,7 @@ class UserController extends AbstractController
             // all of them: the template only hides those after perPage, so the search still finds them
             'buy' => ['buy' => [
                 'per_page' => max(0, (int) $this->settings->getOrDefault('article.perPage', 20)),
-                'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
+                'articles' => $this->articleRepository->findActiveForUser($user),
             ]],
             'send' => ['transferForm' => $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView()],
             'edit' => ['editForm' => $this->createEditForm($user)->createView()],

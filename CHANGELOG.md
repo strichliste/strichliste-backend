@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.1.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.2) (2026-12-22)
+
+- The Buy tab shows the articles you buy most often first, then the ones everyone buys most often, then the rest by name.
+
 ## [3.1.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.1) (2026-12-22)
 
 - Prometheus metrics moved from `/metrics/prometheus` to `/metrics`, the Prometheus default. If you already scrape them, remove `metrics_path` from your `prometheus.yml`.

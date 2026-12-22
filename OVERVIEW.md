@@ -534,7 +534,7 @@ Two recurring datatypes:
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Master switch for the article system. Off: no *Buy* tab on user pages, no article routes in the UI. |
 | `autoOpen` | bool | `false` | Selecting a member opens Cash by default. Set to `true` to open Buy first. |
-| `perPage` | int/bool | `20` | How many articles the Buy tab shows, most bought first. *Show more* reveals the next ones, and the search always covers all. `0` or `false` shows all at once. |
+| `perPage` | int/bool | `20` | How many articles the Buy tab shows: the member's most bought first, then everyone's most bought, then by name. *Show more* reveals the next ones, and the search always covers all. `0` or `false` shows all at once. |
 | `favorites` | int/bool | `3` | How many of the member's most bought articles the Cash page offers as buttons. `0` or `false` hides them. |
 
 ### `common`

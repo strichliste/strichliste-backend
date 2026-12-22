@@ -131,6 +131,40 @@ class UserDetailTest extends AbstractApplicationTestCase
         self::assertSelectorCount($expected, '.favorites form');
     }
 
+    public function testBuyTabSortsByOwnPurchasesThenAllPurchasesThenName(): void
+    {
+        $userId = $this->createUserDb('Buyer');
+        $otherId = $this->createUserDb('Other');
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        // name => [purchases by everyone, own, own but undone, by someone else]
+        foreach ([
+            'Beta' => [0, 0, 0, 0],
+            'Alpha' => [0, 0, 0, 0],
+            'Undone' => [1, 0, 4, 0],
+            'Popular' => [9, 0, 0, 9],
+            'Mine B' => [1, 1, 0, 0],
+            'Mine A' => [1, 1, 0, 0],
+            'Mine popular' => [5, 1, 0, 4],
+            'Favorite' => [2, 2, 0, 0],
+        ] as $name => [$usage, $own, $undone, $foreign]) {
+            $article = $em->find(Article::class, $this->createArticleDb($name, 100))->setUsageCount($usage);
+            foreach ([[$own, $userId, false], [$undone, $userId, true], [$foreign, $otherId, false]] as [$count, $buyer, $deleted]) {
+                for ($i = 0; $i < $count; ++$i) {
+                    $em->persist(new Transaction()->setUser($em->find(User::class, $buyer))->setArticle($article)->setAmount(-100)->setDeleted($deleted));
+                }
+            }
+        }
+        $em->flush();
+
+        $html = $this->client->request('GET', "/user/$userId?tab=buy")->filter('.buy-tab')->html();
+        $names = ['Favorite', 'Mine popular', 'Mine A', 'Mine B', 'Popular', 'Undone', 'Alpha', 'Beta'];
+        $positions = array_map(static fn (string $name) => strpos($html, ">$name<"), $names);
+        self::assertNotContains(false, $positions);
+        $sorted = $positions;
+        sort($sorted);
+        self::assertSame($sorted, $positions);
+    }
+
     #[TestWith([1, 2])]
     #[TestWith([0, 0])]
     #[TestWith([false, 0])]
