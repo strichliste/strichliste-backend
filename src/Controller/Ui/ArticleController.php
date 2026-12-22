@@ -140,7 +140,7 @@ class ArticleController extends AbstractController
         return $this->render('articles/edit.html.twig', [
             'article' => $article,
             'form' => $form,
-            'priceFrozen' => $referenceCount > 0,
+            'renameCreatesCopy' => $referenceCount > 0,
         ]);
     }
 

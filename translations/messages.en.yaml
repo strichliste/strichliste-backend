@@ -252,7 +252,7 @@ articles:
         add_cta: Add article
         empty: No articles yet.
         empty_active: Use "Add article" to create the first one.
-        empty_inactive: No inactive articles. Articles land here when they are archived or replaced by a price change.
+        empty_inactive: No inactive articles. Articles land here when they are archived or replaced by a rename.
         filter_aria: Article status filter
         filter:
             all: All
@@ -269,8 +269,8 @@ articles:
         submit: Save changes
         success: Article saved.
         precursor_success: New article created; previous version archived.
-        precursor_warning_title: Price change creates a new article
-        precursor_warning_body: This article has been purchased before. Changing the price archives this article and creates a new one with the same barcodes and tags.
+        precursor_warning_title: Renaming creates a new article
+        precursor_warning_body: This article has been purchased before. To keep the old name in the history, renaming archives this article and creates a new one with the same barcodes and tags. Everything else is changed directly.
         archive_cta: Archive article
     delete:
         confirm_title: Archive article?

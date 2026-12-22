@@ -6,7 +6,7 @@
     <div class="page-medium">
         <twig:PageHeader title="{{ 'articles.edit.title'|trans({'%name%': article.name}) }}" />
 
-        {% if priceFrozen %}
+        {% if renameCreatesCopy %}
             <div class="banner banner--info">
                 <strong>{{ 'articles.edit.precursor_warning_title'|trans }}</strong>
                 <p>{{ 'articles.edit.precursor_warning_body'|trans }}</p>

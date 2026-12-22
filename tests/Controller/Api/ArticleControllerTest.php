@@ -59,14 +59,13 @@ class ArticleControllerTest extends AbstractApplicationTestCase
             'amount' => 200,
         ]);
 
-        $this->assertNotSame($articleId, $updated['id']);
+        // a price change edits in place; the purchase keeps the amount it was booked with
+        $this->assertSame($articleId, $updated['id']);
         $this->assertSame(200, $updated['amount']);
         $this->assertTrue($updated['isActive']);
-        $this->assertSame($articleId, $updated['precursor']['id']);
+        $this->assertNull($updated['precursor']);
         $this->assertSame(1, $updated['usageCount']);
-
-        $oldArticle = $this->requestJson('GET', "/api/article/{$articleId}");
-        $this->assertFalse($oldArticle['isActive']);
+        $this->assertUserBalance($this->userId, -150);
 
         $undoData = $this->requestJson(
             'DELETE',
@@ -82,7 +81,7 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->assertSame(0, $afterUndo['usageCount']);
     }
 
-    public function testArticleUpdateMigratesBarcodesAndTags(): void
+    public function testRenamingPurchasedArticleMigratesBarcodesAndTags(): void
     {
         $oldId = $this->createArticleDb('Club Mate', 150);
 
@@ -91,11 +90,11 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->requestJson('POST', "/api/article/{$oldId}/tag", ['tag' => 'mate']);
         $this->requestJson('POST', "/api/article/{$oldId}/tag", ['tag' => 'caffeine']);
 
-        // Create transaction so article is not updated in place but a new article with precursor is created
+        // once purchased, a rename creates a new article with a precursor instead of updating in place
         $this->requestJson('POST', "/api/user/{$this->userId}/transaction", ['articleId' => $oldId]);
 
         $updated = $this->requestJson('POST', "/api/article/{$oldId}", [
-            'name' => 'Club Mate',
+            'name' => 'Club Mate Zero',
             'amount' => 200,
         ]);
 

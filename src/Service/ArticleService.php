@@ -15,16 +15,15 @@ class ArticleService
     }
 
     /**
-     * Used articles get archived and replaced via the precursor chain; returns
-     * the article callers should use afterwards.
+     * Purchases store their own amount but read the article's name, so only renaming
+     * a purchased article archives it and continues with a copy; everything else is
+     * edited in place. Returns the article callers should use afterwards.
      *
      * @param bool|null $active null = leave unchanged
      */
     public function update(Article $article, string $name, int $amountCents, ?bool $active = null): Article
     {
-        $referenceCount = $this->transactionRepository->getArticleReferenceCount($article);
-
-        if (0 === $referenceCount) {
+        if ($name === $article->getName() || 0 === $this->transactionRepository->getArticleReferenceCount($article)) {
             $article->setName($name);
             $article->setAmount($amountCents);
             if (null !== $active) {
@@ -40,7 +39,10 @@ class ArticleService
             $new = new Article();
             $new->setName($name);
             $new->setAmount($amountCents);
-            $new->setPrecursor($article);
+            // an article can only have one successor; renaming an old version again starts a new chain
+            if (!$this->entityManager->getRepository(Article::class)->findOneBy(['precursor' => $article])) {
+                $new->setPrecursor($article);
+            }
             $new->setUsageCount($article->getUsageCount());
             $new->setActive($active ?? true);
             $this->entityManager->persist($new);

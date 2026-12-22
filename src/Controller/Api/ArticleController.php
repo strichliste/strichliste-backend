@@ -221,8 +221,8 @@ class ArticleController extends AbstractController
 
     #[Route('/{articleId}', methods: ['POST'])]
     #[OA\Post(
-        summary: 'Update an article (creates a new revision)',
-        description: 'The existing article becomes the inactive precursor of the returned revision; only active articles can be updated.',
+        summary: 'Update an article',
+        description: 'Edits the article in place. Renaming an article that has been purchased returns a new revision instead, with the old one as its inactive precursor. Only active articles can be updated.',
         tags: ['article'],
         parameters: [
             new OA\Parameter(name: 'articleId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
@@ -232,7 +232,7 @@ class ArticleController extends AbstractController
             new OA\MediaType(mediaType: 'application/x-www-form-urlencoded', schema: new OA\Schema(ref: new Model(type: WriteArticleDto::class))),
         ]),
         responses: [
-            new OA\Response(response: 200, description: 'The new active revision.', content: new OA\JsonContent(ref: new Model(type: ArticleDto::class))),
+            new OA\Response(response: 200, description: 'The updated article, or its new revision.', content: new OA\JsonContent(ref: new Model(type: ArticleDto::class))),
             new OA\Response(response: 400, ref: '#/components/responses/Error'),
             new OA\Response(response: 404, ref: '#/components/responses/Error'),
             new OA\Response(response: 422, ref: '#/components/responses/Error'),

@@ -252,7 +252,7 @@ articles:
         add_cta: Artikel anlegen
         empty: Noch keine Artikel.
         empty_active: Lege über „Artikel anlegen“ den ersten an.
-        empty_inactive: Keine inaktiven Artikel. Artikel landen hier, wenn sie archiviert oder durch eine Preisänderung ersetzt wurden.
+        empty_inactive: Keine inaktiven Artikel. Artikel landen hier, wenn sie archiviert oder durch Umbenennen ersetzt wurden.
         filter_aria: Artikel-Statusfilter
         filter:
             all: Alle
@@ -269,8 +269,8 @@ articles:
         submit: Änderungen speichern
         success: Artikel gespeichert.
         precursor_success: Neuer Artikel angelegt; vorherige Version archiviert.
-        precursor_warning_title: Preisänderung erzeugt einen neuen Artikel
-        precursor_warning_body: Dieser Artikel wurde bereits gekauft. Eine Preisänderung archiviert diesen Artikel und legt einen neuen mit denselben Barcodes und Tags an.
+        precursor_warning_title: Umbenennen erzeugt einen neuen Artikel
+        precursor_warning_body: Dieser Artikel wurde bereits gekauft. Damit der alte Name im Verlauf bleibt, archiviert Umbenennen diesen Artikel und legt einen neuen mit denselben Barcodes und Tags an. Alles andere wird direkt geändert.
         archive_cta: Artikel archivieren
     delete:
         confirm_title: Artikel archivieren?
