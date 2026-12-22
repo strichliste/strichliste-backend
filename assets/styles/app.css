@@ -857,7 +857,7 @@ button[hidden],
     flex-wrap: wrap;
 }
 .user-hero__name {
-    font-size: clamp(1.15rem, 3vw, 1.4rem);
+    font-size: 1.4rem;
     line-height: 1.2;
     font-weight: 600;
     overflow-wrap: anywhere;

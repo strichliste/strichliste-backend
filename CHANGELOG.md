@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.1.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.4) (2026-12-22)
+
+- On phones, the user name is as large as the titles on other pages.
+
 ## [3.1.3](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.3) (2026-12-22)
 
 - Search engines are told not to list strichliste or follow its links (`noindex, nofollow`).
