@@ -154,4 +154,23 @@ class ArticleControllerTest extends AbstractApplicationTestCase
         $this->assertSame($articleId, $hit['articles'][0]['id']);
         $this->assertSame($barcode, $hit['articles'][0]['barcodes'][0]['barcode']);
     }
+
+    public function testSearchCombinesBarcodeAndTag(): void
+    {
+        $id = $this->createArticleDb('Club Mate', 150);
+        $this->requestJson('POST', "/api/article/$id/barcode", ['barcode' => '4711']);
+        $this->requestJson('POST', "/api/article/$id/tag", ['tag' => 'mate']);
+
+        $this->assertSame(1, $this->requestJson('GET', '/api/article/search?barcode=4711&tag=mate')['count']);
+        $this->assertSame(0, $this->requestJson('GET', '/api/article/search?barcode=4711&tag=cola')['count']);
+    }
+
+    public function testNegativeLimitAndOffsetAreTreatedAsZero(): void
+    {
+        $this->createArticleDb('Club Mate', 150);
+
+        $this->assertCount(1, $this->requestJson('GET', '/api/article?offset=-5')['articles']);
+        $this->assertCount(0, $this->requestJson('GET', '/api/article?limit=-1')['articles']);
+        $this->requestJson('GET', '/api/transaction?limit=-1&offset=-5');
+    }
 }

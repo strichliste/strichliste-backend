@@ -15,8 +15,6 @@ use App\Exception\TransactionNotDeletableException;
 use App\Exception\TransactionNotFoundException;
 use App\Exception\UserNotFoundException;
 use Doctrine\DBAL\LockMode;
-use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
-use Doctrine\DBAL\TransactionIsolationLevel;
 use Doctrine\ORM\EntityManagerInterface;
 
 class TransactionService
@@ -25,10 +23,6 @@ class TransactionService
         private readonly SettingsService $settingsService,
         private readonly EntityManagerInterface $entityManager,
     ) {
-        $connection = $this->entityManager->getConnection();
-        if ($connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
-            $connection->setTransactionIsolation(TransactionIsolationLevel::READ_COMMITTED);
-        }
     }
 
     /** @return list<array{tx: Transaction, deletable: bool}> */
@@ -314,7 +308,8 @@ class TransactionService
                 $this->undoTransaction($t);
             }
 
-            return $lockedTx[$transactionId];
+            // a copy, because Doctrine clears the id of a removed row on flush
+            return clone $lockedTx[$transactionId];
         });
     }
 
@@ -328,14 +323,14 @@ class TransactionService
     {
         $user = $transaction->getUser();
 
-        // no boundary re-check: limits tightened after the fact must not block a reversal
+        // only the account limit applies; the per-transaction limit must not block a reversal
         $user->addBalance($transaction->getAmount() * -1);
         $this->checkAccountBalanceBoundary($user);
 
+        $transaction->setDeleted(true);
         if ($this->settingsService->getOrDefault('payment.undo.delete', false)) {
             $this->entityManager->remove($transaction);
         } else {
-            $transaction->setDeleted(true);
             $this->entityManager->persist($transaction);
         }
 

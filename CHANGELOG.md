@@ -2,6 +2,20 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.0.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.1) (2026-12-22)
+
+**Check your scripts**
+
+- `app:user:status <user> true` now activates the user, as documented. It did the opposite before.
+- `app:user:cleanup` now handles negative limits correctly: `--maxBalance=-100` matches accounts at -1.00 or below.
+
+**Fixed**
+
+- The home page works without the `user.stalePeriod` setting.
+- Buying, sending and custom amounts are really blocked in the UI when turned off, not just hidden.
+- API: no more errors when searching by barcode and tag together, using a negative limit or offset, or undoing with `payment.undo.delete` on.
+- MySQL: overlapping bookings stay safe after a lost database connection.
+
 ## [3.0.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.0) (2026-12-22)
 
 **Before you update**

@@ -121,7 +121,7 @@ class UserController extends AbstractController
     public function search(Request $request, UserRepository $userRepository): array
     {
         $query = $request->query->getString('query');
-        $limit = $request->query->getInt('limit', 25);
+        $limit = max(0, $request->query->getInt('limit', 25));
 
         $results = $userRepository->createQueryBuilder('u')
             ->where('u.name LIKE :query')

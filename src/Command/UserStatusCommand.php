@@ -23,13 +23,19 @@ class UserStatusCommand extends Command
             ->setName('app:user:status')
             ->setDescription('Updates User status')
             ->addArgument('userId', InputArgument::REQUIRED, 'Id or name')
-            ->addArgument('disable', InputArgument::REQUIRED, 'true or false');
+            ->addArgument('active', InputArgument::REQUIRED, 'true to activate, false to deactivate');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $userId = (string) $input->getArgument('userId');
-        $disabled = 'true' === $input->getArgument('disable');
+        $active = $input->getArgument('active');
+        if (!in_array($active, ['true', 'false'], true)) {
+            $output->writeln('<error>The second argument must be "true" or "false".</error>');
+
+            return Command::INVALID;
+        }
+        $disabled = 'false' === $active;
 
         $user = $this->entityManager->getRepository(User::class)->findByIdentifier($userId);
         if (!$user) {
@@ -39,9 +45,9 @@ class UserStatusCommand extends Command
         $user->setDisabled($disabled);
 
         if ($disabled) {
-            $output->writeln(sprintf("User '%s' (%d) has been activated", $user->getName(), $user->getId()));
-        } else {
             $output->writeln(sprintf("User '%s' (%d) has been deactivated", $user->getName(), $user->getId()));
+        } else {
+            $output->writeln(sprintf("User '%s' (%d) has been activated", $user->getName(), $user->getId()));
         }
 
         $this->entityManager->persist($user);

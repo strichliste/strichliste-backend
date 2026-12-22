@@ -54,8 +54,8 @@ class ArticleController extends AbstractController
     #[Serialize]
     public function list(Request $request, EntityManagerInterface $entityManager, ArticleRepository $articleRepository): array
     {
-        $limit = $request->query->getInt('limit', 25);
-        $offset = $request->query->has('offset') ? $request->query->getInt('offset') : null;
+        $limit = max(0, $request->query->getInt('limit', 25));
+        $offset = max(0, $request->query->getInt('offset'));
         $active = $request->query->getBoolean('active', true);
 
         $queryBuilder = $entityManager->createQueryBuilder()
@@ -112,14 +112,9 @@ class ArticleController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function createArticle(#[MapRequestPayload] WriteArticleDto $dto, ArticleService $articleService, EntityManagerInterface $entityManager): ArticleDto
+    public function createArticle(#[MapRequestPayload] WriteArticleDto $dto, ArticleService $articleService): ArticleDto
     {
-        $article = $articleService->create($dto->name, $dto->amount);
-
-        $entityManager->persist($article);
-        $entityManager->flush();
-
-        return $this->articleSerializer->serialize($article);
+        return $this->articleSerializer->serialize($articleService->create($dto->name, $dto->amount));
     }
 
     /**
@@ -147,7 +142,7 @@ class ArticleController extends AbstractController
     public function search(Request $request, EntityManagerInterface $entityManager): array
     {
         $query = $request->query->getString('query');
-        $limit = $request->query->getInt('limit', 25);
+        $limit = max(0, $request->query->getInt('limit', 25));
         $barcode = trim($request->query->getString('barcode'));
         $tag = trim($request->query->getString('tag'));
 
@@ -162,7 +157,7 @@ class ArticleController extends AbstractController
             $query = false;
 
             $queryBuilder
-                ->where('b.barcode = :barcode')
+                ->andWhere('b.barcode = :barcode')
                 ->setParameter('barcode', $barcode);
         }
 
@@ -170,7 +165,7 @@ class ArticleController extends AbstractController
             $query = false;
 
             $queryBuilder
-                ->where('t.tag = :tag')
+                ->andWhere('t.tag = :tag')
                 ->setParameter('tag', $tag);
         }
 

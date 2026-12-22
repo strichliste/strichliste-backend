@@ -44,8 +44,11 @@ php bin/console app:user:cleanup --days=3 --months=10 --maxBalance=300 --confirm
 | months     | Interval in months             |
 | years      | Interval in years              |
 | confirm    | Automatically confirm question |
-| minBalance | Minimum balance                |
-| maxBalance | Maximum balance                |
+| minBalance | Minimum balance in cents       |
+| maxBalance | Maximum balance in cents       |
+
+Without `minBalance` and `maxBalance`, only accounts with a balance of 0 are matched.
+Negative limits work too: `--maxBalance=-1000` matches accounts at -10.00 or below.
 
 # Clear cache
 

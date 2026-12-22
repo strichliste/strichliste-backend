@@ -29,8 +29,8 @@ class UserCleanupCommand extends Command
             ->addOption('years', null, InputOption::VALUE_OPTIONAL, 'Interval years', false)
             ->addOption('delete', null, InputOption::VALUE_NONE, 'Delete instead of deactivate')
             ->addOption('confirm', null, InputOption::VALUE_NONE, 'Skip question')
-            ->addOption('minBalance', null, InputOption::VALUE_OPTIONAL, 'Minimum balance', false)
-            ->addOption('maxBalance', null, InputOption::VALUE_OPTIONAL, 'Maximum balance', false);
+            ->addOption('minBalance', null, InputOption::VALUE_REQUIRED, 'Minimum balance in cents', false)
+            ->addOption('maxBalance', null, InputOption::VALUE_REQUIRED, 'Maximum balance in cents', false);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -69,28 +69,17 @@ class UserCleanupCommand extends Command
         if (false !== $minBalance) {
             $questions[] = sprintf('a minimum balance of %d', $minBalance);
             $queryBuilder->setParameter('minBalance', $minBalance);
-
-            if ($minBalance > 0) {
-                $queryBuilder->andWhere('u.balance >= :minBalance');
-            } else {
-                $queryBuilder->andWhere('u.balance <= :minBalance');
-            }
+            $queryBuilder->andWhere('u.balance >= :minBalance');
         }
 
         $maxBalance = $input->getOption('maxBalance');
         if (false !== $maxBalance) {
             $questions[] = sprintf('a maximum balance of %d', $maxBalance);
-
             $queryBuilder->setParameter('maxBalance', $maxBalance);
-
-            if ($maxBalance > 0) {
-                $queryBuilder->andWhere('u.balance <= :maxBalance');
-            } else {
-                $queryBuilder->andWhere('u.balance >= :maxBalance');
-            }
+            $queryBuilder->andWhere('u.balance <= :maxBalance');
         }
 
-        if (!$minBalance && !$maxBalance) {
+        if (false === $minBalance && false === $maxBalance) {
             $questions[] = 'with a balance of 0';
             $queryBuilder->andWhere('u.balance = 0');
         }

@@ -13,6 +13,7 @@ use App\Form\CreateTransactionType;
 use App\Form\TransferTransactionType;
 use App\Repository\TransactionRepository;
 use App\Service\MoneyParser;
+use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
@@ -27,6 +28,7 @@ class TransactionWriteController extends AbstractController
 {
     public function __construct(
         private readonly TransactionService $transactionService,
+        private readonly SettingsService $settings,
         private readonly TransactionErrorMessage $errors,
         private readonly TransactionRepository $transactionRepository,
         private readonly TranslatorInterface $translator,
@@ -56,6 +58,9 @@ class TransactionWriteController extends AbstractController
         $data = $form->getData();
         $direction = $data['direction'];
         $cents = MoneyParser::majorToCents((float) $data['amount']);
+        if (!$this->isCashAmountOffered($direction, $cents)) {
+            throw $this->createNotFoundException();
+        }
         $amount = 'dispense' === $direction ? -$cents : $cents;
         $comment = $data['comment'] ?: null;
 
@@ -78,9 +83,23 @@ class TransactionWriteController extends AbstractController
         return $this->retry($user, $request, 'cash', $form->getName());
     }
 
+    private function isCashAmountOffered(string $direction, int $cents): bool
+    {
+        if ($this->settings->getOrDefault("payment.$direction.custom", true)) {
+            return true;
+        }
+
+        return $this->settings->getOrDefault("payment.$direction.enabled", true)
+            && in_array($cents, (array) $this->settings->getOrDefault("payment.$direction.steps", []));
+    }
+
     #[Route('/user/{id}/transactions/transfer', name: 'transactions_transfer', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function transfer(User $user, Request $request): Response
     {
+        if (!$this->settings->getOrDefault('payment.transactions.enabled', true)) {
+            throw $this->createNotFoundException();
+        }
+
         if ($user->isDisabled()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.account_disabled'));
 

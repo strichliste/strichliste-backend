@@ -3,6 +3,7 @@
 namespace App\Tests\Controller\Api;
 
 use App\Entity\Transaction;
+use App\Service\SettingsService;
 use Doctrine\ORM\EntityManagerInterface;
 
 class TransactionControllerTest extends AbstractApplicationTestCase
@@ -74,6 +75,27 @@ class TransactionControllerTest extends AbstractApplicationTestCase
 
         $this->assertUserBalance($this->userId, 0);
         $this->assertUserBalance($recipientId, 0);
+    }
+
+    public function testUndoThatRemovesTheRowsStillReturnsTheTransaction(): void
+    {
+        $settings = static::getContainer()->getParameter('strichliste');
+        $settings['payment']['undo']['delete'] = true;
+        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->client->disableReboot();
+        $recipientId = $this->createUserDb('Bob');
+        $url = "/api/user/{$this->userId}/transaction";
+        $sent = $this->requestJson('POST', $url, ['amount' => -500, 'recipientId' => $recipientId]);
+
+        $undone = $this->requestJson('DELETE', "$url/{$sent['id']}");
+
+        $this->assertSame($sent['id'], $undone['id']);
+        $this->assertTrue($undone['isDeleted']);
+        $this->assertFalse($undone['isDeletable']);
+        $this->assertSame($recipientId, $undone['recipient']['id']);
+        $this->assertUserBalance($this->userId, 0);
+        $this->assertUserBalance($recipientId, 0);
+        $this->assertSame(0, $this->requestJson('GET', $url)['count']);
     }
 
     public function testCannotDeleteAnotherUsersTransaction(): void

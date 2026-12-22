@@ -10,6 +10,7 @@ use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Repository\ArticleRepository;
 use App\Repository\BarcodeRepository;
+use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
@@ -26,6 +27,7 @@ class BuyArticleController extends AbstractController
         private readonly ArticleRepository $articleRepository,
         private readonly BarcodeRepository $barcodeRepository,
         private readonly TransactionService $transactionService,
+        private readonly SettingsService $settings,
         private readonly TransactionErrorMessage $errors,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
@@ -35,6 +37,10 @@ class BuyArticleController extends AbstractController
     #[Route('/user/{id}/transactions/buy', name: 'transactions_buy', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function buy(User $user, Request $request): Response
     {
+        if (!$this->settings->getOrDefault('article.enabled', true)) {
+            throw $this->createNotFoundException();
+        }
+
         if (!$this->isCsrfTokenValid('buy'.$user->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
 

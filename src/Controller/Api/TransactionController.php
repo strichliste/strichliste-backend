@@ -49,8 +49,8 @@ class TransactionController extends AbstractController
     #[Serialize]
     public function list(Request $request, TransactionRepository $transactionRepository): array
     {
-        $limit = $request->query->getInt('limit', 25);
-        $offset = $request->query->has('offset') ? $request->query->getInt('offset') : null;
+        $limit = max(0, $request->query->getInt('limit', 25));
+        $offset = max(0, $request->query->getInt('offset'));
 
         $count = $transactionRepository->count([]);
         $transactions = $transactionRepository->findAllPaginated($limit, $offset);
@@ -116,8 +116,8 @@ class TransactionController extends AbstractController
     #[Serialize]
     public function getUserTransactions(string $userId, Request $request, EntityManagerInterface $entityManager, TransactionRepository $transactionRepository): array
     {
-        $limit = $request->query->getInt('limit', 25);
-        $offset = $request->query->has('offset') ? $request->query->getInt('offset') : null;
+        $limit = max(0, $request->query->getInt('limit', 25));
+        $offset = max(0, $request->query->getInt('offset'));
 
         $user = $entityManager->getRepository(User::class)->find($userId);
         if (!$user) {
