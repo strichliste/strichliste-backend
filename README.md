@@ -44,7 +44,15 @@ There are no passwords, so keep it inside your own network.
 [`example.env`](docker/example.env) as `.env` next to `docker-compose.yml`, edit
 it and run `docker compose up -d` again.
 
-**Currency, limits, language, timezone and the rest:**
+**Currency, limits, language, timezone and the rest:** add them to the same
+`.env` and run `docker compose up -d` again, for example:
+
+```dotenv
+STRICHLISTE_I18N_LANGUAGE=de
+STRICHLISTE_ACCOUNT_BOUNDARY_LOWER=-5000
+```
+
+See [all settings](OVERVIEW.md#environment-variables). If you prefer a file:
 
 1. Download the settings file:
 
@@ -337,7 +345,8 @@ php bin/console asset-map:compile
 
 All app-level settings live in `config/strichliste.yaml` (currency, idle
 timeout, deposit/dispense step buttons, account boundaries, PayPal,
-etc.). The same settings power both the Twig UI and the `/api/settings`
+etc.). Each one can also be set with an
+[environment variable](OVERVIEW.md#environment-variables). The same settings power both the Twig UI and the `/api/settings`
 endpoint.
 
 ## Tests

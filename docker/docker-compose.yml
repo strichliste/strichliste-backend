@@ -10,6 +10,10 @@ services:
   app:
     image: ghcr.io/strichliste/strichliste-backend:${STRICHLISTE_VERSION:-3}
     restart: unless-stopped
+    # passes the STRICHLISTE_* settings to the app
+    env_file:
+      - path: .env
+        required: false
     environment:
       SERVER_NAME: ${SERVER_NAME:-:80}
       DATABASE_URL: ${DATABASE_URL:-sqlite:////app/var/data.db}

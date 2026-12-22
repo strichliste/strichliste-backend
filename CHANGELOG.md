@@ -4,6 +4,7 @@ What changed for people who use or run strichliste, newest first. Routine depend
 
 ## Unreleased
 
+- Every setting can be set with an environment variable, for example `STRICHLISTE_I18N_LANGUAGE=de`. With Docker, put them in `.env`. Your own `strichliste.yaml` keeps working.
 - New Prometheus endpoint at `/metrics/prometheus` with users, balances, bookings and purchases per article. It is off by default, turn it on with `metrics.prometheus: true`.
 
 ## [3.0.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.4) (2026-12-22)

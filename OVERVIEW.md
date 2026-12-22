@@ -500,6 +500,28 @@ Applying changes:
   it. See README → [Change settings](README.md#change-settings), or
   "Settings without rebuilding" there if you build from source.
 
+### Environment variables
+
+Every setting has a variable: `STRICHLISTE_` plus its path in capitals.
+All names and defaults are at the top of the file.
+
+| Setting | Variable |
+| --- | --- |
+| `article.perPage` | `STRICHLISTE_ARTICLE_PER_PAGE=30` |
+| `i18n.currency.symbol` | `STRICHLISTE_I18N_CURRENCY_SYMBOL=CHF` |
+| `payment.deposit.steps` | `STRICHLISTE_PAYMENT_DEPOSIT_STEPS=[100,500,1000]` |
+
+- **Docker**: put them in `.env` next to `docker-compose.yml` (needs Compose
+  2.24 or newer).
+- **Bare metal**: put them in `.env.local`.
+- **Your own `strichliste.yaml` with plain values keeps working.** Plain
+  values win, their variables are ignored.
+- Numbers can't be `false` or empty in a variable. For "no limit", use a very
+  high number such as `2000000000`, or write `false` in the YAML file.
+- An empty `STRICHLISTE_PAYMENT_UNDO_TIMEOUT` means undo is possible forever.
+
+`GET /api/settings` shows the values in use.
+
 Two recurring datatypes:
 
 - **money** — always integer **cents**: `1000` = 10.00 €.
@@ -532,6 +554,7 @@ Two recurring datatypes:
 | key | type | default | what it does |
 | --- | --- | --- | --- |
 | `enabled` | bool | `false` | Show a PayPal top-up option on user pages. **Change `recipient` before enabling** — the shipped placeholder is a stranger's address. |
+| `sandbox` | bool | `true` | Uses PayPal's test system. Set to `false` for real payments. |
 | `recipient` | string | `foo@bar.de` (placeholder!) | The receiving PayPal account (e-mail address). |
 | `fee` | int (percent) | `0` | Percentage added **on top** of the chosen amount and paid by the user, so PayPal's cut doesn't drain the cash box. Example: top-up 10 €, `fee: 3` → user pays 10.30 €, account is credited 10 €. |
 

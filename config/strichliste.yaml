@@ -1,74 +1,101 @@
 parameters:
+    # Defaults. Change them here, or set the variable of the same name.
+    # They always need quotes. All amounts are in cents.
+    env(STRICHLISTE_ARTICLE_ENABLED): 'true'
+    env(STRICHLISTE_ARTICLE_AUTO_OPEN): 'false'
+    env(STRICHLISTE_ARTICLE_PER_PAGE): '20'
+    env(STRICHLISTE_ARTICLE_FAVORITES): '3'
+    env(STRICHLISTE_COMMON_IDLE_TIMEOUT): '30000'
+    env(STRICHLISTE_METRICS_PROMETHEUS): 'false'
+    env(STRICHLISTE_PAYPAL_ENABLED): 'false'
+    env(STRICHLISTE_PAYPAL_SANDBOX): 'true'
+    env(STRICHLISTE_PAYPAL_RECIPIENT): 'foo@bar.de'
+    env(STRICHLISTE_PAYPAL_FEE): '0'
+    env(STRICHLISTE_USER_STALE_PERIOD): '10 day'
+    env(STRICHLISTE_I18N_DATE_FORMAT): 'YYYY-MM-DD HH:mm:ss'
+    env(STRICHLISTE_I18N_TIMEZONE): 'auto'
+    env(STRICHLISTE_I18N_LANGUAGE): 'en'
+    env(STRICHLISTE_I18N_CURRENCY_NAME): 'Euro'
+    env(STRICHLISTE_I18N_CURRENCY_SYMBOL): '€'
+    env(STRICHLISTE_I18N_CURRENCY_ALPHA3): 'EUR'
+    env(STRICHLISTE_ACCOUNT_BOUNDARY_UPPER): '20000'
+    env(STRICHLISTE_ACCOUNT_BOUNDARY_LOWER): '-20000'
+    env(STRICHLISTE_PAYMENT_UNDO_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_UNDO_DELETE): 'false'
+    env(STRICHLISTE_PAYMENT_UNDO_TIMEOUT): '5 minute'
+    env(STRICHLISTE_PAYMENT_BOUNDARY_UPPER): '15000'
+    env(STRICHLISTE_PAYMENT_BOUNDARY_LOWER): '-2000'
+    env(STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_STEPS): '[50,100,200,500,1000]'
+    env(STRICHLISTE_PAYMENT_DISPENSE_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DISPENSE_CUSTOM): 'true'
+    env(STRICHLISTE_PAYMENT_DISPENSE_STEPS): '[50,100,200,500,1000]'
+
+    # You can also replace any '%env(...)%' below with a plain value.
     strichliste:
 
         article:
-            enabled: true
-            autoOpen: false
-            perPage: 20 # articles on the buy tab before "Show more"; 0 or false shows all
-            favorites: 3 # most bought articles on the user page; 0 or false hides them
+            enabled: '%env(bool:STRICHLISTE_ARTICLE_ENABLED)%'
+            autoOpen: '%env(bool:STRICHLISTE_ARTICLE_AUTO_OPEN)%'
+            perPage: '%env(int:STRICHLISTE_ARTICLE_PER_PAGE)%' # articles on the buy tab before "Show more"; 0 or false shows all
+            favorites: '%env(int:STRICHLISTE_ARTICLE_FAVORITES)%' # most bought articles on the user page; 0 or false hides them
 
         common:
-            idleTimeout: 30000 # Time in ms
+            idleTimeout: '%env(int:STRICHLISTE_COMMON_IDLE_TIMEOUT)%' # Time in ms
 
         metrics:
-            prometheus: false # true serves /metrics/prometheus, without a login
+            prometheus: '%env(bool:STRICHLISTE_METRICS_PROMETHEUS)%' # true serves /metrics/prometheus, without a login
 
         paypal:
-            enabled: false
-            recipient: "foo@bar.de"
-            fee: 0
+            enabled: '%env(bool:STRICHLISTE_PAYPAL_ENABLED)%'
+            sandbox: '%env(bool:STRICHLISTE_PAYPAL_SANDBOX)%' # PayPal's test system, false for real payments
+            recipient: '%env(STRICHLISTE_PAYPAL_RECIPIENT)%'
+            fee: '%env(int:STRICHLISTE_PAYPAL_FEE)%'
 
         user:
             # See http://de.php.net/manual/en/datetime.formats.relative.php
-            stalePeriod: '10 day'
+            stalePeriod: '%env(STRICHLISTE_USER_STALE_PERIOD)%'
 
         i18n:
-            dateFormat: 'YYYY-MM-DD HH:mm:ss'
-            timezone: 'auto' # e.g. 'Europe/Berlin'; auto = server timezone (UTC in Docker)
-            language: 'en'
+            dateFormat: '%env(STRICHLISTE_I18N_DATE_FORMAT)%'
+            timezone: '%env(STRICHLISTE_I18N_TIMEZONE)%' # e.g. 'Europe/Berlin'; auto = server timezone (UTC in Docker)
+            language: '%env(STRICHLISTE_I18N_LANGUAGE)%'
             currency:
-                name: 'Euro'
-                symbol: '€'
-                alpha3: 'EUR'
+                name: '%env(STRICHLISTE_I18N_CURRENCY_NAME)%'
+                symbol: '%env(STRICHLISTE_I18N_CURRENCY_SYMBOL)%'
+                alpha3: '%env(STRICHLISTE_I18N_CURRENCY_ALPHA3)%'
 
         account:
             boundary:
-                upper: 20000
-                lower: -20000
+                upper: '%env(int:STRICHLISTE_ACCOUNT_BOUNDARY_UPPER)%'
+                lower: '%env(int:STRICHLISTE_ACCOUNT_BOUNDARY_LOWER)%'
 
         # Be aware: All amounts are in cents!
         payment:
             undo:
-                enabled: true
-                delete: false
-                timeout: '5 minute' # See http://de.php.net/manual/en/datetime.formats.relative.php
+                enabled: '%env(bool:STRICHLISTE_PAYMENT_UNDO_ENABLED)%'
+                delete: '%env(bool:STRICHLISTE_PAYMENT_UNDO_DELETE)%'
+                timeout: '%env(STRICHLISTE_PAYMENT_UNDO_TIMEOUT)%' # See http://de.php.net/manual/en/datetime.formats.relative.php
 
             boundary:
-                upper: 15000
-                lower: -2000
+                upper: '%env(int:STRICHLISTE_PAYMENT_BOUNDARY_UPPER)%'
+                lower: '%env(int:STRICHLISTE_PAYMENT_BOUNDARY_LOWER)%'
 
             transactions:
-                enabled: true
+                enabled: '%env(bool:STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED)%'
 
             splitInvoice:
-                enabled: true
+                enabled: '%env(bool:STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED)%'
 
             deposit:
-                enabled: true
-                custom: true
-                steps:
-                    - 50
-                    - 100
-                    - 200
-                    - 500
-                    - 1000
+                enabled: '%env(bool:STRICHLISTE_PAYMENT_DEPOSIT_ENABLED)%'
+                custom: '%env(bool:STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM)%'
+                steps: '%env(json:STRICHLISTE_PAYMENT_DEPOSIT_STEPS)%'
 
             dispense:
-                enabled: true
-                custom: true
-                steps:
-                    - 50
-                    - 100
-                    - 200
-                    - 500
-                    - 1000
+                enabled: '%env(bool:STRICHLISTE_PAYMENT_DISPENSE_ENABLED)%'
+                custom: '%env(bool:STRICHLISTE_PAYMENT_DISPENSE_CUSTOM)%'
+                steps: '%env(json:STRICHLISTE_PAYMENT_DISPENSE_STEPS)%'
