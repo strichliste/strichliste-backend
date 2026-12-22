@@ -138,7 +138,6 @@ test('scanning directly from Cash opens the purchase receipt', async ({
 }) => {
     await createUser(page, uniqueName('scan-cash'));
     await page.reload();
-    await expect(page.locator('.scan-status')).toBeVisible();
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
     await expectBalance(page, '-€1.50');
@@ -152,12 +151,11 @@ test('scanner pauses in fields and resumes after a purchase', async ({
     await page.clock.install();
     await createUser(page, uniqueName('scanner'));
     await page.getByRole('link', { name: 'Buy article' }).click();
-    await expect(page.locator('.scan-status')).toContainText('Ready to scan');
     await page.locator('#buy-search').focus();
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
     await expectBalance(page, '€0.00');
-    await page.getByRole('button', { name: 'Enable scanning' }).click();
+    await page.locator('h1').click();
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
     await expectBalance(page, '-€1.50');
@@ -166,6 +164,34 @@ test('scanner pauses in fields and resumes after a purchase', async ({
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
     await expectBalance(page, '-€3.00');
+});
+
+test('scanning still works right after tapping an article', async ({
+    page,
+}) => {
+    await createUser(page, uniqueName('tap-scan'));
+    await page.getByRole('link', { name: 'Buy article' }).click();
+    await page.getByRole('button', { name: /Beer/ }).click();
+    await expect(page.locator('.user-receipt')).toContainText('Beer');
+    await page.keyboard.type('12345678');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.user-receipt')).toContainText('Club Mate');
+});
+
+test('a favorite is bought and undone without leaving Cash', async ({
+    page,
+}) => {
+    await createUser(page, uniqueName('fav'));
+    await expect(page.locator('.favorites')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Buy article' }).click();
+    await page.getByRole('button', { name: /Club Mate/ }).click();
+    await expectBalance(page, '-€1.50');
+    await page.getByRole('link', { name: 'Cash' }).click();
+    await page.locator('.favorites button').click();
+    await expectBalance(page, '-€3.00');
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expectBalance(page, '-€1.50');
+    await expect(page.locator('.step-card')).toBeVisible();
 });
 
 test('phone double tap keeps the item stationary and Undo visible', async ({

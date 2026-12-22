@@ -59,6 +59,7 @@ user:
         disabled_success: '%name% disabled.'
     detail:
         done: Done
+        favorites: Your favorites
         recent_transactions: Recent transactions
         no_transactions: No transactions yet.
         view_all: All transactions
@@ -79,8 +80,6 @@ user:
             paypal: PayPal
     buy:
         scan:
-            ready: Ready to scan
-            resume: Enable scanning
             input_label: Barcode
             submit: Buy
         picker:

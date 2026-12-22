@@ -282,7 +282,63 @@ body {
 
 .user-tabs {
     gap: 0.65rem;
+    margin: 0;
+}
+
+.user-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
     margin: 0.75rem 0 1.35rem;
+}
+
+.favorites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    max-width: 100%;
+}
+.favorites form {
+    min-width: 0;
+}
+.favorites__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 13rem;
+    min-height: var(--touch-target);
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--borderRadius);
+    background: var(--componentBackgroundLight);
+    box-shadow: var(--level1);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.favorites__btn:hover {
+    box-shadow: var(--level2);
+}
+.favorites__btn svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    fill: var(--textSubtile);
+}
+.favorites__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.favorites__price {
+    color: var(--textSubtile);
+    font-variant-numeric: tabular-nums;
 }
 
 .tabs a,
@@ -301,9 +357,26 @@ body {
 
 /* Keep all primary actions visible on small screens. */
 @media (max-width: 36em) {
-    .user-tabs {
-        gap: 0.45rem;
+    .user-bar {
         margin-bottom: 1rem;
+    }
+    .user-tabs,
+    .favorites {
+        flex-basis: 100%;
+        gap: 0.45rem;
+    }
+    .favorites form {
+        flex: 1 1 5rem;
+    }
+    .favorites__btn {
+        max-width: none;
+        padding-inline: 0.35rem;
+        font-size: 0.8rem;
+    }
+    /* no room for the price, but screen readers still get it */
+    .favorites__price {
+        position: absolute;
+        clip-path: inset(50%);
     }
     .user-tabs a {
         justify-content: center;
@@ -808,30 +881,6 @@ button[hidden],
     display: grid;
     align-items: center;
 }
-.scan-status:not([hidden]) {
-    display: inline-flex;
-    align-items: center;
-    justify-self: center;
-    gap: 0.4rem;
-    min-height: var(--touch-target);
-    font-size: 0.85rem;
-    color: var(--textSubtile);
-}
-.scan-status svg {
-    height: 1.2rem;
-    width: 1.2rem;
-    color: var(--greenText);
-}
-.scan-status.is-paused {
-    cursor: pointer;
-    color: var(--accent);
-}
-.scan-status.is-paused svg {
-    color: currentColor;
-}
-.scan-status:not(.is-paused) .scan-status__resume,
-.scan-status.is-paused .scan-status__ready,
-.user-hero__status:has(.flash) .scan-status,
 .user-receipt:not(:has(.flash)) {
     display: none;
 }
@@ -873,12 +922,14 @@ button[hidden],
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0.4rem 1rem;
     }
+    /* at the bottom, so a purchase never moves the buttons */
     .user-hero__status {
-        grid-row: 2;
-        grid-column: 1/-1;
+        position: fixed;
+        inset: auto 0.65rem max(0.65rem, env(safe-area-inset-bottom));
+        min-height: 0;
     }
-    .user-hero__status:not(:has(.flash, .scan-status:not([hidden]))) {
-        display: none;
+    body:has(.user-receipt .flash) {
+        padding-bottom: 4.5rem;
     }
     .user-hero__identity {
         flex-direction: column;
@@ -906,7 +957,7 @@ button[hidden],
     .user-hero {
         top: 3.25rem;
     }
-    .user-tabs {
+    .user-bar {
         margin-block: 0.4rem 0.85rem;
     }
     main {
@@ -1067,6 +1118,9 @@ button[hidden],
     }
 }
 @media (max-width: 22.5em) {
+    .favorites__btn svg {
+        display: none;
+    }
     .step-card {
         padding-inline: 0.75rem;
     }

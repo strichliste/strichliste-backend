@@ -4,6 +4,7 @@ parameters:
         article:
             enabled: true
             autoOpen: false
+            favorites: 3 # most bought articles on the user page; 0 or false hides them
 
         common:
             idleTimeout: 30000 # Time in ms

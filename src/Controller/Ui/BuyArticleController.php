@@ -41,17 +41,19 @@ class BuyArticleController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $tab = 'cash' === $request->request->getString('return') ? 'cash' : 'buy';
+
         if (!$this->isCsrfTokenValid('buy'.$user->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.generic'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => $tab], Response::HTTP_SEE_OTHER);
         }
 
         // the buy tab is hidden for disabled users, but enforce it on the POST too
         if ($user->isDisabled()) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.account_disabled'));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => $tab], Response::HTTP_SEE_OTHER);
         }
 
         $articleId = $request->request->getString('articleId');
@@ -70,7 +72,7 @@ class BuyArticleController extends AbstractController
         if (!$article) {
             $this->addFlash('error', $this->translator->trans('' !== $articleId ? 'articles.errors.inactive' : 'user.buy.errors.unknown_barcode', ['%barcode%' => $code]));
 
-            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => $tab], Response::HTTP_SEE_OTHER);
         }
 
         try {
@@ -92,7 +94,7 @@ class BuyArticleController extends AbstractController
 
         if (isset($tx)) {
             // Leave the picker untouched, including its order, search text and scroll position.
-            if (TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
+            if ('buy' === $tab && TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
                 return $this->render('users/_purchase.stream.html.twig', [
                     'user' => $user,
                     'activeTab' => 'buy',
@@ -103,6 +105,6 @@ class BuyArticleController extends AbstractController
             $this->addFlash('receipt', $tx->getId());
         }
 
-        return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => 'buy'], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('users_detail', ['id' => $user->getId(), 'tab' => $tab], Response::HTTP_SEE_OTHER);
     }
 }

@@ -3,7 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Article;
+use App\Entity\Transaction;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -26,5 +29,25 @@ class ArticleRepository extends ServiceEntityRepository
         return $this->count([
             'active' => true,
         ]);
+    }
+
+    /**
+     * @return list<Article> what the user bought most often and can still buy
+     */
+    public function findFavorites(User $user, int $limit): array
+    {
+        return $this->createQueryBuilder('a')
+            ->addSelect('COUNT(t.id) AS HIDDEN purchases')
+            ->innerJoin(Transaction::class, 't', Join::ON, 't.article = a')
+            ->where('t.user = :user')
+            ->andWhere('t.deleted = false')
+            ->andWhere('a.active = true')
+            ->setParameter('user', $user)
+            ->groupBy('a')
+            ->orderBy('purchases', \SortDirection::Descending)
+            ->addOrderBy('a.name')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 }

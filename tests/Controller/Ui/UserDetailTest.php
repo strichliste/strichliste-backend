@@ -2,11 +2,13 @@
 
 namespace App\Tests\Controller\Ui;
 
+use App\Entity\Article;
 use App\Entity\Transaction;
 use App\Entity\User;
 use App\Service\SettingsService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class UserDetailTest extends AbstractApplicationTestCase
 {
@@ -72,5 +74,60 @@ class UserDetailTest extends AbstractApplicationTestCase
         $local = (clone $now)->setTimezone(new \DateTimeZone('Pacific/Kiritimati'));
         $this->assertStringContainsString('Today '.$local->format('H:i'), $text);
         $this->assertStringContainsString('2026-01-02 02:00:00', $text);
+    }
+
+    public function testFavoritesAreTheMostBoughtActiveArticles(): void
+    {
+        $userId = $this->createUserDb('Fan');
+        $otherId = $this->createUserDb('Other');
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        // name => [purchases, active, deleted, buyer]
+        foreach ([
+            'Once' => [1, true, false, $userId],
+            'Twice' => [2, true, false, $userId],
+            'Thrice' => [3, true, false, $userId],
+            'Another' => [1, true, false, $userId],
+            'Archived' => [5, false, false, $userId],
+            'Undone' => [5, true, true, $userId],
+            'Foreign' => [5, true, false, $otherId],
+        ] as $name => [$count, $active, $deleted, $buyer]) {
+            $article = $em->find(Article::class, $this->createArticleDb($name, 100))->setActive($active);
+            for ($i = 0; $i < $count; ++$i) {
+                $em->persist(new Transaction()->setUser($em->find(User::class, $buyer))->setArticle($article)->setAmount(-100)->setDeleted($deleted));
+            }
+        }
+        $em->flush();
+
+        $crawler = $this->client->request('GET', "/user/$userId");
+        self::assertSame(['Thrice', 'Twice', 'Another'], $crawler->filter('.favorites__name')->each(static fn ($node) => $node->text()));
+
+        $this->client->submit($crawler->filter('.favorites form')->form(), [], ['HTTP_ACCEPT' => 'text/vnd.turbo-stream.html, text/html']);
+        self::assertResponseRedirects("/user/$userId?tab=cash");
+        $this->assertUserBalance($userId, -100);
+    }
+
+    #[TestWith([1, 1])]
+    #[TestWith([0, 0])]
+    #[TestWith([false, 0])]
+    public function testNumberOfFavoritesIsConfigurable(int|bool $setting, int $expected): void
+    {
+        $settings = static::getContainer()->getParameter('strichliste');
+        $settings['article']['favorites'] = $setting;
+        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->client->disableReboot();
+        $userId = $this->createUserDb('Fan');
+
+        $this->client->request('GET', "/user/$userId");
+        self::assertSelectorNotExists('.favorites'); // nothing bought yet
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        foreach (['Cola', 'Water'] as $name) {
+            $article = $em->find(Article::class, $this->createArticleDb($name, 100));
+            $em->persist(new Transaction()->setUser($em->find(User::class, $userId))->setArticle($article)->setAmount(-100));
+        }
+        $em->flush();
+
+        $this->client->request('GET', "/user/$userId");
+        self::assertSelectorCount($expected, '.favorites form');
     }
 }

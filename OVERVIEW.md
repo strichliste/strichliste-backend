@@ -431,8 +431,8 @@ idle return to the user list); the OS side is yours:
   - Scanning works **on a user's detail page only** — the flow at the
     fridge is to tap your name, scan a bottle, then tap **Done**.
     Scanning works from Cash too. Set `article.autoOpen` to `true` to
-    open Buy first. Tap **Enable scanning** if a focused field has
-    paused the keyboard scanner. The receipt
+    open Buy first. Scans are ignored while a text field or button is
+    focused; tap an empty spot to continue. The receipt
     shows the amount and an Undo button while reversal is available.
   - An unknown barcode shows an "unknown barcode" message and changes
     nothing.
@@ -485,6 +485,7 @@ Two recurring datatypes:
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Master switch for the article system. Off: no *Buy* tab on user pages, no article routes in the UI. |
 | `autoOpen` | bool | `false` | Selecting a member opens Cash by default. Set to `true` to open Buy first. |
+| `favorites` | int/bool | `3` | How many of the member's most bought articles the Cash page offers as buttons. `0` or `false` hides them. |
 
 ### `common`
 

@@ -16,8 +16,6 @@ export default class extends Controller {
         'input, textarea, select, button, a, summary, [role="button"], [contenteditable="true"]';
 
     connect() {
-        this.element.hidden = false;
-        this.update();
         this.buffer = '';
         this.lastKeyAt = 0;
         this.submitted = false;
@@ -29,17 +27,6 @@ export default class extends Controller {
         document.removeEventListener('keydown', this.handler, {
             capture: true,
         });
-    }
-
-    update() {
-        this.element.classList.toggle(
-            'is-paused',
-            document.activeElement?.matches(this.constructor.interactive),
-        );
-    }
-
-    resume() {
-        this.element.blur();
     }
 
     onKey(e) {

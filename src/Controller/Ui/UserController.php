@@ -2,6 +2,7 @@
 
 namespace App\Controller\Ui;
 
+use App\Entity\Article;
 use App\Entity\User;
 use App\Exception\AccountBalanceBoundaryException;
 use App\Exception\TransactionBoundaryException;
@@ -88,7 +89,7 @@ class UserController extends AbstractController
                 'deposit' => $this->cashSteps($user, 'deposit'),
                 'dispense' => $this->cashSteps($user, 'dispense'),
                 'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
-            ]],
+            ], 'favorites' => $this->favorites($user)],
             // no limit: a capped picker would make articles beyond the cap unpurchasable
             'buy' => ['buy' => [
                 'articles' => $this->articleRepository->findBy(['active' => true], ['usageCount' => 'DESC', 'name' => 'ASC']),
@@ -97,6 +98,19 @@ class UserController extends AbstractController
             'edit' => ['editForm' => $this->createEditForm($user)->createView()],
             default => [],
         };
+    }
+
+    /**
+     * @return list<Article>
+     */
+    private function favorites(User $user): array
+    {
+        $limit = (int) $this->settings->getOrDefault('article.favorites', 3);
+        if ($limit < 1 || !$this->settings->getOrDefault('article.enabled', true)) {
+            return [];
+        }
+
+        return $this->articleRepository->findFavorites($user, $limit);
     }
 
     /**

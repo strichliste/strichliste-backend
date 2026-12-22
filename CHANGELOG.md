@@ -2,6 +2,12 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## [3.0.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.4) (2026-12-22)
+
+- The user page shows your three most bought articles as buttons. One tap buys. Change the number with `article.favorites`, or set it to `0` to hide them.
+- Remove the "Ready to scan" label. Scanning works as before.
+- On phones, the purchase message with Undo is now at the bottom of the screen.
+
 ## [3.0.3](https://github.com/strichliste/strichliste-backend/releases/tag/v3.0.3) (2026-12-22)
 
 - The footer shows the installed version.

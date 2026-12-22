@@ -59,6 +59,7 @@ user:
         disabled_success: '%name% deaktiviert.'
     detail:
         done: Fertig
+        favorites: Deine Favoriten
         recent_transactions: Letzte Transaktionen
         no_transactions: Noch keine Transaktionen.
         view_all: Alle Transaktionen
@@ -79,8 +80,6 @@ user:
             paypal: PayPal
     buy:
         scan:
-            ready: Scanbereit
-            resume: Scanner aktivieren
             input_label: Barcode
             submit: Kaufen
         picker:
