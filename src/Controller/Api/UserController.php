@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[Route('/api/user')]
 class UserController extends AbstractController
@@ -80,7 +81,7 @@ class UserController extends AbstractController
         ],
     )]
     #[Serialize]
-    public function createUser(#[MapRequestPayload] CreateUserDto $dto, UserRepository $userRepository, EntityManagerInterface $entityManager): UserDto
+    public function createUser(#[MapRequestPayload] CreateUserDto $dto, UserRepository $userRepository, EntityManagerInterface $entityManager, EventDispatcherInterface $dispatcher): UserDto
     {
         if ($userRepository->findByName($dto->name)) {
             throw new UserAlreadyExistsException($dto->name);
@@ -95,6 +96,7 @@ class UserController extends AbstractController
 
         $entityManager->persist($user);
         $entityManager->flush();
+        $dispatcher->dispatch($user, 'user.created');
 
         return $this->userSerializer->serialize($user);
     }

@@ -3,6 +3,7 @@
 namespace App\Tests\Service;
 
 use App\Entity\Article;
+use App\Entity\Transaction;
 use App\Entity\User;
 use App\Exception\AccountBalanceBoundaryException;
 use App\Exception\TransactionBoundaryException;
@@ -52,6 +53,29 @@ class TransactionServiceTest extends KernelTestCase
         $this->em->flush();
 
         return $article;
+    }
+
+    public function testEventsAreOnlySentForWhatWasBooked(): void
+    {
+        $events = [];
+        foreach (['transaction.created', 'transaction.reverted'] as $name) {
+            static::getContainer()->get('event_dispatcher')->addListener($name, static function (Transaction $tx, string $name) use (&$events) {
+                $events[] = [$name, $tx->getUser()->getName(), $tx->getAmount()];
+            });
+        }
+        [$a, $b, $recipient] = [$this->createUser('A'), $this->createUser('B'), $this->createUser('R')];
+
+        $transactions = $this->service->doSplit([$a, $b], $recipient, [100, 200]);
+        $this->service->revertTransaction($transactions[0]->getId());
+        self::assertSame([['transaction.created', 'A', -100], ['transaction.created', 'B', -200], ['transaction.reverted', 'A', -100]], $events);
+
+        $events = [];
+        try {
+            $this->service->doSplit([$a, $b], $recipient, [100, 9999]);
+            self::fail('the second row is over the limit');
+        } catch (TransactionBoundaryException) {
+        }
+        self::assertSame([], $events, 'the first row was rolled back');
     }
 
     public function testAmountExactlyAtUpperBoundaryPasses(): void

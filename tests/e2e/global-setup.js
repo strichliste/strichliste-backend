@@ -6,6 +6,7 @@ export default function globalSetup() {
     const env = {
         ...process.env,
         DATABASE_URL: 'sqlite:///%kernel.project_dir%/var/e2e.db',
+        MQTT_HOST: '',
     };
     const php = (cmd) =>
         execSync(`php -d variables_order=EGPCS ${cmd}`, { env, stdio: 'pipe' });

@@ -452,8 +452,34 @@ idle return to the user list); the OS side is yours:
 - **Space dashboard**: `GET /api/metrics` serves the global numbers
   (sum of balances, transaction counts, top articles) as JSON — see the
   schema at `/api/doc`.
-- **Events/MQTT**: strichliste emits no webhooks or MQTT messages (see
-  [the API section](#the-rest-api) for the polling pattern).
+- **MQTT**: strichliste can send [events for bookings and new users](#mqtt-events).
+
+---
+
+## MQTT events
+
+Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_TLS`, `MQTT_USERNAME`, `MQTT_PASSWORD`,
+`MQTT_BASE_TOPIC` if needed), then listen:
+
+```bash
+mosquitto_sub -h your-broker -t 'strichliste/#' -v
+```
+
+| Topic | Sent when |
+| --- | --- |
+| `strichliste/user/created` | A user is added. |
+| `strichliste/transaction/created` | Someone deposits, withdraws, buys or sends money. A split invoice sends one event per person who pays. |
+| `strichliste/transaction/reverted` | A booking is undone. |
+
+- The payload is the same JSON as a `user` or `transaction` in the [API](#the-rest-api),
+  without e-mail addresses. It contains user names and balances, so use a broker you trust.
+- A transfer is one event, with the other user in `recipient`. If the receiver undoes it,
+  the other user is in `sender`.
+- Events are sent once (QoS 0) and not retained. If the broker is down, the port is
+  invalid or an event cannot be serialized, strichliste logs the error and drops
+  the affected events. The booking still succeeds.
+- `MQTT_TLS` needs a certificate from a public authority such as Let's Encrypt. Self-signed
+  ones are refused.
 
 ---
 
@@ -681,7 +707,7 @@ so existing clients keep working. Only `GET /api/settings` was removed
 - **No idempotency mechanism**: retrying a timed-out
   `POST …/transaction` books twice. Reconcile via
   `GET /api/user/{id}/transaction` after network errors.
-- **No webhooks/push**: to watch for new bookings, poll
+- **No webhooks**: to watch for new bookings, use [MQTT](#mqtt-events) or poll
   `GET /api/transaction` (oldest-first; remember the highest seen `id`
   or use `offset` = last seen count).
 - User routes accept a numeric id **or the exact name**
@@ -771,7 +797,7 @@ differences:
   sheet, not a banking product. Put it on a trusted network.
 - No real payment processing — PayPal support is a payment *link*, not
   a verified API integration.
-- No webhooks/MQTT events — integrations poll the API.
+- No webhooks — integrations use [MQTT events](#mqtt-events) or poll the API.
 
 ---
 

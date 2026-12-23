@@ -9,6 +9,14 @@ imports:
 parameters:
     webroot: '%kernel.project_dir%/public'
 
+    # MQTT is off without a host
+    env(MQTT_HOST): ''
+    env(MQTT_PORT): '1883'
+    env(MQTT_TLS): 'false'
+    env(MQTT_USERNAME): ''
+    env(MQTT_PASSWORD): ''
+    env(MQTT_BASE_TOPIC): 'strichliste'
+
 services:
     # default configuration for services in *this* file
     _defaults:
