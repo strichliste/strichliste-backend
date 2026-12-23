@@ -89,7 +89,7 @@ explains them in detail.
 | `TRUSTED_PROXIES` |  | `private_ranges` behind a reverse proxy |
 | `TRUSTED_HOSTS` |  | Only answer requests for this hostname |
 | `APP_SECRET` |  | Created on the first start if empty |
-| `MQTT_HOST` |  | Broker that gets an [event for every booking](OVERVIEW.md#mqtt-events), empty turns it off |
+| `MQTT_HOST` |  | Broker that gets [events for bookings and new users](OVERVIEW.md#mqtt-events), empty turns it off |
 | `MQTT_PORT` | `1883` | Port of the broker, usually `8883` with TLS |
 | `MQTT_TLS` | `false` | Encrypts the connection to the broker |
 | `MQTT_USERNAME` |  | Empty if the broker needs no login |

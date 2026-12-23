@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserController extends AbstractController
@@ -38,6 +39,7 @@ class UserController extends AbstractController
         private readonly TransactionErrorMessage $transactionErrors,
         private readonly ArticleRepository $articleRepository,
         private readonly TranslatorInterface $translator,
+        private readonly EventDispatcherInterface $dispatcher,
     ) {
     }
 
@@ -207,6 +209,7 @@ class UserController extends AbstractController
                 $this->em->persist($user);
                 try {
                     $this->em->flush();
+                    $this->dispatcher->dispatch($user, 'user.created');
                     $this->addFlash('success', $this->translator->trans('user.create.success', ['%name%' => $user->getName()]));
 
                     return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);

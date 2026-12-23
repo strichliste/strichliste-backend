@@ -452,7 +452,7 @@ idle return to the user list); the OS side is yours:
 - **Space dashboard**: `GET /api/metrics` serves the global numbers
   (sum of balances, transaction counts, top articles) as JSON — see the
   schema at `/api/doc`.
-- **MQTT**: strichliste can send [an event for every booking](#mqtt-events).
+- **MQTT**: strichliste can send [events for bookings and new users](#mqtt-events).
 
 ---
 
@@ -467,11 +467,12 @@ mosquitto_sub -h your-broker -t 'strichliste/#' -v
 
 | Topic | Sent when |
 | --- | --- |
+| `strichliste/user/created` | A user is added. |
 | `strichliste/transaction/created` | Someone deposits, withdraws, buys or sends money. A split invoice sends one event per person who pays. |
 | `strichliste/transaction/reverted` | A booking is undone. |
 
-- The payload is the same JSON as a `transaction` in the [API](#the-rest-api), without
-  e-mail addresses. It contains user names and balances, so use a broker you trust.
+- The payload is the same JSON as a `user` or `transaction` in the [API](#the-rest-api),
+  without e-mail addresses. It contains user names and balances, so use a broker you trust.
 - A transfer is one event, with the other user in `recipient`. If the receiver undoes it,
   the other user is in `sender`.
 - Events are sent once (QoS 0) and not retained. While the broker is down they are lost

@@ -5,6 +5,7 @@ namespace App\Tests\EventSubscriber;
 use App\Entity\User;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class MqttSubscriberTest extends AbstractApplicationTestCase
 {
@@ -13,6 +14,7 @@ class MqttSubscriberTest extends AbstractApplicationTestCase
         $server = stream_socket_server('tcp://127.0.0.1:0');
         echo parse_url('tcp://'.stream_socket_get_name($server, false), PHP_URL_PORT), "\n";
         $client = stream_socket_accept($server, 10);
+        stream_set_timeout($client, 5);
         echo fread($client, 8192);
         fwrite($client, "\x20\x02\x00\x00"); // CONNACK
         echo stream_get_contents($client);
@@ -24,7 +26,10 @@ class MqttSubscriberTest extends AbstractApplicationTestCase
         parent::tearDown();
     }
 
-    public function testABookingIsPublished(): void
+    #[TestWith(['book', 'transaction/created{"id":%d,"user":{"id":%d,"name":"Mia","balance":250,'])]
+    #[TestWith(['addUserInTheApi', 'user/created{"id":%d,"name":"Mia","balance":0,'])]
+    #[TestWith(['addUserInTheUi', 'user/created{"id":%d,"name":"Mia","balance":0,'])]
+    public function testEventsArePublished(string $action, string $expected): void
     {
         $broker = proc_open([\PHP_BINARY, '-r', self::BROKER], [1 => ['pipe', 'w']], $pipes);
         $_ENV['MQTT_HOST'] = '127.0.0.1';
@@ -33,13 +38,13 @@ class MqttSubscriberTest extends AbstractApplicationTestCase
         $_ENV['MQTT_PASSWORD'] = 'secret';
         $_ENV['MQTT_BASE_TOPIC'] = 'home/bar/';
 
-        $this->book();
+        $this->$action();
 
         $received = (string) stream_get_contents($pipes[1]);
         proc_close($broker);
         self::assertStringContainsString('kiosk', $received);
         self::assertStringContainsString('secret', $received);
-        self::assertMatchesRegularExpression('~home/bar/transaction/created\{"id":\d+,"user":\{"id":\d+,"name":"Mia","balance":250,~', $received);
+        self::assertStringMatchesFormat("%ahome/bar/$expected%a", $received);
         self::assertStringNotContainsString('mia@example.com', $received);
     }
 
@@ -49,6 +54,19 @@ class MqttSubscriberTest extends AbstractApplicationTestCase
         $_ENV['MQTT_PORT'] = '1';
 
         $this->book();
+    }
+
+    private function addUserInTheApi(): void
+    {
+        $this->client->jsonRequest('POST', '/api/user', ['name' => 'Mia', 'email' => 'mia@example.com']);
+        self::assertResponseIsSuccessful();
+    }
+
+    private function addUserInTheUi(): void
+    {
+        $form = $this->client->request('GET', '/user/active/add')->filter('main form')->form();
+        $this->client->submit($form, ['create_user[name]' => 'Mia']);
+        self::assertResponseStatusCodeSame(303);
     }
 
     private function book(): void

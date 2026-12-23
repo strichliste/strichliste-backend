@@ -4,7 +4,7 @@ What changed for people who use or run strichliste, newest first. Routine depend
 
 ## Unreleased
 
-- strichliste can send every booking to an MQTT broker. Set `MQTT_HOST` to turn it on, see [MQTT events](OVERVIEW.md#mqtt-events).
+- strichliste can send bookings and new users to an MQTT broker. Set `MQTT_HOST` to turn it on, see [MQTT events](OVERVIEW.md#mqtt-events).
 
 ## [3.2.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.1) (2026-12-23)
 
