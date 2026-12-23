@@ -103,7 +103,6 @@ explains them in detail.
 | `STRICHLISTE_I18N_LANGUAGE` | `en` | `en`, `de`, `fr` or `es` |
 | `STRICHLISTE_I18N_TIMEZONE` | `auto` | For example `Europe/Berlin`. `auto` is the server timezone, UTC in Docker |
 | `STRICHLISTE_I18N_DATE_FORMAT` | `YYYY-MM-DD HH:mm:ss` | How dates are shown |
-| `STRICHLISTE_I18N_CURRENCY_NAME` | `Euro` | Currency name |
 | `STRICHLISTE_I18N_CURRENCY_SYMBOL` | `€` | Shown next to every amount |
 | `STRICHLISTE_I18N_CURRENCY_ALPHA3` | `EUR` | Currency code, used for PayPal |
 | `STRICHLISTE_ARTICLE_ENABLED` | `true` | Turns articles on or off |

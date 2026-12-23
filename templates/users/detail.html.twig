@@ -17,30 +17,15 @@
     {% endif %}
     <section class="user-hero" aria-labelledby="user-hero-name">
         <div class="user-hero__identity">
-            <h1 id="user-hero-name" class="user-hero__name">{{ user.name }}</h1>
-            <div class="user-hero__me">
-                <div class="user-hero__balance" id="balance-{{ user.id }}">
-                    <twig:BalancePill amount="{{ user.balance }}" />
-                </div>
-                {% set isMe = app.request.cookies.get('me') == user.id %}
-                {% if isMe or not user.disabled %}
-                    <form
-                        method="post"
-                        action="{{ path('users_me', {id: user.id}) }}"
-                        class="me-star{{ isMe ? ' me-star--on' }}"
-                    >
-                        <input type="hidden" name="_token" value="{{ csrf_token('me' ~ user.id) }}" />
-                        <button
-                            type="submit"
-                            name="me"
-                            value="{{ isMe ? 0 : 1 }}"
-                            aria-pressed="{{ isMe ? 'true' : 'false' }}"
-                            aria-label="{{ 'user.me.label'|trans }}"
-                        >
-                            <twig:ux:icon name="star" aria-hidden="true" />
-                        </button>
-                    </form>
+            <h1 id="user-hero-name" class="user-hero__name">
+                {{ user.name }}
+                {% if app.request.cookies.get('me') == user.id %}
+                    <twig:ux:icon name="star" class="me-star" aria-hidden="true" />
+                    <span class="visually-hidden">({{ 'user.me.label'|trans }})</span>
                 {% endif %}
+            </h1>
+            <div class="user-hero__balance" id="balance-{{ user.id }}">
+                <twig:BalancePill amount="{{ user.balance }}" />
             </div>
         </div>
         <div class="user-hero__status">

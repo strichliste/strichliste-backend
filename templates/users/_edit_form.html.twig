@@ -1,3 +1,4 @@
+{% set isMe = app.request.cookies.get('me') == user.id %}
 <div class="card form-card">
     {{ form_start(form, {action: path('users_edit', {id: user.id}), attr: {novalidate: 'novalidate' }}) }}
     {{ form_errors(form) }}
@@ -13,4 +14,19 @@
         <button type="submit" class="btn btn--highlight">{{ 'user.edit.submit'|trans }}</button>
     </div>
     {{ form_end(form) }}
+    {% if isMe or not user.disabled %}
+        <form class="me-form" method="post" action="{{ path('users_me', {id: user.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('me' ~ user.id) }}" />
+            <button
+                type="submit"
+                name="me"
+                value="{{ isMe ? 0 : 1 }}"
+                class="btn"
+                aria-pressed="{{ isMe ? 'true' : 'false' }}"
+            >
+                <twig:ux:icon name="star" class="me-star" aria-hidden="true" />
+                {{ 'user.me.label'|trans }}
+            </button>
+        </form>
+    {% endif %}
 </div>

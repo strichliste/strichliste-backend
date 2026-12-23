@@ -21,7 +21,6 @@ class MqttSubscriber implements EventSubscriberInterface
     /** @var list<array{string, string}> topic and payload */
     private array $messages = [];
 
-    // The MQTT_* values are not in strichliste.yaml: /api/settings would show the password to everyone.
     public function __construct(
         private readonly TransactionSerializer $transactionSerializer,
         private readonly UserSerializer $userSerializer,

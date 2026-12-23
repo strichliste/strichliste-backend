@@ -6,6 +6,15 @@ What changed for people who use or run strichliste, newest first. Routine depend
 
 - strichliste can send bookings and new users to an MQTT broker. Set `MQTT_HOST` to turn it on, see [MQTT events](OVERVIEW.md#mqtt-events).
 
+## [3.3.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.3.0) (2026-12-23)
+
+- `GET /api/settings` is gone. The old frontend needed it, the current one doesn't. If your uptime monitor checks it, use `/api/tag` instead.
+- `STRICHLISTE_I18N_CURRENCY_NAME` is gone too, strichliste never showed it. You can delete it from your `.env`.
+
+## [3.2.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.2) (2026-12-23)
+
+- "This is me" now works on every device, not only on phones. The button moved to *Edit user*, and the star is shown next to your name.
+
 ## [3.2.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.1) (2026-12-23)
 
 - New on phones: tap the star below your name to say "This is me". strichliste then opens your page first on that phone and doesn't jump back to the user list. Done and the logo still open the list.

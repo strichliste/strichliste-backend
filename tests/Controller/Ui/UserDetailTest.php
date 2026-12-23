@@ -31,9 +31,11 @@ class UserDetailTest extends AbstractApplicationTestCase
         $this->client->request('GET', '/');
         $this->assertResponseRedirects('/user/active');
 
-        $crawler = $this->client->request('GET', "/user/$id");
-        $this->client->submit($crawler->filter('.me-star button')->form());
+        $crawler = $this->client->request('GET', "/user/$id/edit");
+        $this->client->submit($crawler->filter('.me-form button')->form());
         $this->assertResponseRedirects("/user/$id");
+        $this->client->followRedirect();
+        $this->assertSelectorExists('h1 .me-star');
         $this->client->request('GET', '/');
         $this->assertResponseRedirects("/user/$id");
 
@@ -43,8 +45,8 @@ class UserDetailTest extends AbstractApplicationTestCase
         $this->client->request('GET', '/');
         $this->assertResponseRedirects('/user/active');
 
-        $crawler = $this->client->request('GET', "/user/$id");
-        $this->client->submit($crawler->filter('.me-star button')->form());
+        $crawler = $this->client->request('GET', "/user/$id/edit");
+        $this->client->submit($crawler->filter('.me-form button')->form());
         $this->assertBrowserNotHasCookie('me');
     }
 

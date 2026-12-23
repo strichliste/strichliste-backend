@@ -2,7 +2,7 @@
 <a class="user-card{{ user.disabled ? ' user-card--disabled' }}" href="{{ path('users_detail', {id: user.id}) }}">
     <span class="user-card__name"
         >{{ user.name }}{% if app.request.cookies.get('me') == user.id %}
-            <twig:ux:icon name="star" class="user-card__me" aria-hidden="true" />
+            <twig:ux:icon name="star" class="me-star" aria-hidden="true" />
             <span class="visually-hidden">({{ 'user.me.label'|trans }})</span>
         {% endif %}{% if user.disabled %}
             <span class="visually-hidden">{{ 'user.list.disabled_label'|trans }}</span>

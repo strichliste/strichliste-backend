@@ -1,6 +1,6 @@
 # Strichliste Config
 
-The configuration can be found in `config/strichliste.yaml`. This is also reachable by the `/api/settings` endpoint and used by the frontend.
+The configuration can be found in `config/strichliste.yaml`.
 
 *Hint*: You can overwrite the import path in `config/services.yaml` if you want to put your config file into another place like `/etc/strichliste.yml`
 
@@ -42,7 +42,6 @@ is a valid paypal account.
 
 | field  | datatype | default | description                |
 |--------|----------|---------|----------------------------|
-| name   | string   | Euro    | Currency                   |
 | symbol | string   | €       | Currency Symbol            |
 | alpha3 | string   | EUR     | Alpha3 format for currency |
 

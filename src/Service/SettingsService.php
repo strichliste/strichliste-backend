@@ -13,14 +13,6 @@ class SettingsService
     {
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getAll(): array
-    {
-        return $this->strichlisteSettings;
-    }
-
     public function getOrDefault(string $path, mixed $default = null): mixed
     {
         try {
