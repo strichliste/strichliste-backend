@@ -22,7 +22,7 @@ done. It keeps track of everyone's balance.
 - **Quick:** your favorite drinks are one tap away, and a wrong tap can be undone.
 - **More than drinks:** send money to others, split a bill, see statistics.
 - **Easy to run:** one Docker container, a Raspberry Pi is enough.
-- **Open:** connect your own tools with the REST API or Prometheus.
+- **Open:** connect your own tools with the REST API, MQTT or Prometheus.
 
 ## Install
 
@@ -89,6 +89,12 @@ explains them in detail.
 | `TRUSTED_PROXIES` |  | `private_ranges` behind a reverse proxy |
 | `TRUSTED_HOSTS` |  | Only answer requests for this hostname |
 | `APP_SECRET` |  | Created on the first start if empty |
+| `MQTT_HOST` |  | Broker that gets an [event for every booking](OVERVIEW.md#mqtt-events), empty turns it off |
+| `MQTT_PORT` | `1883` | Port of the broker, usually `8883` with TLS |
+| `MQTT_TLS` | `false` | Encrypts the connection to the broker |
+| `MQTT_USERNAME` |  | Empty if the broker needs no login |
+| `MQTT_PASSWORD` |  | Password for the broker |
+| `MQTT_BASE_TOPIC` | `strichliste` | First part of every topic |
 
 **App settings.** All amounts are in cents. Put values with spaces in quotes.
 
