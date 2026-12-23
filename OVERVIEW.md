@@ -475,8 +475,9 @@ mosquitto_sub -h your-broker -t 'strichliste/#' -v
   without e-mail addresses. It contains user names and balances, so use a broker you trust.
 - A transfer is one event, with the other user in `recipient`. If the receiver undoes it,
   the other user is in `sender`.
-- Events are sent once (QoS 0) and not retained. While the broker is down they are lost
-  and an error is logged. Bookings always work.
+- Events are sent once (QoS 0) and not retained. If the broker is down, the port is
+  invalid or an event cannot be serialized, strichliste logs the error and drops
+  the affected events. The booking still succeeds.
 - `MQTT_TLS` needs a certificate from a public authority such as Let's Encrypt. Self-signed
   ones are refused.
 

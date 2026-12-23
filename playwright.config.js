@@ -39,6 +39,7 @@ export default defineConfig({
         stderr: 'ignore',
         env: {
             DATABASE_URL: 'sqlite:///%kernel.project_dir%/var/e2e.db',
+            MQTT_HOST: '',
             APP_ENV: 'dev',
         },
     },

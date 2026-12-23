@@ -27,7 +27,7 @@ class MqttSubscriber implements EventSubscriberInterface
         private readonly SerializerInterface $serializer,
         private readonly LoggerInterface $logger,
         #[Autowire(env: 'MQTT_HOST')] private readonly string $host,
-        #[Autowire(env: 'int:MQTT_PORT')] private readonly int $port,
+        #[Autowire(env: 'MQTT_PORT')] private readonly string $port,
         #[Autowire(env: 'bool:MQTT_TLS')] private readonly bool $tls,
         #[Autowire(env: 'MQTT_USERNAME')] private readonly string $username,
         #[Autowire(env: 'MQTT_PASSWORD')] #[\SensitiveParameter] private readonly string $password,
@@ -53,16 +53,20 @@ class MqttSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $data = $entity instanceof User ? $this->userSerializer->serialize($entity) : $this->transactionSerializer->serialize($entity);
-        $this->messages[] = [
-            trim($this->baseTopic, '/').'/'.str_replace('.', '/', $event),
-            $this->serializer->serialize($data, 'json', [
-                AbstractNormalizer::IGNORED_ATTRIBUTES => ['email'],
-            ]),
-        ];
+        // The write has already committed. A failed event must never prompt a retry.
+        try {
+            $data = $entity instanceof User ? $this->userSerializer->serialize($entity) : $this->transactionSerializer->serialize($entity);
+            $this->messages[] = [
+                trim($this->baseTopic, '/').'/'.str_replace('.', '/', $event),
+                $this->serializer->serialize($data, 'json', [
+                    AbstractNormalizer::IGNORED_ATTRIBUTES => ['email'],
+                ]),
+            ];
+        } catch (\Throwable $e) {
+            $this->logger->error('MQTT: could not serialize {event}: {error}', ['event' => $event, 'error' => $e->getMessage()]);
+        }
     }
 
-    // ponytail: sent once, so events are lost while the broker is down. Needs a queue table if that matters.
     public function publish(): void
     {
         $messages = $this->messages;
@@ -83,10 +87,15 @@ class MqttSubscriber implements EventSubscriberInterface
      */
     private function send(array $messages): void
     {
-        $client = new TimeoutMqttClient($this->host, $this->port);
+        $port = filter_var($this->port, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
+        if (false === $port) {
+            throw new \InvalidArgumentException('MQTT_PORT must be an integer between 1 and 65535.');
+        }
+
+        $client = new TimeoutMqttClient($this->host, $port);
         $client->connect(new ConnectionSettings()
-            ->setUsername($this->username ?: null)
-            ->setPassword($this->password ?: null)
+            ->setUsername('' === $this->username ? null : $this->username)
+            ->setPassword('' === $this->password ? null : $this->password)
             ->setUseTls($this->tls)
             ->setConnectTimeout(3)
             ->setSocketTimeout(3), true);
