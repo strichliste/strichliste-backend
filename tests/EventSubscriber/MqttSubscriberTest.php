@@ -48,6 +48,17 @@ class MqttSubscriberTest extends AbstractApplicationTestCase
         self::assertStringNotContainsString('mia@example.com', $received);
     }
 
+    public function testABrokerThatNeverAnswersIsGivenUp(): void
+    {
+        $silent = stream_socket_server('tcp://127.0.0.1:0');
+        $_ENV['MQTT_HOST'] = '127.0.0.1';
+        $_ENV['MQTT_PORT'] = (string) parse_url('tcp://'.stream_socket_get_name($silent, false), PHP_URL_PORT);
+
+        $start = microtime(true);
+        $this->book();
+        self::assertLessThan(6, microtime(true) - $start);
+    }
+
     public function testABookingWorksWithoutTheBroker(): void
     {
         $_ENV['MQTT_HOST'] = '127.0.0.1';

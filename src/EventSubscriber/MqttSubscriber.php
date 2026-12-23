@@ -6,9 +6,8 @@ use App\Entity\Transaction;
 use App\Entity\User;
 use App\Serializer\TransactionSerializer;
 use App\Serializer\UserSerializer;
+use App\Service\TimeoutMqttClient;
 use PhpMqtt\Client\ConnectionSettings;
-use PhpMqtt\Client\Exceptions\DataTransferException;
-use PhpMqtt\Client\MqttClient;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -85,23 +84,7 @@ class MqttSubscriber implements EventSubscriberInterface
      */
     private function send(array $messages): void
     {
-        $client = new class($this->host, $this->port) extends MqttClient {
-            // the library waits forever if the broker accepts the connection but never answers
-            protected function readFromSocket(int $limit = self::SOCKET_READ_BUFFER_SIZE, bool $withoutBlocking = false): string
-            {
-                $data = parent::readFromSocket($limit, true);
-                $deadline = microtime(true) + 3;
-                while (!$withoutBlocking && strlen($data) < $limit) {
-                    if (microtime(true) > $deadline) {
-                        throw new DataTransferException(DataTransferException::EXCEPTION_RX_DATA, 'No answer from the broker.');
-                    }
-                    usleep(1000);
-                    $data .= parent::readFromSocket($limit - strlen($data), true);
-                }
-
-                return $data;
-            }
-        };
+        $client = new TimeoutMqttClient($this->host, $this->port);
         $client->connect(new ConnectionSettings()
             ->setUsername($this->username ?: null)
             ->setPassword($this->password ?: null)
