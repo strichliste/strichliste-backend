@@ -580,7 +580,7 @@ the books.
 | --- | --- | --- | --- |
 | `dateFormat` | string | `'YYYY-MM-DD HH:mm:ss'` | Display format for timestamps (moment.js-style tokens; also served to API clients). |
 | `timezone` | string | `'auto'` | Timezone for display; `auto` uses the server/browser default. |
-| `language` | string | `'en'` | UI language. Shipped: `en`, `de`. |
+| `language` | string | `'en'` | UI language. Shipped: `en`, `de`, `fr`, `es`. |
 | `currency.name` | string | `'Euro'` | Currency name. |
 | `currency.symbol` | string | `'€'` | Symbol shown next to every amount. |
 | `currency.alpha3` | string | `'EUR'` | ISO 4217 code (used e.g. for PayPal). |
