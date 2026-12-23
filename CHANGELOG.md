@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.2.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.1) (2026-12-23)
 
 - New on phones: tap the star below your name to say "This is me". strichliste then opens your page first on that phone and doesn't jump back to the user list. Done and the logo still open the list.
 
