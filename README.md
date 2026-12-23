@@ -1,29 +1,30 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="" width="96" height="96">
+
 # strichliste
 
-strichliste ([ʃtʀɪçˈlɪstə], German word for tally sheet) is a tool to replace a tally sheet inside a hackerspace.
+**The digital tally sheet for hackerspaces, clubs and offices.**
 
-## Architecture
+[Website](https://www.strichliste.org) ·
+[Live demo](https://demo.strichliste.org) ·
+[Install](https://www.strichliste.org/install/) ·
+[Docs](https://www.strichliste.org/docs/) ·
+[FAQ](https://www.strichliste.org/faq/)
 
-This repository is a **single Symfony 8.2 application** that serves:
+</div>
 
-- **The UI** as server-rendered Twig pages at the real user-facing routes
-  (`/`, `/user/active`, `/user/{id}`, `/articles/*`, `/split-invoice`, `/statistics`,
-  `/search-results`, `/settings`). The UI is the **primary** way to use
-  the application — it is operable without JavaScript (kiosk-grade
-  progressive enhancement via Symfony UX: Turbo, Stimulus, twig-component).
-- **The legacy REST API** at `/api/*` for any external client
-  (Android apps, third-party kiosk software, etc.). The API contract is
-  **frozen** at the shape it had before the Twig UI shipped.
-  Interactive OpenAPI documentation is served at **`/api/doc`**
-  (Swagger UI; raw spec at `/api/doc.json`), maintained as `#[OA\*]`
-  attributes on `src/Controller/Api/*` and the schema carriers in
-  `src/ApiDoc/*`.
+strichliste replaces the paper list by the fridge. Tap your name, tap your drink,
+done. It keeps track of everyone's balance.
 
-The previous standalone React SPA (`strichliste-web-frontend/`) has been
-removed; its README and roadmap are preserved under `../specs/_archive/`
-for historical reference.
+![A user's page with articles to buy and recent transactions](docs/screenshots/user-buy.png)
 
-## Install with Docker Compose (recommended)
+- **Quick:** your favorite drinks are one tap away, and a wrong tap can be undone.
+- **More than drinks:** send money to others, split a bill, see statistics.
+- **Easy to run:** one Docker container, a Raspberry Pi is enough.
+- **Open:** connect your own tools with the REST API or Prometheus.
+
+## Install
 
 You need [Docker](https://docs.docker.com/engine/install/) with Compose v2.
 
@@ -33,327 +34,115 @@ curl -fLO https://github.com/strichliste/strichliste-backend/releases/latest/dow
 docker compose up -d
 ```
 
-Open **`http://localhost:8080`**, or `http://<server-ip>:8080` from another
-device. That's it: the database is created on the first start.
+Open **http://localhost:8080**, or `http://<server-ip>:8080` from another device.
 
-There are no passwords, so keep it inside your own network.
+> [!IMPORTANT]
+> strichliste has no passwords, just like a paper list. Keep it inside your own
+> network.
 
-### Change settings
+The [install guide](https://www.strichliste.org/install/) also covers
+[HTTPS](https://www.strichliste.org/install/#https),
+[other databases](https://www.strichliste.org/install/#choosing-a-database),
+[running without Docker](https://www.strichliste.org/install/#bare-metal-without-docker)
+and [upgrading from strichliste 2](https://www.strichliste.org/docs/migrate-from-strichliste2/).
 
-**Port, version, database, reverse proxy:** save
-[`example.env`](docker/example.env) as `.env` next to `docker-compose.yml`, edit
-it and run `docker compose up -d` again.
+## Update
 
-**Currency, limits, language, timezone and the rest:** add them to the same
-`.env` and run `docker compose up -d` again, for example:
+[Make a backup](https://www.strichliste.org/install/#backup), then:
+
+```
+docker compose pull && docker compose up -d
+```
+
+The [changelog](CHANGELOG.md) shows what's new.
+
+## Settings
+
+Settings go into a file called `.env` next to your `docker-compose.yml`:
 
 ```dotenv
 STRICHLISTE_I18N_LANGUAGE=de
 STRICHLISTE_ACCOUNT_BOUNDARY_LOWER=-5000
 ```
 
-See [all settings](OVERVIEW.md#environment-variables). If you prefer a file:
+Run `docker compose up -d` to apply them. [`example.env`](docker/example.env) has all
+settings, ready to edit. The [configuration guide](https://www.strichliste.org/docs/configuration/)
+explains them in detail.
 
-1. Download the settings file:
+### Environment variables
 
-   ```
-   curl -fLO https://github.com/strichliste/strichliste-backend/releases/latest/download/strichliste.yaml
-   ```
+<details>
+<summary>Show all variables and their defaults</summary>
 
-2. Edit it, then uncomment the `strichliste.yaml` line in `docker-compose.yml`.
-3. Run `docker compose up -d --force-recreate`.
+**Server** (for `docker-compose.yml`)
 
-### Update
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `HTTP_PORT` | `8080` | Port strichliste is reachable at |
+| `STRICHLISTE_VERSION` | `3` | Image version, `3` is always the latest 3.x |
+| `DATABASE_URL` | `sqlite:////app/var/data.db` | Database: SQLite, MySQL, MariaDB or Postgres, see [`example.env`](docker/example.env) |
+| `SERVER_NAME` | `:80` | Public hostname for [built-in HTTPS](https://www.strichliste.org/install/#https) |
+| `TRUSTED_PROXIES` |  | `private_ranges` behind a reverse proxy |
+| `TRUSTED_HOSTS` |  | Only answer requests for this hostname |
+| `APP_SECRET` |  | Created on the first start if empty |
 
-[Back up](#backup-upgrades-rollback) first, then:
+**App settings.** All amounts are in cents. Put values with spaces in quotes.
 
-```
-docker compose pull && docker compose up -d
-```
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `STRICHLISTE_I18N_LANGUAGE` | `en` | `en` or `de` |
+| `STRICHLISTE_I18N_TIMEZONE` | `auto` | For example `Europe/Berlin`. `auto` is the server timezone, UTC in Docker |
+| `STRICHLISTE_I18N_DATE_FORMAT` | `YYYY-MM-DD HH:mm:ss` | How dates are shown |
+| `STRICHLISTE_I18N_CURRENCY_NAME` | `Euro` | Currency name |
+| `STRICHLISTE_I18N_CURRENCY_SYMBOL` | `€` | Shown next to every amount |
+| `STRICHLISTE_I18N_CURRENCY_ALPHA3` | `EUR` | Currency code, used for PayPal |
+| `STRICHLISTE_ARTICLE_ENABLED` | `true` | Turns articles on or off |
+| `STRICHLISTE_ARTICLE_AUTO_OPEN` | `false` | Opens the Buy tab first instead of Cash |
+| `STRICHLISTE_ARTICLE_PER_PAGE` | `20` | Articles on the Buy tab before *Show more*, `0` shows all |
+| `STRICHLISTE_ARTICLE_FAVORITES` | `3` | Most bought articles on the user page, `0` hides them |
+| `STRICHLISTE_ACCOUNT_BOUNDARY_UPPER` | `20000` | Highest balance of a user |
+| `STRICHLISTE_ACCOUNT_BOUNDARY_LOWER` | `-20000` | Lowest balance of a user, so how much they can owe |
+| `STRICHLISTE_PAYMENT_BOUNDARY_UPPER` | `15000` | Highest amount of one transaction |
+| `STRICHLISTE_PAYMENT_BOUNDARY_LOWER` | `-2000` | Largest single deduction |
+| `STRICHLISTE_PAYMENT_DEPOSIT_ENABLED` | `true` | Allows deposits |
+| `STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM` | `true` | Allows custom deposit amounts |
+| `STRICHLISTE_PAYMENT_DEPOSIT_STEPS` | `[50,100,200,500,1000]` | Deposit buttons |
+| `STRICHLISTE_PAYMENT_DISPENSE_ENABLED` | `true` | Allows withdrawals |
+| `STRICHLISTE_PAYMENT_DISPENSE_CUSTOM` | `true` | Allows custom withdrawal amounts |
+| `STRICHLISTE_PAYMENT_DISPENSE_STEPS` | `[50,100,200,500,1000]` | Withdrawal buttons |
+| `STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED` | `true` | Allows sending money to other users |
+| `STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED` | `true` | Shows the Split Invoice page |
+| `STRICHLISTE_PAYMENT_UNDO_ENABLED` | `true` | Shows the undo button |
+| `STRICHLISTE_PAYMENT_UNDO_TIMEOUT` | `5 minute` | How long undo is possible, empty means forever |
+| `STRICHLISTE_PAYMENT_UNDO_DELETE` | `false` | `true` deletes undone transactions instead of keeping them in the history |
+| `STRICHLISTE_PAYPAL_ENABLED` | `false` | Shows PayPal. Change the recipient first |
+| `STRICHLISTE_PAYPAL_SANDBOX` | `true` | PayPal's test system, `false` for real payments |
+| `STRICHLISTE_PAYPAL_RECIPIENT` | `foo@bar.de` | PayPal address that gets the money |
+| `STRICHLISTE_PAYPAL_FEE` | `0` | Percent the user pays on top |
+| `STRICHLISTE_USER_STALE_PERIOD` | `10 day` | Users without a transaction for this long are listed as inactive |
+| `STRICHLISTE_COMMON_IDLE_TIMEOUT` | `30000` | Back to the user list after this many milliseconds without input, `0` turns it off |
+| `STRICHLISTE_METRICS_PROMETHEUS` | `false` | Serves Prometheus metrics at `/metrics`, without a login |
 
-You stay on version 3. Database changes are applied on start.
+</details>
 
-### HTTPS
-
-Put your own reverse proxy (nginx, Traefik, Caddy) in front of port 8080 and set
-`TRUSTED_PROXIES=private_ranges` in `.env`. Or let strichliste do it: set
-`SERVER_NAME` to a public hostname and `HTTP_PORT=80` in `.env`, and uncomment the
-`443` line in `docker-compose.yml`.
-
-### Switch from a source build
-
-**Using the bundled Postgres (the source build's default)?** Stay on the source
-build, the new file doesn't include it.
-
-With SQLite or your own database server, you can keep your data:
-
-1. Stop the old one with `docker compose down`, **without** `-v`.
-2. Add these lines to the new `.env`:
-
-   ```dotenv
-   # the folder name of your old checkout
-   COMPOSE_PROJECT_NAME=strichliste-backend
-   # copy this from your old .env
-   DATABASE_URL="sqlite:////app/var/data.db"
-   ```
-
-3. Start the new one with `docker compose up -d`.
-
-## Build from source
-
-For development, or if you want to change the code.
-
-The container setup follows
-[dunglas/symfony-docker](https://github.com/dunglas/symfony-docker):
-[FrankenPHP](https://frankenphp.dev/) (PHP 8.5, Caddy) running Symfony
-in **worker mode** — the app boots once and stays resident — plus
-Postgres 16. There is one `Dockerfile` with a dev and a prod stage, and
-three compose files:
-
-| File | Role |
-| --- | --- |
-| `compose.yaml` | Base: `app` (FrankenPHP) + `database` (Postgres). |
-| `compose.override.yaml` | Dev override, picked up automatically: source bind-mounted, worker restarts on file changes, Xdebug available, Postgres reachable from the host on `127.0.0.1:5433`. |
-| `compose.prod.yaml` | Prod override: baked image, compiled assets and warmed cache. |
-
-Requires a reasonably current Docker (Engine 25+ with Compose v2.30+ —
-any recent Docker Desktop or `docker-ce` qualifies).
-
-### Development
+## Development
 
 ```
+git clone https://github.com/strichliste/strichliste-backend.git && cd strichliste-backend
 make up
 ```
 
-(equivalent to `docker compose up -d --build --wait`, but with a generous
-first-boot timeout — the initial build downloads dependencies, which can
-outlast the default wait). No `make`? Run the `docker compose` line and
-add `--wait-timeout 300`.
+Open **https://localhost** and accept the certificate warning. `make help` lists more
+commands.
 
-Open **`https://localhost`**. Caddy serves TLS out of the box using its
-local CA, so browsers (which try HTTPS first these days) connect
-directly; plain `http://localhost` is redirected. On the first visit
-your browser shows a certificate warning — accept it once, or trust the
-CA root permanently (works on Linux, macOS and Windows):
+- [Development guide](docs/DEVELOPMENT.md): source builds, running without Docker, tests
+- [Project overview](OVERVIEW.md): how the code works
+- [REST API](https://www.strichliste.org/docs/api/): also at `/api/doc` on your own instance
 
-```
-make tls
-```
+<a id="switch-from-a-source-build"></a>
+Running a source build and want the ready-made image?
+[Switch without losing data](docs/DEVELOPMENT.md#switch-from-a-source-build).
 
-The CA lives in the `caddy_data` volume, so the trust survives
-container rebuilds (Windows: run `make tls` from cmd.exe). The
-entrypoint waits for the database, installs `vendor/` if missing and
-applies migrations before serving traffic; code changes restart the
-worker automatically (`watch` mode). To step-debug, start with
-`XDEBUG_MODE=debug docker compose up -d`. `make help` lists the
-shortcuts (`make up`, `make logs`, `make test`, ...).
+## License
 
-On Linux hosts note that the dev container runs as root, so files it
-creates on the bind mount (`vendor/`, `assets/vendor/`) end up
-root-owned — same trade-off as upstream symfony-docker. Run
-`make fix-perms` to hand them back to your user.
-
-### Production build
-
-Set a real `APP_SECRET` in `.env` (the committed value is publicly
-known; the container warns loudly if you keep it), then:
-
-```
-docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
-```
-
-or `make prod`. The prod image bakes the code, compiled assets and a
-warmed cache; nothing is bind-mounted. Migrations still run on boot.
-
-Two production guardrails:
-
-- Uncomment `COMPOSE_FILE=compose.yaml:compose.prod.yaml` in `.env` on
-  the production host. Without it, a plain `docker compose up -d` weeks
-  later silently loads the *development* override — bind mount, dev
-  image, and an empty anonymous `var/` volume that makes a SQLite setup
-  look like all balances vanished.
-- The prod image bakes `.env` into it (`composer dump-env`). Fine for
-  an image built and run on the same box — but don't push an image to a
-  registry with real secrets in `.env`; pass those at runtime instead.
-
-If host ports 80/443 are already taken, remap them in `.env`
-(`HTTP_PORT=8080`, `HTTPS_PORT=8443`, `HTTP3_PORT=8443`) and open
-`https://localhost:8443` directly (the HTTP→HTTPS redirect targets the
-standard port, so skip the HTTP URL when remapping).
-
-### Choosing the database (.env)
-
-Everything database-related is driven by `.env` — no compose editing:
-
-- **Default**: the bundled Postgres service (`COMPOSE_PROFILES=database`
-  in `.env` keeps it enabled). Credentials and version are tunable via
-  `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` /
-  `POSTGRES_VERSION` (note: Postgres only applies the password on the
-  very first start, before the `database_data` volume exists).
-- **Anything else**: set `DATABASE_URL` to any Doctrine DSN and switch
-  the bundled Postgres off by setting `COMPOSE_PROFILES=` (empty). The
-  image ships the SQLite, MySQL/MariaDB and Postgres drivers:
-
-  ```dotenv
-  # single-container SQLite (stored in the app_var volume)
-  DATABASE_URL="sqlite:////app/var/data.db"
-  COMPOSE_PROFILES=
-
-  # external MariaDB
-  DATABASE_URL="mysql://user:pass@192.168.1.10:3306/strichliste?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
-  COMPOSE_PROFILES=
-  ```
-
-Other knobs (all in `.env`, see the comments there):
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `APP_SECRET` | dev value (publicly known!) | Set a unique secret for any real deployment. |
-| `SERVER_NAME` | `localhost` (self-signed TLS) | Set a real hostname (e.g. `strichliste.example.com`) for automatic Let's Encrypt certificates, or `":80"` for plain HTTP only (e.g. LAN-IP kiosks). |
-| `HTTP_PORT` / `HTTPS_PORT` / `HTTP3_PORT` | `80` / `443` / `443` | Published host ports. |
-
-What the containers do for you:
-
-- **Migrations on boot** — the entrypoint waits for the database and
-  applies pending migrations before serving traffic.
-- **Settings without rebuilding** — bind-mount your own settings file
-  into the `app` service; the entrypoint recompiles the container cache
-  on boot so it is picked up. Put the snippet in a **new** file, e.g.
-  `compose.custom.yaml` (not `compose.override.yaml` — that one is the
-  development override and is not loaded in production), and extend the
-  `COMPOSE_FILE` pin in `.env` to
-  `compose.yaml:compose.prod.yaml:compose.custom.yaml`:
-
-  ```yaml
-  # compose.custom.yaml
-  services:
-    app:
-      volumes:
-        - ./config/strichliste.yaml:/app/config/strichliste.yaml:ro
-  ```
-
-- **Health checks, restart policies and log rotation** are
-  preconfigured; `--wait` blocks until the app actually serves traffic.
-  If `up --wait` hangs or fails, `docker compose logs app` shows
-  exactly what the entrypoint is waiting for.
-
-### Reusing an existing database
-
-To reuse a **strichliste 2** database, point the app at it and start it.
-The older strichliste 1 schema is incompatible with these migrations.
-The schema migrations are written to be safe to run on a populated
-database (they detect an existing schema and skip it), so the entrypoint
-brings an old database up to the current version on first boot.
-
-- **An existing SQLite file** (e.g. `data.db` from an older install):
-  copy it into the `app_var` volume and point `DATABASE_URL` at it.
-
-  ```dotenv
-  DATABASE_URL="sqlite:////app/var/data.db"
-  COMPOSE_PROFILES=
-  ```
-
-  ```
-  docker compose cp ./your-old-data.db app:/app/var/data.db
-  docker compose restart app
-  ```
-
-- **An existing MySQL/MariaDB or Postgres server**: set `DATABASE_URL`
-  to its DSN and disable the bundled Postgres (`COMPOSE_PROFILES=`):
-
-  ```dotenv
-  DATABASE_URL="mysql://user:pass@192.168.1.10:3306/strichliste?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
-  COMPOSE_PROFILES=
-  ```
-
-- **An old dump, loaded into the bundled Postgres**: keep
-  `COMPOSE_PROFILES=database`, start the stack, then restore into it —
-  `docker compose exec -T database psql -U strichliste strichliste < dump.sql`.
-
-**Back up first** — and on MySQL/MariaDB this is not optional: DDL there
-is not transactional, so a forward migration that fails halfway cannot
-roll itself back. The pre-migration backup is your only safety net (see
-the backup one-liners below).
-
-### Backup, upgrades, rollback
-
-The state lives in named volumes: `database_data` (Postgres),
-`app_var` (the SQLite database, if you use one) and `caddy_data` (the
-TLS certificates / local CA). **`docker compose down -v` deletes all of
-them — and with them every balance.** Plain `down` / `up` is always
-safe.
-
-Back up before every upgrade (cron-able one-liners):
-
-```
-# bundled Postgres
-docker compose exec database pg_dump -U strichliste strichliste > strichliste-$(date +%F).sql
-
-# SQLite (consistent snapshot even while running)
-docker compose exec app rm -f /app/var/backup.db
-docker compose exec app php bin/console dbal:run-sql "VACUUM INTO '/app/var/backup.db'"
-docker compose cp app:/app/var/backup.db strichliste-$(date +%F).db
-```
-
-Restore Postgres with `docker compose exec -T database psql -U
-strichliste strichliste < dump.sql` (into an empty database).
-
-Upgrading a source build is `git pull && make prod` — migrations apply automatically
-on boot, and `make prod` re-pulls the base images so FrankenPHP/PHP and
-Postgres security patches arrive too (a plain `up --build` reuses the
-cached base layers forever). To roll back to an older build afterwards, first revert the
-schema **while the new code still runs**:
-
-```
-docker compose exec app php bin/console doctrine:migrations:migrate prev --no-interaction
-```
-
-then start the older build (or simply restore the backup). Note for
-MariaDB/MySQL users: DDL is not transactional there, so a migration
-that fails halfway cannot roll itself back — on those databases the
-pre-upgrade backup is your only safety net.
-
-## Run locally (without Docker)
-
-Point `.env.local` at a database first — SQLite needs nothing else:
-
-```
-echo 'DATABASE_URL="sqlite:///%kernel.project_dir%/var/dev.db"' > .env.local
-```
-
-```
-composer install
-php bin/console doctrine:migrations:migrate
-php bin/console importmap:install
-APP_ENV=dev APP_DEBUG=1 symfony serve
-```
-
-Open `http://127.0.0.1:8000`. To use the compose Postgres instead, run
-`docker compose up -d database` and set
-`DATABASE_URL="postgresql://strichliste:strichliste@127.0.0.1:5433/strichliste?serverVersion=16&charset=utf8"`
-in `.env.local` (the dev override publishes it loopback-only on 5433).
-
-For a bare-metal production build:
-
-```
-composer install --no-dev --optimize-autoloader
-php bin/console importmap:install
-php bin/console asset-map:compile
-```
-
-## Configuration
-
-All app-level settings live in `config/strichliste.yaml` (currency, idle
-timeout, deposit/dispense step buttons, account boundaries, PayPal,
-etc.). Each one can also be set with an
-[environment variable](OVERVIEW.md#environment-variables). The same settings power both the Twig UI and the `/api/settings`
-endpoint.
-
-## Tests
-
-- `php bin/phpunit` runs the existing API tests; the API contract must
-  stay byte-identical after any UI change.
-
-## Demo
-
-[demo.strichliste.org](https://demo.strichliste.org)
+[MIT](LICENSE)

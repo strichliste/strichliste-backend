@@ -28,5 +28,15 @@ class SettingsFileTest extends TestCase
         $walk($settings, 'STRICHLISTE');
 
         self::assertSame([], array_diff(array_keys($parameters), $names, ['strichliste']), 'defaults without a setting');
+
+        preg_match_all('/^#(STRICHLISTE_\w+)="?(.*?)"?$/m', (string) file_get_contents(__DIR__.'/../docker/example.env'), $matches);
+        $example = array_combine(array_map(static fn (string $name) => "env($name)", $matches[1]), $matches[2]);
+        self::assertEqualsCanonicalizing($names, array_keys($example), 'docker/example.env lists every setting');
+        self::assertEquals(array_intersect_key($parameters, $example), $example, 'docker/example.env shows the defaults');
+
+        $readme = (string) file_get_contents(__DIR__.'/../README.md');
+        foreach ($example as $name => $default) {
+            self::assertStringContainsString('| `'.substr($name, 4, -1)."` | `$default` |", $readme);
+        }
     }
 }

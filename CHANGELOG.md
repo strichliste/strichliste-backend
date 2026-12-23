@@ -2,6 +2,11 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- The README is much shorter and links to the guides on strichliste.org. Building from source is explained in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- The README and `example.env` list every environment variable with its default.
+
 ## [3.1.4](https://github.com/strichliste/strichliste-backend/releases/tag/v3.1.4) (2026-12-22)
 
 - On phones, the user name is as large as the titles on other pages.

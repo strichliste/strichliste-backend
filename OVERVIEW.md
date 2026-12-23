@@ -75,7 +75,7 @@ everything below it is for the people who set things up.
     makes bookings silently erasable, which your cash audit
     (Kassenprüfung) will not appreciate.
   - Backups — insist that whoever installs it sets up the nightly
-    backup from the README *before* go-live, and shows you a restore
+    backup from the install guide *before* go-live, and shows you a restore
     once.
 - **Member data (GDPR).** strichliste stores names, optional e-mail
   addresses, and a complete log of who booked what and when — visible
@@ -89,7 +89,7 @@ everything below it is for the people who set things up.
   **no tagged release yet**, and the public demo/website still show the
   previous version (which looks nearly identical).
 - **The note to hand your tech volunteer:** *"Please install the Docker
-  production setup from the README on the box by the fridge, LAN-only,
+  production setup from the install guide on the box by the fridge, LAN-only,
   set up the nightly backup and show me a restore, set
   `account.boundary.lower` to the value the board picked, leave
   `payment.undo.delete` off, and show me the statistics page."*
@@ -275,7 +275,7 @@ php -S 127.0.0.1:8000 -t public   # or: symfony serve
 
 > The short version: download one `docker-compose.yml` and run
 > `docker compose up -d`. The
-> [README](README.md#install-with-docker-compose-recommended) has the steps,
+> [install guide](https://www.strichliste.org/install/) has the steps,
 > plus settings, HTTPS, updates and backups.
 
 **Security first:** everything — the UI, `/api/*`, and the Swagger UI
@@ -350,13 +350,12 @@ Good to know, day 2:
   rotated logs.
 - **Prebuilt images** are at `ghcr.io/strichliste/strichliste-backend`
   (amd64 and arm64).
-- **Getting data out** (migration away, audits): the README backup
+- **Getting data out** (migration away, audits): the backup
   commands give you a plain SQL dump or a single SQLite file, and
   everything is also readable as JSON via `/api/*`. There is no
   dedicated export command.
 - **Before you rely on it for real money, read
-  [Backup, upgrades, rollback](README.md#backup-upgrades-rollback) in
-  the README.** It is short, tested, and the difference between
+  [Backup, upgrades, rollback](docs/DEVELOPMENT.md#backup-upgrades-rollback).** It is short, tested, and the difference between
   "restore from last night" and a shoebox full of receipts.
 
 ### Bare metal (without Docker)
@@ -497,13 +496,16 @@ Applying changes:
 - **Bare metal**: edit the file, then `php bin/console cache:clear`.
 - **Docker**: bind-mount your copy into the `app` service — the
   entrypoint recompiles the cache on every boot, so a restart applies
-  it. See README → [Change settings](README.md#change-settings), or
-  "Settings without rebuilding" there if you build from source.
+  it. See [Settings](README.md#settings) in the README, or
+  "Settings without rebuilding" in the
+  [development guide](docs/DEVELOPMENT.md#choosing-the-database-env) if you build from source.
 
 ### Environment variables
 
 Every setting has a variable: `STRICHLISTE_` plus its path in capitals.
-All names and defaults are at the top of the file.
+All names and defaults are in the
+[README](README.md#environment-variables), in `docker/example.env` and at the top
+of the file.
 
 | Setting | Variable |
 | --- | --- |
@@ -526,7 +528,7 @@ Two recurring datatypes:
 
 - **money** — always integer **cents**: `1000` = 10.00 €.
 - **timeperiod** — a PHP relative date string like `'5 minute'`,
-  `'10 day'`, `'2 week'` ([format reference](https://www.php.net/manual/en/datetime.formats.relative.php)).
+  `'10 day'`, `'2 week'` ([format reference](https://www.php.net/manual/en/datetime.formats.php#datetime.formats.relative)).
 
 ### `article`
 
@@ -649,7 +651,7 @@ To set up accounts from a CSV or paper list, use `POST /api/user` for
 each member, then `POST /api/user/{id}/transaction` for each nonzero
 opening balance.
 
-Data export: see the backup commands in the README (SQL dump / SQLite
+Data export: see the backup commands in docs/DEVELOPMENT.md (SQL dump / SQLite
 file), or read everything as JSON via the API.
 
 ---
@@ -743,7 +745,7 @@ differences:
   **SQLite is a fine default for small installs**, and Postgres is the
   bundled Docker default.
 - The site's install page predates containers: this repo ships a
-  complete **Docker/FrankenPHP setup** (see README) as the recommended
+  complete **Docker/FrankenPHP setup** (see docs/DEVELOPMENT.md) as the recommended
   path; the classic tarball + nginx/Apache route still works.
 - API documentation used to be a markdown file; it is now also a
   **live OpenAPI/Swagger UI** at `/api/doc` on your own instance.
@@ -777,8 +779,8 @@ differences:
 
 ## Where to go next
 
-- **README.md** — Docker operations manual: TLS, every `.env` knob,
-  backup & restore, upgrades, rollback, troubleshooting.
+- **docs/DEVELOPMENT.md** — source builds: TLS, every `.env` knob,
+  backup & restore, upgrades, rollback.
 - **docs/Config.md**, **docs/Commands.md** — the original reference docs
   (this document supersedes Config.md's defaults where they differ).
 - **`/api/doc`** on your instance — interactive API documentation.
