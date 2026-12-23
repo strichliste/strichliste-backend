@@ -154,6 +154,7 @@ test('scanner pauses in fields and resumes after a purchase', async ({
     await page.locator('#buy-search').focus();
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
+    await expect(page.locator('#buy-search')).toHaveValue('12345678');
     await expectBalance(page, '€0.00');
     await page.locator('h1').click();
     await page.keyboard.type('12345678');
@@ -164,6 +165,66 @@ test('scanner pauses in fields and resumes after a purchase', async ({
     await page.keyboard.type('12345678');
     await page.keyboard.press('Enter');
     await expectBalance(page, '-€3.00');
+});
+
+test('a scan never presses the focused button', async ({ page }) => {
+    await createUser(page, uniqueName('scan-focus'));
+    const posts = [];
+    page.on('request', (request) => {
+        if (request.method() === 'POST') {
+            posts.push(new URLSearchParams(request.postData()).get('barcode'));
+        }
+    });
+    const scan = async (target, code) => {
+        await target.focus();
+        await page.keyboard.type(code);
+        await page.keyboard.press('Enter');
+    };
+    const cash = page.getByRole('link', { name: 'Cash' });
+    const receipt = page.locator('.user-receipt');
+
+    await scan(page.locator('.step-btn--green').first(), '12345678');
+    await expectBalance(page, '-€1.50');
+    await cash.click();
+    await scan(page.locator('.step-btn--red').first(), '12345678');
+    await expectBalance(page, '-€3.00');
+    await scan(page.locator('.receipt-undo'), 'AA/001 X');
+    await expectBalance(page, '-€4.50');
+    await expect(receipt).toContainText('Club Mate');
+    await scan(page.getByRole('button', { name: /Club Mate/ }), 'AA001X');
+    await expect(receipt).toContainText('Beer');
+    await expectBalance(page, '-€5.40');
+    expect(posts).toEqual(['12345678', '12345678', 'AA/001 X', 'AA001X']);
+
+    await page.locator('.receipt-undo').press('Enter');
+    await expectBalance(page, '-€4.50');
+    await cash.click();
+    await page.locator('.step-btn--green').first().press('Space');
+    await expectBalance(page, '-€4.00');
+});
+
+test('a damaged scan cannot buy a partial match or activate a button', async ({
+    page,
+}) => {
+    await page.clock.install();
+    await createUser(page, uniqueName('scan-invalid'));
+    await page.locator('.step-btn--green').first().focus();
+    // Dropping the unreadable key or restarting after it would both be unsafe.
+    await page.keyboard.type('1234');
+    await page.keyboard.press('F2');
+    await page.keyboard.type('5678');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('AA');
+    await page.keyboard.press('Escape');
+    await page.keyboard.type('12345678');
+    await page.keyboard.press('Enter');
+
+    // A real Enter after the scanner timeout still activates the button.
+    await page.locator('.step-btn--red').first().focus();
+    await page.keyboard.type('12345678');
+    await page.clock.fastForward(250);
+    await page.keyboard.press('Enter');
+    await expectBalance(page, '-€0.50');
 });
 
 test('scanning still works right after tapping an article', async ({

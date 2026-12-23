@@ -2,6 +2,11 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- Scanning a barcode no longer presses the button you used last. Before, a scan could book a deposit instead of the article.
+- Barcodes with spaces or special characters like `AA/001` can be scanned to buy an article. If a scan is damaged, nothing is booked.
+
 ## [3.4.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.4.1) (2026-12-23)
 
 - You can use your own booking sound. With Docker, mount it over `/app/public/ka-ching.wav`, see the example in `docker-compose.yml`. Without Docker, replace `public/ka-ching.wav`.

@@ -1,5 +1,15 @@
 import { Controller } from '@hotwired/stimulus';
 
+// Scanners use modifiers to type capitals and punctuation.
+const modifiers = new Set([
+    'Shift',
+    'Control',
+    'Alt',
+    'AltGraph',
+    'Meta',
+    'CapsLock',
+]);
+
 // Document-level barcode scanner for the user detail page. A USB-HID scanner
 // types in a fast burst (<30ms between keys) ending with Enter; buffered keys
 // are dropped once more than `gap` ms passes, which is what separates a scan
@@ -12,11 +22,11 @@ export default class extends Controller {
         minLength: { type: Number, default: 3 },
     };
 
-    static interactive =
-        'input, textarea, select, button, a, summary, [role="button"], [contenteditable="true"]';
+    static textEntry =
+        'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select';
 
     connect() {
-        this.buffer = '';
+        this.reset();
         this.lastKeyAt = 0;
         this.submitted = false;
         this.handler = (e) => this.onKey(e);
@@ -29,44 +39,63 @@ export default class extends Controller {
         });
     }
 
+    reset() {
+        this.buffer = '';
+        this.garbled = false;
+    }
+
     onKey(e) {
-        // ignore typing in fields and on interactive elements (Enter on a focused
-        // button must press the button, not commit a barcode); autorepeat fires
-        // every ~30ms — inside the scanner gap — so it has to be excluded too
-        const t = e.target;
-        if (t?.matches?.(this.constructor.interactive)) {
-            this.buffer = '';
-            return;
-        }
-        if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !e.isTrusted) {
+        if (!e.isTrusted || modifiers.has(e.key)) return;
+        if (
+            e.target?.matches?.(this.constructor.textEntry) ||
+            e.target?.isContentEditable
+        ) {
+            this.reset();
             return;
         }
 
         const now = performance.now();
-        const gap = now - this.lastKeyAt;
+        if (now - this.lastKeyAt > this.gapValue) this.reset();
         this.lastKeyAt = now;
 
-        // too slow to be a scanner burst — drop it; this also keeps a late
-        // Enter from committing a stale buffer
-        if (gap > this.gapValue) {
-            this.buffer = '';
-        }
-
+        // Ctrl+Alt can produce a printable character via AltGr.
+        const shortcut = e.metaKey || e.ctrlKey !== e.altKey;
         if (e.key === 'Enter') {
-            const code = this.buffer;
-            this.buffer = '';
-            if (code.length >= this.minLengthValue && !this.submitted) {
-                // a double-trigger scan before the page reloads must buy exactly once
-                this.submitted = true;
-                this.submit(code);
-                e.preventDefault();
+            const { buffer: code, garbled } = this;
+            this.reset();
+            if (!code && !garbled) return;
+
+            // Even a rejected scan must not press the focused button.
+            e.preventDefault();
+            if (
+                garbled ||
+                shortcut ||
+                [...code].length < this.minLengthValue ||
+                this.submitted
+            ) {
+                return;
             }
+            // a double-trigger scan before the page reloads must buy exactly once
+            this.submitted = true;
+            this.submit(code);
             return;
         }
 
-        // barcode alphabet only — random punctuation must not accumulate
-        if (e.key && /^[0-9A-Za-z._-]$/.test(e.key)) {
+        if (e.key === ' ') {
+            if (!this.buffer && !this.garbled) return;
+            e.preventDefault(); // Space inside a barcode can also press a button.
+        }
+
+        // Never join the two halves of a damaged scan into another barcode.
+        if (shortcut || e.repeat || e.isComposing) {
+            this.garbled = true;
+        } else if (/^.$/u.test(e.key)) {
             this.buffer += e.key;
+        } else if (
+            this.buffer ||
+            ['Dead', 'Process', 'Unidentified'].includes(e.key)
+        ) {
+            this.garbled = true;
         }
     }
 

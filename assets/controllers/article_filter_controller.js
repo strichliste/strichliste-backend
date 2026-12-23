@@ -17,11 +17,9 @@ export default class extends Controller {
         this.filter();
     }
 
-    more(event) {
+    more() {
         this.shown += this.perPageValue;
         this.filter();
-        // a focused button would swallow barcode scans
-        event.currentTarget.blur();
     }
 
     clear() {

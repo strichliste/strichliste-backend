@@ -430,9 +430,12 @@ idle return to the user list); the OS side is yours:
   - Scanning works **on a user's detail page only** — the flow at the
     fridge is to tap your name, scan a bottle, then tap **Done**.
     Scanning works from Cash too. Set `article.autoOpen` to `true` to
-    open Buy first. Scans are ignored while a text field or button is
-    focused; tap an empty spot to continue. The receipt
-    shows the amount and an Undo button while reversal is available.
+    open Buy first. If a button has focus, scanning buys the scanned
+    article without pressing the button. Punctuation and spaces inside
+    a barcode count. If a text field has focus, the scan goes into the
+    field. Tap an empty spot to resume scanning for purchases.
+    The receipt shows the amount and an Undo button while reversal is
+    available.
   - An unknown barcode shows an "unknown barcode" message and changes
     nothing.
   - To teach an article its barcode: open the article's edit page,
