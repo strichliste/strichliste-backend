@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.2.0](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.0) (2026-12-23)
 
 - strichliste now speaks French and Spanish. Set `STRICHLISTE_I18N_LANGUAGE` to `fr` or `es`.
 - Phones can scan barcodes with the camera: tap the barcode icon next to Done to buy, or the one next to *New barcode* to add a barcode to an article. It needs HTTPS, without it the icon is not shown.
