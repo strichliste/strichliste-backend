@@ -21,9 +21,8 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 			echo '         Set a unique APP_SECRET for any real deployment.' >&2
 		fi
 
-		# config/strichliste.yaml is compiled into the container cache — recompile
-		# so a bind-mounted copy is honored. var/ outlives upgrades, and a cache from
-		# another version can keep the console from booting, so delete it first.
+		# var/ outlives upgrades, and a cache from another version can keep the
+		# console from booting, so delete it before building a new one.
 		rm -rf var/cache/*
 		php bin/console cache:clear >/dev/null
 	fi

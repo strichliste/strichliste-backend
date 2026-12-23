@@ -13,11 +13,11 @@ use App\Form\CreateTransactionType;
 use App\Form\TransferTransactionType;
 use App\Repository\TransactionRepository;
 use App\Service\MoneyParser;
-use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -26,13 +26,23 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TransactionWriteController extends AbstractController
 {
+    /**
+     * @param list<int> $depositSteps
+     * @param list<int> $dispenseSteps
+     */
     public function __construct(
         private readonly TransactionService $transactionService,
-        private readonly SettingsService $settings,
         private readonly TransactionErrorMessage $errors,
         private readonly TransactionRepository $transactionRepository,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED')] private readonly bool $transfersEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DEPOSIT_ENABLED')] private readonly bool $depositEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM')] private readonly bool $depositCustom,
+        #[Autowire(env: 'json:STRICHLISTE_PAYMENT_DEPOSIT_STEPS')] private readonly array $depositSteps,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DISPENSE_ENABLED')] private readonly bool $dispenseEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DISPENSE_CUSTOM')] private readonly bool $dispenseCustom,
+        #[Autowire(env: 'json:STRICHLISTE_PAYMENT_DISPENSE_STEPS')] private readonly array $dispenseSteps,
     ) {
     }
 
@@ -85,18 +95,17 @@ class TransactionWriteController extends AbstractController
 
     private function isCashAmountOffered(string $direction, int $cents): bool
     {
-        if ($this->settings->getOrDefault("payment.$direction.custom", true)) {
-            return true;
-        }
+        [$enabled, $custom, $steps] = 'deposit' === $direction
+            ? [$this->depositEnabled, $this->depositCustom, $this->depositSteps]
+            : [$this->dispenseEnabled, $this->dispenseCustom, $this->dispenseSteps];
 
-        return $this->settings->getOrDefault("payment.$direction.enabled", true)
-            && in_array($cents, (array) $this->settings->getOrDefault("payment.$direction.steps", []));
+        return $custom || ($enabled && in_array($cents, $steps));
     }
 
     #[Route('/user/{id}/transactions/transfer', name: 'transactions_transfer', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function transfer(User $user, Request $request): Response
     {
-        if (!$this->settings->getOrDefault('payment.transactions.enabled', true)) {
+        if (!$this->transfersEnabled) {
             throw $this->createNotFoundException();
         }
 

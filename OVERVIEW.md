@@ -29,7 +29,7 @@ describing the older version — see
 | Try it on your machine in 5 minutes | [Getting started](#getting-started-in-five-minutes) |
 | Install it permanently for your space | [Running in production](#running-in-production--installation) |
 | Build the actual fridge kiosk (Pi, scanner, …) | [Building the kiosk](#building-the-kiosk) |
-| Tune currency, limits, buttons, PayPal… | [Configuration reference](#configuration-reference-configstrichlisteyaml) |
+| Tune currency, limits, buttons, PayPal… | [Configuration reference](#configuration-reference) |
 | Build a client / script against the API | [The REST API](#the-rest-api) |
 | Understand the code | [How the application works](#how-the-application-works) |
 
@@ -201,12 +201,12 @@ served at `/api/doc` (Swagger UI) and `/api/doc.json`.
 | --- | --- |
 | `src/Controller/Ui/` | The Twig UI controllers (users, articles, transactions, split invoice, statistics, search, PayPal). |
 | `src/Controller/Api/` | The frozen JSON API controllers, one per resource. |
-| `src/Service/` | Business logic shared by both: `TransactionService` (balance math, boundaries, undo, locking), `UserService`, `ArticleService`, `MetricsService`, `SettingsService`, `MoneyParser`. |
+| `src/Service/` | Business logic shared by both: `TransactionService` (balance math, boundaries, undo, locking), `UserService`, `ArticleService`, `MetricsService`, `MoneyParser`. |
 | `src/Entity/` + `src/Repository/` | Doctrine entities (User, Article, Transaction, Barcode, ArticleTag) and queries. |
 | `src/Serializer/` | Produces the exact legacy JSON shapes for `/api/*`. |
 | `src/EventSubscriber/` | Cross-cutting plumbing: the API error envelope, JSON request-body handling, locale. |
 | `src/Command/` | CLI tools — see [Console commands](#console-commands). |
-| `config/strichliste.yaml` | All application settings — see the [reference](#configuration-reference-configstrichlisteyaml). |
+| `config/services.yaml` | Services and the defaults of all settings — see the [reference](#configuration-reference). |
 | `templates/`, `assets/` | Twig templates, Stimulus controllers, CSS (no build step — AssetMapper + importmap). |
 | `migrations/` | Database schema migrations (applied automatically in Docker). |
 | `tests/` | PHPUnit suite pinning the API contract + Playwright end-to-end suite for the UI. |
@@ -485,7 +485,7 @@ mosquitto_sub -h your-broker -t 'strichliste/#' -v
 
 ## Prometheus metrics
 
-Set `metrics.prometheus` to `true`, then add this to `prometheus.yml`.
+Set `STRICHLISTE_METRICS_PROMETHEUS=true`, then add this to `prometheus.yml`.
 The path is Prometheus' default, `/metrics`:
 
 ```yaml
@@ -510,29 +510,13 @@ scrape_configs:
 
 ---
 
-## Configuration reference (`config/strichliste.yaml`)
+## Configuration reference
 
-All application-level behavior is configured in **one file**,
-`config/strichliste.yaml`, under the `parameters.strichliste` key.
-
-Applying changes:
-
-- **Bare metal**: edit the file, then `php bin/console cache:clear`.
-- **Docker**: bind-mount your copy into the `app` service — the
-  entrypoint recompiles the cache on every boot, so a restart applies
-  it. See [Settings](README.md#settings) in the README, or
-  "Settings without rebuilding" in the
-  [development guide](docs/DEVELOPMENT.md#choosing-the-database-env) if you build from source.
-
-### Environment variables
-
-This is the preferred way to change settings. Your own `strichliste.yaml` keeps
-working for now, but it will be removed in a future version.
-
-Every setting has a variable: `STRICHLISTE_` plus its path in capitals.
-All names and defaults are in the
-[README](README.md#environment-variables), in `docker/example.env` and at the top
-of the file.
+All application settings are environment variables. The name is `STRICHLISTE_`
+plus the path below in capitals. All names and defaults are in the
+[README](README.md#environment-variables) and in `docker/example.env`. In the code,
+the defaults are in `config/services.yaml` and classes get the values with
+`#[Autowire(env: '...')]`.
 
 | Setting | Variable |
 | --- | --- |
@@ -541,13 +525,19 @@ of the file.
 | `payment.deposit.steps` | `STRICHLISTE_PAYMENT_DEPOSIT_STEPS=[100,500,1000]` |
 
 - **Docker**: put them in `.env` next to `docker-compose.yml` (needs Compose
-  2.24 or newer).
-- **Bare metal**: put them in `.env.local`.
-- **Your own `strichliste.yaml` with plain values keeps working.** Plain
-  values win, their variables are ignored.
-- Numbers can't be `false` or empty in a variable. For "no limit", use a very
-  high number such as `2000000000`, or write `false` in the YAML file.
-- An empty `STRICHLISTE_PAYMENT_UNDO_TIMEOUT` means undo is possible forever.
+  2.24 or newer), then run `docker compose up -d`.
+- **Bare metal**: put them in `.env.local`. If you use FrankenPHP in worker mode,
+  restart it.
+- For "no limit", use a very high number such as `2000000000`.
+
+### Old `strichliste.yaml`
+
+If `config/strichliste.yaml` exists, `src/LegacySettingsLoader.php` turns it into
+these variables. This will be removed in a future version.
+
+- Real variables win over the file, unless they are empty.
+- Settings missing in the file get their normal default.
+- `false` still means "no limit" for a `boundary` and "forever" for `payment.undo.timeout`.
 
 Two recurring datatypes:
 
@@ -561,8 +551,8 @@ Two recurring datatypes:
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Master switch for the article system. Off: no *Buy* tab on user pages, no article routes in the UI. |
 | `autoOpen` | bool | `false` | Selecting a member opens Cash by default. Set to `true` to open Buy first. |
-| `perPage` | int/bool | `20` | How many articles the Buy tab shows: the member's most bought first, then everyone's most bought, then by name. *Show more* reveals the next ones, and the search always covers all. `0` or `false` shows all at once. |
-| `favorites` | int/bool | `3` | How many of the member's most bought articles the Cash page offers as buttons. `0` or `false` hides them. |
+| `perPage` | int | `20` | How many articles the Buy tab shows: the member's most bought first, then everyone's most bought, then by name. *Show more* reveals the next ones, and the search always covers all. `0` shows all at once. |
+| `favorites` | int | `3` | How many of the member's most bought articles the Cash page offers as buttons. `0` hides them. |
 
 ### `common`
 
@@ -583,7 +573,7 @@ Two recurring datatypes:
 | `enabled` | bool | `false` | Show a PayPal top-up option on user pages. **Change `recipient` before enabling** — the shipped placeholder is a stranger's address. |
 | `sandbox` | bool | `true` | Uses PayPal's test system. Set to `false` for real payments. |
 | `recipient` | string | `foo@bar.de` (placeholder!) | The receiving PayPal account (e-mail address). |
-| `fee` | int (percent) | `0` | Percentage added **on top** of the chosen amount and paid by the user, so PayPal's cut doesn't drain the cash box. Example: top-up 10 €, `fee: 3` → user pays 10.30 €, account is credited 10 €. |
+| `fee` | number (percent) | `0` | Percentage added **on top** of the chosen amount and paid by the user, so PayPal's cut doesn't drain the cash box. Example: top-up 10 €, `fee: 3` → user pays 10.30 €, account is credited 10 €. |
 
 Note: the account is credited when the member returns from PayPal via a
 signed, single-use return link. strichliste does **not** verify with
@@ -594,7 +584,7 @@ the books.
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `stalePeriod` | timeperiod | `'10 day'` | Users with no transaction within this period are moved to the *inactive* tab (they are hidden, not deleted, and return on their next booking). Equivalent API filter: `GET /api/user?active=false`. |
+| `stalePeriod` | timeperiod | `'10 day'` | Users with no transaction within this period are moved to the *inactive* tab (they are hidden, not deleted, and return on their next booking). Empty = nobody becomes inactive. Equivalent API filter: `GET /api/user?active=false`. |
 
 ### `i18n`
 
@@ -610,8 +600,8 @@ the books.
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `upper` | money or `false` | `20000` | Maximum balance (200 €). Transactions that would exceed it are rejected. `false` = no limit. |
-| `lower` | money or `false` | `-20000` | Minimum balance (−200 €) — i.e. **the credit line you extend to every member**. Decide this consciously before go-live. `false` = no limit. |
+| `upper` | money | `20000` | Maximum balance (200 €). Transactions that would exceed it are rejected. |
+| `lower` | money | `-20000` | Minimum balance (−200 €) — i.e. **the credit line you extend to every member**. Decide this consciously before go-live. |
 
 ### `payment.undo`
 
@@ -619,7 +609,7 @@ the books.
 | --- | --- | --- | --- |
 | `enabled` | bool | `true` | Show an undo button on recent transactions (in the web UI). |
 | `delete` | bool | `false` | `false`: the undone transaction stays in the history, marked as reverted. `true`: undo removes it from the database entirely — **bad for auditability; leave it off if a treasurer ever has to check the books.** |
-| `timeout` | timeperiod or `false` | `'5 minute'` | How long a transaction stays undoable in the UI. `false` = forever. |
+| `timeout` | timeperiod | `'5 minute'` | How long a transaction stays undoable in the UI. Empty = forever. |
 
 Note: these settings govern the **web UI**. The legacy API's
 `DELETE …/transaction/{id}` honors the frozen v1.8 contract and reverts
@@ -630,8 +620,8 @@ be reachable from a trusted network.
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `upper` | money or `false` | `15000` | Largest single transaction (150 €) — guards against an accidental extra zero. `false` = no limit. |
-| `lower` | money or `false` | `-2000` | Largest single deduction (−20 €). `false` = no limit. |
+| `upper` | money | `15000` | Largest single transaction (150 €) — guards against an accidental extra zero. |
+| `lower` | money | `-2000` | Largest single deduction (−20 €). |
 
 ### `payment.transactions`
 
@@ -668,7 +658,7 @@ Run with `php bin/console …` — inside Docker:
 | `app:user:status <user> <true\|false>` | Enable/disable an account by name or id. |
 | `app:user:cleanup --days/--months/--years [--minBalance --maxBalance --confirm]` | Bulk-disable accounts inactive for longer than the interval (optionally only within a balance range). |
 | `app:retire-data --days/--months/--years [--confirm]` | **Delete** transactions older than the interval — the data-privacy lever. Check your bookkeeping retention duties first. |
-| `cache:clear` | Apply `strichliste.yaml` changes (bare metal; the Docker entrypoint does this on boot). |
+| `cache:clear` | Rebuild the cache after an update (bare metal; the Docker entrypoint does this on boot). |
 | `doctrine:migrations:migrate` | Apply schema migrations (automatic in Docker). |
 
 To set up accounts from a CSV or paper list, use `POST /api/user` for

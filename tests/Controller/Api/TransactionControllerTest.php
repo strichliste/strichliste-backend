@@ -3,7 +3,6 @@
 namespace App\Tests\Controller\Api;
 
 use App\Entity\Transaction;
-use App\Service\SettingsService;
 use Doctrine\ORM\EntityManagerInterface;
 
 class TransactionControllerTest extends AbstractApplicationTestCase
@@ -79,10 +78,7 @@ class TransactionControllerTest extends AbstractApplicationTestCase
 
     public function testUndoThatRemovesTheRowsStillReturnsTheTransaction(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['payment']['undo']['delete'] = true;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
-        $this->client->disableReboot();
+        $this->setEnv(['STRICHLISTE_PAYMENT_UNDO_DELETE' => 'true']);
         $recipientId = $this->createUserDb('Bob');
         $url = "/api/user/{$this->userId}/transaction";
         $sent = $this->requestJson('POST', $url, ['amount' => -500, 'recipientId' => $recipientId]);

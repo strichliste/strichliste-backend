@@ -5,7 +5,6 @@ namespace App\Tests\Controller;
 use App\Entity\Article;
 use App\Entity\Transaction;
 use App\Entity\User;
-use App\Service\SettingsService;
 use App\Service\TransactionService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,9 +19,7 @@ class PrometheusTest extends AbstractApplicationTestCase
 
     public function testMetrics(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['metrics']['prometheus'] = true;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_METRICS_PROMETHEUS' => 'true']);
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $alice = $em->find(User::class, $this->createUserDb('Alice'));

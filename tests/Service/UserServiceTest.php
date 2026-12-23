@@ -3,25 +3,11 @@
 namespace App\Tests\Service;
 
 use App\Entity\User;
-use App\Service\SettingsService;
 use App\Service\UserService;
 use PHPUnit\Framework\TestCase;
 
-/**
- * UserService only depends on SettingsService, which wraps a plain array, so both
- * can be built directly — no container or DB required.
- */
 class UserServiceTest extends TestCase
 {
-    private function serviceWithStalePeriod(?string $stalePeriod): UserService
-    {
-        $settings = null === $stalePeriod
-            ? new SettingsService([])
-            : new SettingsService(['user' => ['stalePeriod' => $stalePeriod]]);
-
-        return new UserService($settings);
-    }
-
     private function userUpdatedAt(\DateTime $updated): User
     {
         $user = new User();
@@ -33,7 +19,7 @@ class UserServiceTest extends TestCase
 
     public function testUserWithinStalePeriodIsActive(): void
     {
-        $service = $this->serviceWithStalePeriod('10 day');
+        $service = new UserService('10 day');
         // updated 5 days ago — comfortably inside the 10 day window
         $user = $this->userUpdatedAt(new \DateTime('-5 day'));
 
@@ -42,7 +28,7 @@ class UserServiceTest extends TestCase
 
     public function testUserJustOutsideStalePeriodIsInactive(): void
     {
-        $service = $this->serviceWithStalePeriod('10 day');
+        $service = new UserService('10 day');
         // updated 11 days ago — past the 10 day window
         $user = $this->userUpdatedAt(new \DateTime('-11 day'));
 
@@ -51,15 +37,15 @@ class UserServiceTest extends TestCase
 
     public function testUserUpdatedNowIsActive(): void
     {
-        $service = $this->serviceWithStalePeriod('10 day');
+        $service = new UserService('10 day');
         $user = $this->userUpdatedAt(new \DateTime());
 
         self::assertTrue($service->isActive($user));
     }
 
-    public function testMissingStalePeriodMakesEveryoneActive(): void
+    public function testEmptyStalePeriodMakesEveryoneActive(): void
     {
-        $service = $this->serviceWithStalePeriod(null);
+        $service = new UserService('');
         // even a very old user is active when no stalePeriod is configured
         $user = $this->userUpdatedAt(new \DateTime('-10 year'));
 
@@ -69,7 +55,7 @@ class UserServiceTest extends TestCase
 
     public function testStaleDateTimeReflectsConfiguredPeriod(): void
     {
-        $service = $this->serviceWithStalePeriod('10 day');
+        $service = new UserService('10 day');
 
         $staleDateTime = $service->getStaleDateTime();
         self::assertInstanceOf(\DateTime::class, $staleDateTime);
@@ -83,7 +69,7 @@ class UserServiceTest extends TestCase
     {
         // documents actual behavior: a never-updated user (updated === null) is
         // treated as inactive once a stalePeriod exists
-        $service = $this->serviceWithStalePeriod('10 day');
+        $service = new UserService('10 day');
         $user = new User();
         $user->setName('never-updated');
 

@@ -2,28 +2,15 @@
 
 namespace App\Tests\Twig;
 
-use App\Service\SettingsService;
 use App\Twig\AppExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * AppExtension's filters are pure given a SettingsService; the service just wraps
- * an array, so no container is needed.
- */
 class AppExtensionTest extends TestCase
 {
-    private function makeExtension(): AppExtension
+    private function makeExtension(string $dateFormat = 'YYYY-MM-DD HH:mm:ss'): AppExtension
     {
-        // mirror config/strichliste.yaml: en locale, € symbol
-        $settings = new SettingsService([
-            'i18n' => [
-                'language' => 'en',
-                'currency' => ['symbol' => '€'],
-            ],
-        ]);
-
-        return new AppExtension($settings);
+        return new AppExtension('€', 'en', $dateFormat);
     }
 
     public function testCurrencyFormatPositiveGetsLeadingPlus(): void
@@ -60,7 +47,7 @@ class AppExtensionTest extends TestCase
     public function testConfiguredDateUnderstandsMomentTokens(): void
     {
         $date = new \DateTimeImmutable('2026-03-07 15:04:05');
-        $format = fn (string $f) => $date->format(new AppExtension(new SettingsService(['i18n' => ['dateFormat' => $f]]))->configuredDateFormat());
+        $format = fn (string $f) => $date->format($this->makeExtension($f)->configuredDateFormat());
 
         self::assertSame('2026-03-07 15:04:05', $format('YYYY-MM-DD HH:mm:ss'));
         self::assertSame('7.3.26 3:04 PM', $format('D.M.YY h:mm A'));

@@ -3,7 +3,7 @@
     <a href="{{ path('articles_index') }}" {% if route starts with 'articles_' %}aria-current="page"{% endif %}>
         {{ 'nav.articles'|trans }}
     </a>
-    {% if setting('payment.splitInvoice.enabled', false) %}
+    {% if split_invoice_enabled %}
         <a
             href="{{ path('split_invoice_index') }}"
             {% if route == 'split_invoice_index' %}aria-current="page"{% endif %}

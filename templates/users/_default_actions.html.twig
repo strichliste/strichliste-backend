@@ -63,7 +63,7 @@
                 id="{{ form.amount.vars.id }}"
                 value="{{ draft.amount|default('') }}"
                 placeholder="{{ 'transactions.custom_amount'|trans }}"
-                aria-label="{{ 'transactions.custom_amount'|trans }} ({{ setting('i18n.currency.symbol', '€') }})"
+                aria-label="{{ 'transactions.custom_amount'|trans }} ({{ currency_symbol }})"
             />
             {% if cash.deposit_custom %}
                 <button

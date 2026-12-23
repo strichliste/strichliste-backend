@@ -25,7 +25,7 @@
         <div class="metrics-chart__canvas-wrap">
             <canvas role="img" aria-label="{{ 'metrics.global.chart.balance_alt'|trans }}"
                     data-controller="chart" data-chart-data-id-value="metrics-days-json"
-                    data-chart-currency-value="{{ setting('i18n.currency.symbol', '€') }}"
+                    data-chart-currency-value="{{ currency_symbol }}"
                     data-chart-labels-value="{{ {
                         charged: 'metrics.global.chart.series.charged'|trans,
                         spent: 'metrics.global.chart.series.spent'|trans,

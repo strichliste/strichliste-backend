@@ -2,29 +2,13 @@
 
 namespace App\Tests\Controller;
 
-use App\Service\SettingsService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 
 class OptionalSettingsTest extends AbstractApplicationTestCase
 {
-    /**
-     * @param callable(array<string, mixed>): array<string, mixed> $change
-     */
-    private function changeSettings(callable $change): void
-    {
-        $settings = static::getContainer()->getParameter('strichliste');
-        static::getContainer()->set(SettingsService::class, new SettingsService($change($settings)));
-        // a reboot between requests would drop the override
-        $this->client->disableReboot();
-    }
-
     public function testEverybodyIsActiveWithoutStalePeriod(): void
     {
-        $this->changeSettings(static function (array $settings) {
-            unset($settings['user']['stalePeriod']);
-
-            return $settings;
-        });
+        $this->setEnv(['STRICHLISTE_USER_STALE_PERIOD' => '']);
         $this->createUserDb('Alice');
 
         self::assertCount(1, $this->requestJson('GET', '/api/user?active=true')['users']);
@@ -39,12 +23,7 @@ class OptionalSettingsTest extends AbstractApplicationTestCase
 
     public function testDisabledFeaturesRejectDirectPosts(): void
     {
-        $this->changeSettings(static function (array $settings) {
-            $settings['article']['enabled'] = false;
-            $settings['payment']['transactions']['enabled'] = false;
-
-            return $settings;
-        });
+        $this->setEnv(['STRICHLISTE_ARTICLE_ENABLED' => 'false', 'STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED' => 'false']);
         $userId = $this->createUserDb('Alice');
 
         foreach (['buy', 'transfer'] as $action) {
@@ -55,12 +34,13 @@ class OptionalSettingsTest extends AbstractApplicationTestCase
 
     public function testWithoutCustomAmountsOnlyPresetsAreAccepted(): void
     {
-        $this->changeSettings(static function (array $settings) {
-            $settings['payment']['deposit'] = ['enabled' => true, 'custom' => false, 'steps' => [50, 100]];
-            $settings['payment']['dispense'] = ['enabled' => false, 'custom' => false, 'steps' => [50]];
-
-            return $settings;
-        });
+        $this->setEnv([
+            'STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM' => 'false',
+            'STRICHLISTE_PAYMENT_DEPOSIT_STEPS' => '[50,100]',
+            'STRICHLISTE_PAYMENT_DISPENSE_ENABLED' => 'false',
+            'STRICHLISTE_PAYMENT_DISPENSE_CUSTOM' => 'false',
+            'STRICHLISTE_PAYMENT_DISPENSE_STEPS' => '[50]',
+        ]);
         $userId = $this->createUserDb('Alice');
         $form = $this->client->request('GET', "/user/$userId")->filter('.step-form')->form();
 

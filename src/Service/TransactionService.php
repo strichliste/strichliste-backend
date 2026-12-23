@@ -8,7 +8,6 @@ use App\Entity\User;
 use App\Exception\AccountBalanceBoundaryException;
 use App\Exception\ArticleInactiveException;
 use App\Exception\ArticleNotFoundException;
-use App\Exception\ParameterNotFoundException;
 use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Exception\TransactionNotDeletableException;
@@ -16,14 +15,21 @@ use App\Exception\TransactionNotFoundException;
 use App\Exception\UserNotFoundException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class TransactionService
 {
     public function __construct(
-        private readonly SettingsService $settingsService,
         private readonly EntityManagerInterface $entityManager,
         private readonly EventDispatcherInterface $dispatcher,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_UNDO_ENABLED')] private readonly bool $undoEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_UNDO_DELETE')] private readonly bool $undoDeletes,
+        #[Autowire(env: 'STRICHLISTE_PAYMENT_UNDO_TIMEOUT')] private readonly string $undoTimeout,
+        #[Autowire(env: 'int:STRICHLISTE_PAYMENT_BOUNDARY_UPPER')] private readonly int $paymentUpper,
+        #[Autowire(env: 'int:STRICHLISTE_PAYMENT_BOUNDARY_LOWER')] private readonly int $paymentLower,
+        #[Autowire(env: 'int:STRICHLISTE_ACCOUNT_BOUNDARY_UPPER')] private readonly int $accountUpper,
+        #[Autowire(env: 'int:STRICHLISTE_ACCOUNT_BOUNDARY_LOWER')] private readonly int $accountLower,
     ) {
     }
 
@@ -48,14 +54,13 @@ class TransactionService
             return false;
         }
 
-        if (!$this->settingsService->getOrDefault('payment.undo.enabled', false)) {
+        if (!$this->undoEnabled) {
             return false;
         }
 
-        $deletionTimeout = $this->settingsService->getOrDefault('payment.undo.timeout');
-        if ($deletionTimeout) {
+        if ('' !== $this->undoTimeout) {
             $dateTime = new \DateTime();
-            $dateTime->sub(\DateInterval::createFromDateString($deletionTimeout));
+            $dateTime->sub(\DateInterval::createFromDateString($this->undoTimeout));
 
             if ($transaction->getCreated() < $dateTime) {
                 return false;
@@ -69,7 +74,6 @@ class TransactionService
      * @throws AccountBalanceBoundaryException
      * @throws TransactionBoundaryException
      * @throws TransactionInvalidException
-     * @throws ParameterNotFoundException
      */
     public function doTransaction(User $user, ?int $amount, ?string $comment = null, ?int $quantity = 1, ?int $articleId = null, ?int $recipientId = null): Transaction
     {
@@ -264,7 +268,6 @@ class TransactionService
      * @throws AccountBalanceBoundaryException
      * @throws TransactionBoundaryException
      * @throws TransactionInvalidException
-     * @throws ParameterNotFoundException
      */
     public function revertTransaction(int $transactionId): Transaction
     {
@@ -338,7 +341,6 @@ class TransactionService
      * @throws AccountBalanceBoundaryException
      * @throws TransactionBoundaryException
      * @throws TransactionInvalidException
-     * @throws ParameterNotFoundException
      */
     private function undoTransaction(Transaction $transaction): void
     {
@@ -349,7 +351,7 @@ class TransactionService
         $this->checkAccountBalanceBoundary($user);
 
         $transaction->setDeleted(true);
-        if ($this->settingsService->getOrDefault('payment.undo.delete', false)) {
+        if ($this->undoDeletes) {
             $this->entityManager->remove($transaction);
         } else {
             $this->entityManager->persist($transaction);
@@ -371,7 +373,6 @@ class TransactionService
     /**
      * @throws TransactionBoundaryException
      * @throws TransactionInvalidException
-     * @throws ParameterNotFoundException
      */
     private function checkTransactionBoundary(?int $amount): void
     {
@@ -379,33 +380,28 @@ class TransactionService
             throw new TransactionInvalidException();
         }
 
-        $upper = $this->settingsService->getOrDefault('payment.boundary.upper', false);
-        if (false !== $upper && $amount > $upper) {
-            throw new TransactionBoundaryException($amount, $upper);
+        if ($amount > $this->paymentUpper) {
+            throw new TransactionBoundaryException($amount, $this->paymentUpper);
         }
 
-        $lower = $this->settingsService->getOrDefault('payment.boundary.lower', false);
-        if (false !== $lower && $amount < $lower) {
-            throw new TransactionBoundaryException($amount, $lower);
+        if ($amount < $this->paymentLower) {
+            throw new TransactionBoundaryException($amount, $this->paymentLower);
         }
     }
 
     /**
      * @throws AccountBalanceBoundaryException
-     * @throws ParameterNotFoundException
      */
     private function checkAccountBalanceBoundary(User $user, int $delta = 0): void
     {
         $balance = $user->getBalance() + $delta;
 
-        $upper = $this->settingsService->getOrDefault('account.boundary.upper', false);
-        if (false !== $upper && $balance > $upper) {
-            throw new AccountBalanceBoundaryException($user, $balance, $upper);
+        if ($balance > $this->accountUpper) {
+            throw new AccountBalanceBoundaryException($user, $balance, $this->accountUpper);
         }
 
-        $lower = $this->settingsService->getOrDefault('account.boundary.lower', false);
-        if (false !== $lower && $balance < $lower) {
-            throw new AccountBalanceBoundaryException($user, $balance, $lower);
+        if ($balance < $this->accountLower) {
+            throw new AccountBalanceBoundaryException($user, $balance, $this->accountLower);
         }
     }
 }

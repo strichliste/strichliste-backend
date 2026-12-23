@@ -2,6 +2,14 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- Settings are environment variables only, `config/strichliste.yaml` is no longer shipped. Your own file at that path keeps working for now, it is turned into variables.
+- If a setting is in your `strichliste.yaml` and in an environment variable, the variable now wins. Before, the file won. Check your `.env` for leftovers before you update.
+- Settings missing in your `strichliste.yaml` now get their normal default. If you removed a `boundary` to have no limit, set it to `false` or use a very high number.
+- `STRICHLISTE_PAYPAL_FEE` accepts decimals, for example `2.5`.
+- Building from source: if you edited `config/strichliste.yaml`, make a copy before `git pull` and put it back afterwards.
+
 ## [3.4.1](https://github.com/strichliste/strichliste-backend/releases/tag/v3.4.1) (2026-12-23)
 
 - You can use your own booking sound. With Docker, mount it over `/app/public/ka-ching.wav`, see the example in `docker-compose.yml`. Without Docker, replace `public/ka-ching.wav`.

@@ -25,7 +25,7 @@
         data-split-participants-remove-label-value="{{ 'split_invoice.participants.remove'|trans }}"
         data-split-participants-preview-label-value="{{ 'split_invoice.preview'|trans }}"
         data-split-participants-duplicate-label-value="{{ 'split_invoice.errors.duplicate'|trans }}"
-        data-split-participants-currency-value="{{ setting('i18n.currency.symbol', '€') }}"
+        data-split-participants-currency-value="{{ currency_symbol }}"
     >
         <input type="hidden" name="_token" value="{{ csrf_token('split_invoice') }}" />
         {# Only an explicit tap should book a split. #}

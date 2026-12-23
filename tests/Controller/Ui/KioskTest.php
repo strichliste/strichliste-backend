@@ -3,7 +3,6 @@
 namespace App\Tests\Controller\Ui;
 
 use App\Entity\User;
-use App\Service\SettingsService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -35,10 +34,7 @@ class KioskTest extends AbstractApplicationTestCase
 
     public function testCashPresetsExplainAccountAndTransactionLimits(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['account']['boundary'] = ['upper' => 375, 'lower' => false];
-        $settings['payment']['boundary'] = ['upper' => false, 'lower' => -150];
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_ACCOUNT_BOUNDARY_UPPER' => '375', 'STRICHLISTE_PAYMENT_BOUNDARY_LOWER' => '-150']);
 
         $this->client->request('GET', '/user/'.$this->createUserDb('Cash limits').'?tab=cash');
         $this->assertSelectorCount(2, '.step-btn--green:disabled');
@@ -95,10 +91,7 @@ class KioskTest extends AbstractApplicationTestCase
 
     public function testPurchaseWithoutJavascriptStaysOnBuyEvenIfCashIsDefault(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['article']['autoOpen'] = false;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
-        $this->client->disableReboot();
+        $this->setEnv(['STRICHLISTE_ARTICLE_AUTO_OPEN' => 'false']);
         $id = $this->createUserDb('Buyer');
         $this->createArticleDb('Coffee', 50);
         $page = $this->client->request('GET', "/user/$id?tab=buy");

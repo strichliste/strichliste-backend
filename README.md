@@ -70,8 +70,8 @@ settings, ready to edit. The [configuration guide](https://www.strichliste.org/d
 explains them in detail.
 
 > [!NOTE]
-> Environment variables are the preferred way to change settings. Your own
-> `strichliste.yaml` keeps working for now, but it will be removed in a future version.
+> An old `strichliste.yaml` still works, but support for it will be removed in a future
+> version. Variables win over the file, so you can move your settings one by one.
 
 ### Environment variables
 

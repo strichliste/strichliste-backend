@@ -91,4 +91,3 @@ jobs:
             build/strichliste-backend-${{ steps.tag.outputs.SOURCE_TAG }}.tar.gz
             build/docker/docker-compose.yml
             build/docker/example.env
-            build/config/strichliste.yaml

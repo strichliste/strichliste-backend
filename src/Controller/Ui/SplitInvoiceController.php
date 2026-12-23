@@ -7,13 +7,13 @@ use App\Exception\AccountBalanceBoundaryException;
 use App\Exception\TransactionBoundaryException;
 use App\Repository\UserRepository;
 use App\Service\MoneyParser;
-use App\Service\SettingsService;
 use App\Service\SplitCalculator;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use App\Twig\AppExtension;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,7 +23,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class SplitInvoiceController extends AbstractController
 {
     public function __construct(
-        private readonly SettingsService $settings,
         private readonly TransactionErrorMessage $transactionErrors,
         private readonly UserRepository $userRepository,
         private readonly TransactionService $transactionService,
@@ -32,13 +31,14 @@ class SplitInvoiceController extends AbstractController
         private readonly AppExtension $appExtension,
         private readonly LoggerInterface $logger,
         private readonly SplitCalculator $splitCalculator,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED')] private readonly bool $enabled,
     ) {
     }
 
     #[Route('/split-invoice', name: 'split_invoice_index', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
-        if (!$this->settings->getOrDefault('payment.splitInvoice.enabled', false)) {
+        if (!$this->enabled) {
             throw new NotFoundHttpException();
         }
 

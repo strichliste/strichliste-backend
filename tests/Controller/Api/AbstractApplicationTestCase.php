@@ -12,9 +12,29 @@ abstract class AbstractApplicationTestCase extends WebTestCase
 {
     protected KernelBrowser $client;
 
+    /** @var array<string, string> */
+    private array $originalEnv = [];
+
     protected function setUp(): void
     {
+        $this->originalEnv = $_ENV;
         $this->client = static::createClient();
+    }
+
+    protected function tearDown(): void
+    {
+        $_ENV = $this->originalEnv;
+        parent::tearDown();
+    }
+
+    /**
+     * Call it before the first request.
+     *
+     * @param array<string, string> $vars
+     */
+    protected function setEnv(array $vars): void
+    {
+        $_ENV = $vars + $_ENV;
     }
 
     /**

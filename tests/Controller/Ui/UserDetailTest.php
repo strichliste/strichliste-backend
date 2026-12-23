@@ -5,7 +5,6 @@ namespace App\Tests\Controller\Ui;
 use App\Entity\Article;
 use App\Entity\Transaction;
 use App\Entity\User;
-use App\Service\SettingsService;
 use App\Tests\Controller\Api\AbstractApplicationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -14,9 +13,7 @@ class UserDetailTest extends AbstractApplicationTestCase
 {
     public function testDisabledTransactionsKeepDepositAndDispense(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['payment']['transactions']['enabled'] = false;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED' => 'false']);
 
         $crawler = $this->client->request('GET', '/user/'.$this->createUserDb('NoSend'));
 
@@ -58,25 +55,19 @@ class UserDetailTest extends AbstractApplicationTestCase
 
     public function testDepositStaysReachableWithAutoOpen(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['article']['autoOpen'] = true;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_ARTICLE_AUTO_OPEN' => 'true']);
 
         $crawler = $this->client->request('GET', '/user/'.$this->createUserDb('AutoOpen'));
         $this->assertCount(1, $crawler->filter('.buy-tab'));
         $this->assertCount(0, $crawler->filter('.step-card'));
 
-        // the kernel reboots between requests and would drop the settings override
-        $this->client->disableReboot();
         $crawler = $this->client->click($crawler->filter('.user-tabs a[href*="tab=cash"]')->link());
         $this->assertCount(1, $crawler->filter('.step-card'));
     }
 
     public function testKioskLabelsAndAmountsRespectGermanLocale(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['i18n']['language'] = 'de';
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_I18N_LANGUAGE' => 'de']);
         $this->createArticleDb('Sprudel', 125);
         $this->client->request('GET', '/user/'.$this->createUserDb('Käufer').'?tab=buy');
         $this->assertSelectorTextContains('.done', 'Fertig');
@@ -86,9 +77,7 @@ class UserDetailTest extends AbstractApplicationTestCase
 
     public function testTimesAreShownInTheConfiguredTimezone(): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['i18n']['timezone'] = 'Pacific/Kiritimati'; // UTC+14, no DST
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_I18N_TIMEZONE' => 'Pacific/Kiritimati']); // UTC+14, no DST
 
         $userId = $this->createUserDb('Timezone');
         $em = static::getContainer()->get(EntityManagerInterface::class);
@@ -137,15 +126,11 @@ class UserDetailTest extends AbstractApplicationTestCase
         $this->assertUserBalance($userId, -100);
     }
 
-    #[TestWith([1, 1])]
-    #[TestWith([0, 0])]
-    #[TestWith([false, 0])]
-    public function testNumberOfFavoritesIsConfigurable(int|bool $setting, int $expected): void
+    #[TestWith(['1', 1])]
+    #[TestWith(['0', 0])]
+    public function testNumberOfFavoritesIsConfigurable(string $setting, int $expected): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['article']['favorites'] = $setting;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
-        $this->client->disableReboot();
+        $this->setEnv(['STRICHLISTE_ARTICLE_FAVORITES' => $setting]);
         $userId = $this->createUserDb('Fan');
 
         $this->client->request('GET', "/user/$userId");
@@ -196,14 +181,11 @@ class UserDetailTest extends AbstractApplicationTestCase
         self::assertSame($sorted, $positions);
     }
 
-    #[TestWith([1, 2])]
-    #[TestWith([0, 0])]
-    #[TestWith([false, 0])]
-    public function testBuyTabHidesArticlesAfterTheConfiguredNumber(int|bool $setting, int $hidden): void
+    #[TestWith(['1', 2])]
+    #[TestWith(['0', 0])]
+    public function testBuyTabHidesArticlesAfterTheConfiguredNumber(string $setting, int $hidden): void
     {
-        $settings = static::getContainer()->getParameter('strichliste');
-        $settings['article']['perPage'] = $setting;
-        static::getContainer()->set(SettingsService::class, new SettingsService($settings));
+        $this->setEnv(['STRICHLISTE_ARTICLE_PER_PAGE' => $setting]);
         foreach (['Cola', 'Mate', 'Water'] as $name) {
             $this->createArticleDb($name, 100);
         }

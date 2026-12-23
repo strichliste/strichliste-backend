@@ -1,10 +1,6 @@
 # Strichliste Config
 
-The configuration can be found in `config/strichliste.yaml`.
-
-*Hint*: You can overwrite the import path in `config/services.yaml` if you want to put your config file into another place like `/etc/strichliste.yml`
-
-*Hint*: You have to clear the cache with the corresponding command to apply config changes.
+All settings are environment variables, for example `payment.undo.timeout` is `STRICHLISTE_PAYMENT_UNDO_TIMEOUT`. See [OVERVIEW.md](../OVERVIEW.md#configuration-reference) for how to set them.
 
 ## common
 
