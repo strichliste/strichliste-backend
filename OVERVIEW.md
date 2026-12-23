@@ -137,7 +137,7 @@ everything below it is for the people who set things up.
   screen that runs 24/7), successful bookings play a short sound, and
   an idle timer returns the screen to the user list.
 - **Localization** — the interface ships in **English and German** and
-  follows the configured currency (name, symbol, ISO code) everywhere.
+  follows the configured currency (symbol, ISO code) everywhere.
 - **REST API + OpenAPI docs** — everything above is also scriptable;
   see [The REST API](#the-rest-api).
 
@@ -251,7 +251,7 @@ whole loop.
 Non-interactive smoke test (also works for uptime monitoring later):
 
 ```bash
-curl -sk https://localhost/api/settings   # → {"settings": …} = it works
+curl -sk https://localhost/api/tag   # → {"count": …, "tags": …} = it works
 ```
 
 To wipe the dev data and start fresh: `docker compose down -v`
@@ -341,7 +341,7 @@ Good to know, day 2:
   `docker compose logs app`** — access log, PHP errors and the
   entrypoint's progress all go to container output (rotated at
   3 × 10 MB); nothing hides in files inside the container.
-- **External uptime monitoring:** probe `GET /api/settings` (cheap,
+- **External uptime monitoring:** probe `GET /api/tag` (cheap,
   unauthenticated, 200 + JSON). The built-in Docker healthcheck only
   gates startup ordering and `docker compose ps` output.
 - **Sizing:** a 1 GB Pi-class box runs the whole stack. On such boxes
@@ -487,9 +487,7 @@ scrape_configs:
 ## Configuration reference (`config/strichliste.yaml`)
 
 All application-level behavior is configured in **one file**,
-`config/strichliste.yaml`, under the `parameters.strichliste` key. The
-same values drive the web UI **and** are exposed verbatim to API
-clients via `GET /api/settings`.
+`config/strichliste.yaml`, under the `parameters.strichliste` key.
 
 Applying changes:
 
@@ -524,8 +522,6 @@ of the file.
 - Numbers can't be `false` or empty in a variable. For "no limit", use a very
   high number such as `2000000000`, or write `false` in the YAML file.
 - An empty `STRICHLISTE_PAYMENT_UNDO_TIMEOUT` means undo is possible forever.
-
-`GET /api/settings` shows the values in use.
 
 Two recurring datatypes:
 
@@ -578,10 +574,9 @@ the books.
 
 | key | type | default | what it does |
 | --- | --- | --- | --- |
-| `dateFormat` | string | `'YYYY-MM-DD HH:mm:ss'` | Display format for timestamps (moment.js-style tokens; also served to API clients). |
+| `dateFormat` | string | `'YYYY-MM-DD HH:mm:ss'` | Display format for timestamps (moment.js-style tokens). |
 | `timezone` | string | `'auto'` | Timezone for display; `auto` uses the server/browser default. |
 | `language` | string | `'en'` | UI language. Shipped: `en`, `de`, `fr`, `es`. |
-| `currency.name` | string | `'Euro'` | Currency name. |
 | `currency.symbol` | string | `'€'` | Symbol shown next to every amount. |
 | `currency.alpha3` | string | `'EUR'` | ISO 4217 code (used e.g. for PayPal). |
 
@@ -662,7 +657,8 @@ file), or read everything as JSON via the API.
 ## The REST API
 
 The `/api/*` endpoints speak the **strichliste v1.8 contract**,
-unchanged, so existing clients keep working. Essentials:
+so existing clients keep working. Only `GET /api/settings` was removed
+(in 3.3.0). Essentials:
 
 - Amounts are **integer cents**; timestamps are `YYYY-MM-DD HH:MM:SS`.
 - Request bodies may be JSON or form-encoded. **JSON bodies require
@@ -727,7 +723,6 @@ Resource overview (full, browsable detail at **`/api/doc`**):
 | Articles | `GET/POST /api/article` (filters: `barcode`, `active`, …; `count` always reflects active articles), `GET/POST /api/article/{id}`, `DELETE /api/article/{id}` (soft delete: deactivates), `GET /api/article/search` |
 | Barcodes / tags | `GET /api/barcode`, `GET /api/tag`, and per article `GET/POST …/barcode`, `GET/DELETE …/barcode/{bid}` (same shape for `…/tag`) |
 | Metrics | `GET /api/metrics` (system-wide: sum of balances, counts, top articles), `GET /api/user/{id}/metrics` |
-| Settings | `GET /api/settings` — serves the `strichliste.yaml` values |
 
 ---
 

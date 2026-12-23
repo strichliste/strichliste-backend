@@ -2,6 +2,11 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- `GET /api/settings` is gone. The old frontend needed it, the current one doesn't. If your uptime monitor checks it, use `/api/tag` instead.
+- `STRICHLISTE_I18N_CURRENCY_NAME` is gone too, strichliste never showed it. You can delete it from your `.env`.
+
 ## [3.2.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.2) (2026-12-23)
 
 - "This is me" now works on every device, not only on phones. The button moved to *Edit user*, and the star is shown next to your name.

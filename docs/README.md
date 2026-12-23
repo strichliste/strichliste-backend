@@ -22,7 +22,6 @@ See `.env` for the active `DATABASE_URL` and the SQLite fallback comment.
 
 Application settings live in `config/strichliste.yaml` (currency, idle
 timeout, deposit/dispense step buttons, account boundaries, PayPal, etc.).
-The same parameters back the Twig UI and the `/api/settings` endpoint.
 
 See `Config.md` for the parameter reference.
 

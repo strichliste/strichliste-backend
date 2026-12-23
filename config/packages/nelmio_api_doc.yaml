@@ -54,5 +54,4 @@ nelmio_api_doc:
             - { name: article, description: 'Purchasable articles and their revisions.' }
             - { name: barcode, description: 'Barcodes attached to articles.' }
             - { name: tag, description: 'Tags attached to articles.' }
-            - { name: settings, description: 'Server configuration exposed to clients.' }
             - { name: metrics, description: 'Global and per-user aggregate statistics.' }

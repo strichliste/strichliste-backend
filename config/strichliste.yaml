@@ -15,7 +15,6 @@ parameters:
     env(STRICHLISTE_I18N_DATE_FORMAT): 'YYYY-MM-DD HH:mm:ss'
     env(STRICHLISTE_I18N_TIMEZONE): 'auto'
     env(STRICHLISTE_I18N_LANGUAGE): 'en'
-    env(STRICHLISTE_I18N_CURRENCY_NAME): 'Euro'
     env(STRICHLISTE_I18N_CURRENCY_SYMBOL): '€'
     env(STRICHLISTE_I18N_CURRENCY_ALPHA3): 'EUR'
     env(STRICHLISTE_ACCOUNT_BOUNDARY_UPPER): '20000'
@@ -64,7 +63,6 @@ parameters:
             timezone: '%env(STRICHLISTE_I18N_TIMEZONE)%' # e.g. 'Europe/Berlin'; auto = server timezone (UTC in Docker)
             language: '%env(STRICHLISTE_I18N_LANGUAGE)%'
             currency:
-                name: '%env(STRICHLISTE_I18N_CURRENCY_NAME)%'
                 symbol: '%env(STRICHLISTE_I18N_CURRENCY_SYMBOL)%'
                 alpha3: '%env(STRICHLISTE_I18N_CURRENCY_ALPHA3)%'
 
