@@ -79,10 +79,6 @@ user:
             edit: Edit user
             paypal: PayPal
     buy:
-        camera:
-            open: Scan a barcode
-            title: Point the camera at the barcode
-            error: "The camera can't be used. Allow access to it in your browser, or pick the article by hand."
         scan:
             input_label: Barcode
             submit: Buy
@@ -146,6 +142,11 @@ transactions:
         dispense_success: Withdrawal confirmed.
         transfer_success: 'Transferred to %recipient%.'
         undo_success: Transaction reverted.
+
+camera_scan:
+    open: Scan a barcode
+    title: Point the camera at the barcode
+    error: The camera can't be used. Allow access to it in your browser.
 
 pagination:
     label: Pagination

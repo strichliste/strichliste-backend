@@ -5,7 +5,7 @@ What changed for people who use or run strichliste, newest first. Routine depend
 ## Unreleased
 
 - strichliste now speaks French and Spanish. Set `STRICHLISTE_I18N_LANGUAGE` to `fr` or `es`.
-- Phones can scan barcodes with the camera: tap the barcode icon next to Done. It needs HTTPS, without it the icon is not shown.
+- Phones can scan barcodes with the camera: tap the barcode icon next to Done to buy, or the one next to *New barcode* to add a barcode to an article. It needs HTTPS, without it the icon is not shown.
 - Environment variables are now the preferred way to change settings. Your own `strichliste.yaml` keeps working for now, but it will be removed in a future version.
 - The README is much shorter and links to the guides on strichliste.org. Building from source is explained in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 - The README and `example.env` list every environment variable with its default.

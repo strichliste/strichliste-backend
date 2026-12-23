@@ -869,6 +869,10 @@ button[hidden],
     display: flex;
     gap: 0.5rem;
 }
+/* no gap where the button is not available */
+:has(> .camera-scan__open[hidden]) {
+    display: none;
+}
 .camera-scan__open {
     padding-inline: 0.65rem;
 }

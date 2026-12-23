@@ -79,10 +79,6 @@ user:
             edit: Benutzer bearbeiten
             paypal: PayPal
     buy:
-        camera:
-            open: Barcode scannen
-            title: Kamera auf den Barcode halten
-            error: "Die Kamera kann nicht benutzt werden. Erlaube den Zugriff im Browser oder wähle den Artikel von Hand."
         scan:
             input_label: Barcode
             submit: Kaufen
@@ -146,6 +142,11 @@ transactions:
         dispense_success: Auszahlung bestätigt.
         transfer_success: 'An %recipient% überwiesen.'
         undo_success: Transaktion rückgängig gemacht.
+
+camera_scan:
+    open: Barcode scannen
+    title: Kamera auf den Barcode halten
+    error: Die Kamera kann nicht benutzt werden. Erlaube den Zugriff im Browser.
 
 pagination:
     label: Seitennavigation

@@ -63,6 +63,7 @@
                     {% endfor %}
                 </ul>
                 <form method="post" action="{{ path('articles_barcodes_add', {id: article.id}) }}" class="inline-add">
+                    <twig:CameraScan input="#new-barcode" />
                     <div class="inline-add__field">
                         <label for="new-barcode">{{ 'articles.barcodes.add_label'|trans }}</label>
                         <input type="text" id="new-barcode" name="barcode" maxlength="32" required />

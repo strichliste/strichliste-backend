@@ -8,9 +8,13 @@ const phone = {
     hasTouch: true,
 };
 
-// a camera that films the EAN-13 barcode of the seeded "Beer"
-function fakeCamera({ denied = false, blank = false } = {}) {
-    const digits = [...'4006381333931'].map(Number);
+// a camera that films an EAN-13 barcode starting with 4, by default the seeded "Beer"
+function fakeCamera({
+    denied = false,
+    blank = false,
+    digits: code = '4006381333931',
+} = {}) {
+    const digits = [...code].map(Number);
     const L =
         '0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011'.split(
             ' ',
@@ -83,6 +87,18 @@ test.describe('camera scan on a phone', () => {
             expect(external).toEqual([]);
         });
     }
+
+    test('adds the scanned barcode to an article', async ({ page }) => {
+        await page.addInitScript(fakeCamera, { digits: '4029764001807' });
+        await page.goto('/articles/add');
+        await page.getByLabel('Name').fill(uniqueName('Scanned'));
+        await page.getByLabel('Price').fill('1.20');
+        await page.getByRole('button', { name: 'Create article' }).click();
+        await page.getByRole('button', { name: 'Scan a barcode' }).click();
+        await expect(
+            page.locator('.chip', { hasText: '4029764001807' }),
+        ).toBeVisible();
+    });
 
     test('explains when the camera is not allowed', async ({ page }) => {
         await page.addInitScript(fakeCamera, { denied: true });

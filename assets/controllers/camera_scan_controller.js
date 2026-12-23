@@ -7,7 +7,7 @@ const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'];
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = ['button', 'dialog', 'video', 'error'];
-    static values = { wasm: String };
+    static values = { wasm: String, input: String };
 
     async connect() {
         this.buttonTarget.hidden = !(await this.supported());
@@ -93,11 +93,21 @@ export default class extends Controller {
             if (this.scan !== scan) return;
             if (code) {
                 this.dialogTarget.close();
-                this.dispatch('code', { detail: code.rawValue });
+                this.send(code.rawValue);
                 return;
             }
             await new Promise((resolve) => setTimeout(resolve, 100));
         }
+    }
+
+    send(code) {
+        if (!this.inputValue) {
+            this.dispatch('code', { detail: code });
+            return;
+        }
+        const input = document.querySelector(this.inputValue);
+        input.value = code;
+        input.form.requestSubmit();
     }
 
     close() {

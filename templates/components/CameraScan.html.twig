@@ -1,0 +1,29 @@
+{# input: field that gets the barcode and is submitted. Without it, a camera-scan:code event is sent. #}
+{% props input = '' %}
+<div
+    data-controller="camera-scan"
+    data-camera-scan-wasm-value="{{ asset('zxing_reader.wasm') }}"
+    data-camera-scan-input-value="{{ input }}"
+>
+    <button
+        type="button"
+        class="btn camera-scan__open"
+        hidden
+        aria-label="{{ 'camera_scan.open'|trans }}"
+        data-camera-scan-target="button"
+        data-action="camera-scan#open"
+    >
+        <twig:ux:icon name="barcode" aria-hidden="true" />
+    </button>
+    <dialog
+        class="camera-scan"
+        aria-labelledby="camera-scan-title"
+        data-camera-scan-target="dialog"
+        data-action="close->camera-scan#stop"
+    >
+        <h2 class="section-heading" id="camera-scan-title">{{ 'camera_scan.title'|trans }}</h2>
+        <video class="camera-scan__video" playsinline muted data-camera-scan-target="video"></video>
+        <p role="alert" hidden data-camera-scan-target="error">{{ 'camera_scan.error'|trans }}</p>
+        <button type="button" class="btn" data-action="camera-scan#close">{{ 'common.cancel'|trans }}</button>
+    </dialog>
+</div>

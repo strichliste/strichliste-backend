@@ -78,10 +78,6 @@ user:
             edit: Editar usuario
             paypal: PayPal
     buy:
-        camera:
-            open: Escanear un código de barras
-            title: Apunta la cámara al código de barras
-            error: No se puede usar la cámara. Permite el acceso en tu navegador o elige el artículo a mano.
         scan:
             input_label: Código de barras
             submit: Comprar
@@ -145,6 +141,11 @@ transactions:
         dispense_success: Retirada confirmada.
         transfer_success: 'Dinero enviado a %recipient%.'
         undo_success: Transacción anulada.
+
+camera_scan:
+    open: Escanear un código de barras
+    title: Apunta la cámara al código de barras
+    error: No se puede usar la cámara. Permite el acceso en tu navegador.
 
 pagination:
     label: Paginación
