@@ -1,7 +1,3 @@
-{%- set fee = setting('paypal.fee', 0) -%}
-{%- set sandbox = setting('paypal.sandbox', true) -%}
-{%- set currencySymbol = setting('i18n.currency.symbol', '€') -%}
-
 <div class="card form-card">
     {# h2: the page's h1 is the user-hero name; don't skip a level. #}
     <h2 class="section-heading">{{ 'paypal.tab.title'|trans }}</h2>
@@ -10,11 +6,11 @@
     <form method="post" action="{{ path('paypal_start', {id: user.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('paypal_start' ~ user.id) }}" />
 
-        <label for="paypal-amount">{{ 'paypal.tab.amount_label'|trans }} ({{ currencySymbol }})</label>
+        <label for="paypal-amount">{{ 'paypal.tab.amount_label'|trans }} ({{ currency_symbol }})</label>
         <input type="text" inputmode="decimal" id="paypal-amount" name="amount" required />
 
-        {% if fee > 0 %}
-            <p class="form-help">{{ 'paypal.tab.fee_preview'|trans({'%fee%': fee}) }}</p>
+        {% if paypal_fee > 0 %}
+            <p class="form-help">{{ 'paypal.tab.fee_preview'|trans({'%fee%': paypal_fee}) }}</p>
         {% endif %}
 
         <div class="form-actions">
@@ -23,6 +19,6 @@
         </div>
     </form>
     <p class="form-help">
-        <small>{{ 'paypal.tab.mode'|trans({'%mode%': sandbox ? 'sandbox' : 'production'}) }}</small>
+        <small>{{ 'paypal.tab.mode'|trans({'%mode%': paypal_sandbox ? 'sandbox' : 'production'}) }}</small>
     </p>
 </div>

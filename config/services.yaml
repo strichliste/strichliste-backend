@@ -1,13 +1,43 @@
 # This file is the entry point to configure your own services.
 # Files in the packages/ subdirectory configure your dependencies.
 
-imports:
-    - { resource: 'strichliste.yaml' }
-
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices/configuration.html#application-related-configuration
 parameters:
     webroot: '%kernel.project_dir%/public'
+
+    # Defaults of the app settings, all amounts are in cents
+    env(STRICHLISTE_ARTICLE_ENABLED): 'true'
+    env(STRICHLISTE_ARTICLE_AUTO_OPEN): 'false'
+    env(STRICHLISTE_ARTICLE_PER_PAGE): '20'
+    env(STRICHLISTE_ARTICLE_FAVORITES): '3'
+    env(STRICHLISTE_COMMON_IDLE_TIMEOUT): '30000'
+    env(STRICHLISTE_METRICS_PROMETHEUS): 'false'
+    env(STRICHLISTE_PAYPAL_ENABLED): 'false'
+    env(STRICHLISTE_PAYPAL_SANDBOX): 'true'
+    env(STRICHLISTE_PAYPAL_RECIPIENT): 'foo@bar.de'
+    env(STRICHLISTE_PAYPAL_FEE): '0'
+    env(STRICHLISTE_USER_STALE_PERIOD): '10 day'
+    env(STRICHLISTE_I18N_DATE_FORMAT): 'YYYY-MM-DD HH:mm:ss'
+    env(STRICHLISTE_I18N_TIMEZONE): 'auto'
+    env(STRICHLISTE_I18N_LANGUAGE): 'en'
+    env(STRICHLISTE_I18N_CURRENCY_SYMBOL): '€'
+    env(STRICHLISTE_I18N_CURRENCY_ALPHA3): 'EUR'
+    env(STRICHLISTE_ACCOUNT_BOUNDARY_UPPER): '20000'
+    env(STRICHLISTE_ACCOUNT_BOUNDARY_LOWER): '-20000'
+    env(STRICHLISTE_PAYMENT_UNDO_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_UNDO_DELETE): 'false'
+    env(STRICHLISTE_PAYMENT_UNDO_TIMEOUT): '5 minute'
+    env(STRICHLISTE_PAYMENT_BOUNDARY_UPPER): '15000'
+    env(STRICHLISTE_PAYMENT_BOUNDARY_LOWER): '-2000'
+    env(STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM): 'true'
+    env(STRICHLISTE_PAYMENT_DEPOSIT_STEPS): '[50,100,200,500,1000]'
+    env(STRICHLISTE_PAYMENT_DISPENSE_ENABLED): 'true'
+    env(STRICHLISTE_PAYMENT_DISPENSE_CUSTOM): 'true'
+    env(STRICHLISTE_PAYMENT_DISPENSE_STEPS): '[50,100,200,500,1000]'
 
     # MQTT is off without a host
     env(MQTT_HOST): ''
@@ -25,8 +55,6 @@ services:
         public: false       # Allows optimizing the container by removing unused services; this also means
                             # fetching services directly from the container via $container->get() won't work.
                             # The best practice is to be explicit about your dependencies anyway.
-        bind:
-            $strichlisteSettings: '%strichliste%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name

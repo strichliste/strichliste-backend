@@ -14,7 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * Direct service test: real EntityManager + the container's TransactionService
- * (so the configured payment/account boundaries from config/strichliste.yaml
+ * (so the configured payment/account boundaries from config/services.yaml
  * apply). dama/doctrine-test-bundle rolls back the DB after each test.
  *
  * Config boundaries in play:

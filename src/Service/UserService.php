@@ -3,12 +3,13 @@
 namespace App\Service;
 
 use App\Entity\User;
-use App\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class UserService
 {
-    public function __construct(private readonly SettingsService $settingsService)
-    {
+    public function __construct(
+        #[Autowire(env: 'STRICHLISTE_USER_STALE_PERIOD')] private readonly string $stalePeriod,
+    ) {
     }
 
     public function isActive(User $user): bool
@@ -23,16 +24,10 @@ class UserService
 
     public function getStaleDateTime(): ?\DateTime
     {
-        try {
-            $configValue = $this->settingsService->get('user.stalePeriod');
-
-            $period = \DateInterval::createFromDateString($configValue);
-
-            $since = new \DateTime();
-
-            return $since->sub($period);
-        } catch (ParameterNotFoundException) {
+        if ('' === $this->stalePeriod) {
             return null;
         }
+
+        return new \DateTime()->sub(\DateInterval::createFromDateString($this->stalePeriod));
     }
 }

@@ -20,10 +20,10 @@ See `.env` for the active `DATABASE_URL` and the SQLite fallback comment.
 
 ## Configuration
 
-Application settings live in `config/strichliste.yaml` (currency, idle
+Application settings are `STRICHLISTE_*` environment variables (currency, idle
 timeout, deposit/dispense step buttons, account boundaries, PayPal, etc.).
 
-See `Config.md` for the parameter reference.
+See [OVERVIEW.md](../OVERVIEW.md#configuration-reference) for the reference.
 
 ## Commands
 

@@ -10,11 +10,11 @@ use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Repository\ArticleRepository;
 use App\Repository\BarcodeRepository;
-use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,17 +27,17 @@ class BuyArticleController extends AbstractController
         private readonly ArticleRepository $articleRepository,
         private readonly BarcodeRepository $barcodeRepository,
         private readonly TransactionService $transactionService,
-        private readonly SettingsService $settings,
         private readonly TransactionErrorMessage $errors,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        #[Autowire(env: 'bool:STRICHLISTE_ARTICLE_ENABLED')] private readonly bool $enabled,
     ) {
     }
 
     #[Route('/user/{id}/transactions/buy', name: 'transactions_buy', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function buy(User $user, Request $request): Response
     {
-        if (!$this->settings->getOrDefault('article.enabled', true)) {
+        if (!$this->enabled) {
             throw $this->createNotFoundException();
         }
 

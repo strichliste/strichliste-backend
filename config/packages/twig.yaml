@@ -1,5 +1,11 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        currency_symbol: '%env(STRICHLISTE_I18N_CURRENCY_SYMBOL)%'
+        idle_timeout: '%env(int:STRICHLISTE_COMMON_IDLE_TIMEOUT)%'
+        paypal_fee: '%env(float:STRICHLISTE_PAYPAL_FEE)%'
+        paypal_sandbox: '%env(bool:STRICHLISTE_PAYPAL_SANDBOX)%'
+        split_invoice_enabled: '%env(bool:STRICHLISTE_PAYMENT_SPLIT_INVOICE_ENABLED)%'
 
 when@test:
     twig:

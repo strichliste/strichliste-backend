@@ -13,12 +13,12 @@ use App\Form\EditUserType;
 use App\Form\TransferTransactionType;
 use App\Repository\ArticleRepository;
 use App\Repository\UserRepository;
-use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -31,15 +31,30 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserController extends AbstractController
 {
+    /**
+     * @param list<int> $depositSteps
+     * @param list<int> $dispenseSteps
+     */
     public function __construct(
         private readonly UserRepository $userRepository,
-        private readonly SettingsService $settings,
         private readonly EntityManagerInterface $em,
         private readonly TransactionService $transactionService,
         private readonly TransactionErrorMessage $transactionErrors,
         private readonly ArticleRepository $articleRepository,
         private readonly TranslatorInterface $translator,
         private readonly EventDispatcherInterface $dispatcher,
+        #[Autowire(env: 'bool:STRICHLISTE_ARTICLE_ENABLED')] private readonly bool $articlesEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_ARTICLE_AUTO_OPEN')] private readonly bool $articlesAutoOpen,
+        #[Autowire(env: 'int:STRICHLISTE_ARTICLE_PER_PAGE')] private readonly int $articlesPerPage,
+        #[Autowire(env: 'int:STRICHLISTE_ARTICLE_FAVORITES')] private readonly int $favoritesLimit,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYPAL_ENABLED')] private readonly bool $paypalEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_TRANSACTIONS_ENABLED')] private readonly bool $transfersEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DEPOSIT_ENABLED')] private readonly bool $depositEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DEPOSIT_CUSTOM')] private readonly bool $depositCustom,
+        #[Autowire(env: 'json:STRICHLISTE_PAYMENT_DEPOSIT_STEPS')] private readonly array $depositSteps,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DISPENSE_ENABLED')] private readonly bool $dispenseEnabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYMENT_DISPENSE_CUSTOM')] private readonly bool $dispenseCustom,
+        #[Autowire(env: 'json:STRICHLISTE_PAYMENT_DISPENSE_STEPS')] private readonly array $dispenseSteps,
     ) {
     }
 
@@ -47,7 +62,7 @@ class UserController extends AbstractController
     public function detail(User $user, Request $request): Response
     {
         $tabs = $this->enabledTabs($user);
-        $tab = $request->query->getString('tab', $this->settings->getOrDefault('article.autoOpen', false) ? 'buy' : 'cash');
+        $tab = $request->query->getString('tab', $this->articlesAutoOpen ? 'buy' : 'cash');
         if (!($tabs[$tab] ?? false)) {
             $tab = $tabs['cash'] ? 'cash' : ($tabs['buy'] ? 'buy' : null);
         }
@@ -95,10 +110,10 @@ class UserController extends AbstractController
 
         return [
             'cash' => $active && in_array(true, $this->cashSettings(), true),
-            'buy' => $active && $this->settings->getOrDefault('article.enabled', true),
-            'send' => $active && $this->settings->getOrDefault('payment.transactions.enabled', true),
+            'buy' => $active && $this->articlesEnabled,
+            'send' => $active && $this->transfersEnabled,
             'edit' => true,
-            'paypal' => $active && $this->settings->getOrDefault('paypal.enabled', false),
+            'paypal' => $active && $this->paypalEnabled,
         ];
     }
 
@@ -109,13 +124,13 @@ class UserController extends AbstractController
     {
         return match ($tab) {
             'cash' => ['cash' => $this->cashSettings() + [
-                'deposit' => $this->cashSteps($user, 'deposit'),
-                'dispense' => $this->cashSteps($user, 'dispense'),
+                'deposit' => $this->cashSteps($user, $this->depositSteps),
+                'dispense' => $this->cashSteps($user, array_map(static fn (int $cents) => -$cents, $this->dispenseSteps)),
                 'custom_form' => $this->createForm(CreateTransactionType::class, null, ['user_id' => $user->getId()])->createView(),
             ], 'favorites' => $this->favorites($user)],
             // all of them: the template only hides those after perPage, so the search still finds them
             'buy' => ['buy' => [
-                'per_page' => max(0, (int) $this->settings->getOrDefault('article.perPage', 20)),
+                'per_page' => max(0, $this->articlesPerPage),
                 'articles' => $this->articleRepository->findActiveForUser($user),
             ]],
             'send' => ['transferForm' => $this->createForm(TransferTransactionType::class, null, ['exclude_user' => $user])->createView()],
@@ -129,12 +144,11 @@ class UserController extends AbstractController
      */
     private function favorites(User $user): array
     {
-        $limit = (int) $this->settings->getOrDefault('article.favorites', 3);
-        if ($limit < 1 || !$this->settings->getOrDefault('article.enabled', true)) {
+        if ($this->favoritesLimit < 1 || !$this->articlesEnabled) {
             return [];
         }
 
-        return $this->articleRepository->findFavorites($user, $limit);
+        return $this->articleRepository->findFavorites($user, $this->favoritesLimit);
     }
 
     /**
@@ -143,10 +157,10 @@ class UserController extends AbstractController
     private function cashSettings(): array
     {
         return [
-            'deposit_enabled' => (bool) $this->settings->getOrDefault('payment.deposit.enabled', true),
-            'deposit_custom' => (bool) $this->settings->getOrDefault('payment.deposit.custom', true),
-            'dispense_enabled' => (bool) $this->settings->getOrDefault('payment.dispense.enabled', true),
-            'dispense_custom' => (bool) $this->settings->getOrDefault('payment.dispense.custom', true),
+            'deposit_enabled' => $this->depositEnabled,
+            'deposit_custom' => $this->depositCustom,
+            'dispense_enabled' => $this->dispenseEnabled,
+            'dispense_custom' => $this->dispenseCustom,
         ];
     }
 
@@ -170,14 +184,15 @@ class UserController extends AbstractController
     }
 
     /**
+     * @param list<int> $amounts
+     *
      * @return array{steps: list<array{amount: int, disabled: bool}>, help: string}
      */
-    private function cashSteps(User $user, string $direction): array
+    private function cashSteps(User $user, array $amounts): array
     {
         $steps = [];
         $errors = [];
-        foreach ((array) $this->settings->getOrDefault("payment.$direction.steps", []) as $cents) {
-            $amount = 'deposit' === $direction ? (int) $cents : -(int) $cents;
+        foreach ($amounts as $amount) {
             $disabled = false;
             try {
                 $this->transactionService->checkCashAmount($user, $amount);

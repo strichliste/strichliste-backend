@@ -125,9 +125,8 @@ What the containers do for you:
 
 - **Migrations on boot** — the entrypoint waits for the database and
   applies pending migrations before serving traffic.
-- **Settings without rebuilding** — bind-mount your own settings file
-  into the `app` service; the entrypoint recompiles the container cache
-  on boot so it is picked up. Put the snippet in a **new** file, e.g.
+- **Settings without rebuilding** — pass the `STRICHLISTE_*` variables
+  to the `app` service. Put the snippet in a **new** file, e.g.
   `compose.custom.yaml` (not `compose.override.yaml` — that one is the
   development override and is not loaded in production), and extend the
   `COMPOSE_FILE` pin in `.env` to
@@ -137,8 +136,8 @@ What the containers do for you:
   # compose.custom.yaml
   services:
     app:
-      volumes:
-        - ./config/strichliste.yaml:/app/config/strichliste.yaml:ro
+      environment:
+        STRICHLISTE_I18N_LANGUAGE: de
   ```
 
 - **Health checks, restart policies and log rotation** are

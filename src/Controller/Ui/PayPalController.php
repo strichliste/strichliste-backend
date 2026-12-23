@@ -7,12 +7,12 @@ use App\Exception\AccountBalanceBoundaryException;
 use App\Exception\TransactionBoundaryException;
 use App\Exception\TransactionInvalidException;
 use App\Service\MoneyParser;
-use App\Service\SettingsService;
 use App\Service\TransactionErrorMessage;
 use App\Service\TransactionService;
 use App\Twig\AppExtension;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,7 +31,6 @@ class PayPalController extends AbstractController
     private const string PENDING_SESSION_KEY = 'paypal_pending';
 
     public function __construct(
-        private readonly SettingsService $settings,
         private readonly TransactionService $transactionService,
         private readonly TransactionErrorMessage $errors,
         private readonly TranslatorInterface $translator,
@@ -39,13 +38,20 @@ class PayPalController extends AbstractController
         private readonly MoneyParser $moneyParser,
         private readonly AppExtension $appExtension,
         private readonly LoggerInterface $logger,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYPAL_ENABLED')] private readonly bool $enabled,
+        #[Autowire(env: 'bool:STRICHLISTE_PAYPAL_SANDBOX')] private readonly bool $sandbox,
+        #[Autowire(env: 'STRICHLISTE_PAYPAL_RECIPIENT')] private readonly string $recipient,
+        #[Autowire(env: 'float:STRICHLISTE_PAYPAL_FEE')] private readonly float $feePercent,
+        #[Autowire(env: 'STRICHLISTE_I18N_CURRENCY_ALPHA3')] private readonly string $currencyCode,
+        #[Autowire(env: 'int:STRICHLISTE_PAYMENT_BOUNDARY_UPPER')] private readonly int $paymentUpper,
+        #[Autowire(env: 'int:STRICHLISTE_ACCOUNT_BOUNDARY_UPPER')] private readonly int $accountUpper,
     ) {
     }
 
     #[Route('/user/{id}/paypal/start', name: 'paypal_start', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function start(User $user, Request $request): Response
     {
-        if (!$this->settings->getOrDefault('paypal.enabled', false)) {
+        if (!$this->enabled) {
             throw new NotFoundHttpException();
         }
 
@@ -69,21 +75,17 @@ class PayPalController extends AbstractController
         }
 
         // check the boundaries before the member pays PayPal, or the deposit is paid but never credited
-        $paymentUpper = (int) $this->settings->getOrDefault('payment.boundary.upper', PHP_INT_MAX);
-        $accountUpper = (int) $this->settings->getOrDefault('account.boundary.upper', PHP_INT_MAX);
-        if ($cents > $paymentUpper || $user->getBalance() + $cents > $accountUpper) {
+        if ($cents > $this->paymentUpper || $user->getBalance() + $cents > $this->accountUpper) {
             $this->addFlash('error', $this->translator->trans('transactions.errors.credit_limit', [
-                '%limit%' => $this->appExtension->currencyFormat(max(0, min($paymentUpper, $accountUpper - $user->getBalance())), signed: false),
+                '%limit%' => $this->appExtension->currencyFormat(max(0, min($this->paymentUpper, $this->accountUpper - $user->getBalance())), signed: false),
             ]));
 
             return $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
         }
 
-        $feePercent = (float) $this->settings->getOrDefault('paypal.fee', 0);
-        $totalMajor = round(($cents / 100) * (1 + $feePercent / 100), 2);
+        $totalMajor = round(($cents / 100) * (1 + $this->feePercent / 100), 2);
 
-        $sandbox = (bool) $this->settings->getOrDefault('paypal.sandbox', true);
-        $base = $sandbox
+        $base = $this->sandbox
             ? 'https://www.sandbox.paypal.com/cgi-bin/webscr'
             : 'https://www.paypal.com/cgi-bin/webscr';
 
@@ -110,9 +112,9 @@ class PayPalController extends AbstractController
 
         $query = http_build_query([
             'cmd' => '_xclick',
-            'business' => (string) $this->settings->getOrDefault('paypal.recipient', ''),
+            'business' => $this->recipient,
             'item_name' => 'Strichliste · '.$user->getName(),
-            'currency_code' => (string) $this->settings->getOrDefault('i18n.currency.alpha3', 'EUR'),
+            'currency_code' => $this->currencyCode,
             'amount' => number_format($totalMajor, 2, '.', ''),
             'rm' => '1',
             'no_shipping' => '1',
@@ -127,7 +129,7 @@ class PayPalController extends AbstractController
     #[Route('/user/{id}/paypal/return/{amount}', name: 'paypal_return_success', methods: ['GET'], requirements: ['id' => '\d+', 'amount' => '\d+'])]
     public function returnSuccess(User $user, int $amount, Request $request): Response
     {
-        if (!$this->settings->getOrDefault('paypal.enabled', false)) {
+        if (!$this->enabled) {
             throw new NotFoundHttpException();
         }
 
@@ -167,7 +169,7 @@ class PayPalController extends AbstractController
     #[Route('/user/{id}/paypal/return/{amount}/error', name: 'paypal_return_cancel', methods: ['GET'], requirements: ['id' => '\d+', 'amount' => '\d+'])]
     public function returnCancel(User $user, int $amount, Request $request): Response
     {
-        if (!$this->settings->getOrDefault('paypal.enabled', false)) {
+        if (!$this->enabled) {
             throw new NotFoundHttpException();
         }
         if (!$this->uriSigner->checkRequest($request)) {
