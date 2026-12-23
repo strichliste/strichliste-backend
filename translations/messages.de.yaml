@@ -79,6 +79,10 @@ user:
             edit: Benutzer bearbeiten
             paypal: PayPal
     buy:
+        camera:
+            open: Barcode scannen
+            title: Kamera auf den Barcode halten
+            error: "Die Kamera kann nicht benutzt werden. Erlaube den Zugriff im Browser oder wähle den Artikel von Hand."
         scan:
             input_label: Barcode
             submit: Kaufen

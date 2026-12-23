@@ -10,6 +10,7 @@
         <div
             hidden
             data-controller="barcode-listener"
+            data-action="camera-scan:code@window->barcode-listener#scanned"
             data-barcode-listener-action-value="{{ path('transactions_buy', {id: user.id}) }}"
             data-barcode-listener-token-value="{{ csrf_token('buy' ~ user.id) }}"
         ></div>
@@ -26,9 +27,38 @@
                 {% include '_partials/flash_messages.html.twig' %}
             </div>
         </div>
-        <a class="btn btn--highlight done" href="{{ path('users_active') }}"
-            >{{ 'user.detail.done'|trans }} <span aria-hidden="true">✓</span></a
-        >
+        <div class="user-hero__buttons">
+            {% if tabs.buy %}
+                <div data-controller="camera-scan" data-camera-scan-wasm-value="{{ asset('zxing_reader.wasm') }}">
+                    <button
+                        type="button"
+                        class="btn camera-scan__open"
+                        hidden
+                        aria-label="{{ 'user.buy.camera.open'|trans }}"
+                        data-camera-scan-target="button"
+                        data-action="camera-scan#open"
+                    >
+                        <twig:ux:icon name="barcode" aria-hidden="true" />
+                    </button>
+                    <dialog
+                        class="camera-scan"
+                        aria-labelledby="camera-scan-title"
+                        data-camera-scan-target="dialog"
+                        data-action="close->camera-scan#stop"
+                    >
+                        <h2 class="section-heading" id="camera-scan-title">{{ 'user.buy.camera.title'|trans }}</h2>
+                        <video class="camera-scan__video" playsinline muted data-camera-scan-target="video"></video>
+                        <p role="alert" hidden data-camera-scan-target="error">{{ 'user.buy.camera.error'|trans }}</p>
+                        <button type="button" class="btn" data-action="camera-scan#close">
+                            {{ 'common.cancel'|trans }}
+                        </button>
+                    </dialog>
+                </div>
+            {% endif %}
+            <a class="btn btn--highlight done" href="{{ path('users_active') }}"
+                >{{ 'user.detail.done'|trans }} <span aria-hidden="true">✓</span></a
+            >
+        </div>
     </section>
 
     {% if user.disabled %}

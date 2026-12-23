@@ -865,6 +865,44 @@ button[hidden],
 .user-hero__balance .balance-pill {
     font-size: 1.15rem;
 }
+.user-hero__buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+.camera-scan__open {
+    padding-inline: 0.65rem;
+}
+.camera-scan__open svg {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+.camera-scan {
+    width: min(100% - 1.3rem, 30rem);
+    margin: auto;
+    padding: 1rem;
+    border: 0;
+    border-radius: var(--borderRadius);
+    background: var(--componentBackgroundLight);
+    color: var(--text);
+}
+.camera-scan::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+.camera-scan__video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 50vh;
+    object-fit: cover;
+    border-radius: var(--borderRadius);
+    background: #000;
+}
+.camera-scan__video[hidden] {
+    display: none;
+}
+.camera-scan > .btn {
+    margin-top: 1rem;
+}
 .user-hero__status {
     min-height: 3.4rem;
     display: grid;
@@ -935,6 +973,15 @@ button[hidden],
     }
     .user-receipt .flash {
         font-size: 0.82rem;
+    }
+}
+/* room for the name next to the scan button */
+@media (max-width: 22em) {
+    .user-hero {
+        column-gap: 0.5rem;
+    }
+    .done span {
+        display: none;
     }
 }
 @media (max-height: 28em) {

@@ -22,7 +22,7 @@ export default function globalSetup() {
         `bin/console dbal:run-sql "INSERT INTO article (name, amount, active, created, usage_count) VALUES ${filler.join(', ')}"`,
     );
     php(
-        `bin/console dbal:run-sql "INSERT INTO barcode (article_id, barcode, created) SELECT id, '12345678', datetime('now') FROM article WHERE name = 'Club Mate'"`,
+        `bin/console dbal:run-sql "INSERT INTO barcode (article_id, barcode, created) SELECT id, '12345678', datetime('now') FROM article WHERE name = 'Club Mate' UNION SELECT id, '4006381333931', datetime('now') FROM article WHERE name = 'Beer'"`,
     );
     php(
         `bin/console dbal:run-sql "INSERT INTO user (name, balance, disabled, created, updated) VALUES ('Dormant member', 0, 0, datetime('now','-30 days'), NULL)"`,

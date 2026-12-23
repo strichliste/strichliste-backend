@@ -70,6 +70,10 @@ export default class extends Controller {
         }
     }
 
+    scanned({ detail }) {
+        this.submit(detail);
+    }
+
     submit(barcode) {
         const scan = document.getElementById('buy-scan');
         if (scan) {
