@@ -1,0 +1,323 @@
+app:
+    brand: Strichliste
+    skip_link: Ir al contenido principal
+
+common:
+    clear: Borrar
+    cancel: Cancelar
+    close: Cerrar
+
+balance:
+    # Prefijo que los lectores de pantalla anuncian antes de un saldo.
+    positive: positivo
+    negative: negativo
+    zero: cero
+
+nav:
+    main: Navegación principal
+    menu: Menú
+    articles: Artículos
+    split_invoice: Dividir cuenta
+    metrics: Estadísticas
+    search:
+        input_label: Buscar
+        input_placeholder: Buscar
+        submit: Buscar
+
+user:
+    active:
+        title: Usuarios activos
+    inactive:
+        title: Usuarios inactivos
+    list:
+        search: Buscar usuario
+        matches: 'Todos los usuarios para «%query%» (%count%)'
+        heading: Usuarios
+        empty_title: Todavía no hay usuarios
+        empty_active: Crea un usuario para empezar.
+        empty_inactive: No hay usuarios inactivos.
+        disabled_label: (desactivado)
+        add_cta: Añadir usuario
+        filter_aria: Filtrar usuarios por estado
+    create:
+        title: Crear usuario
+        name_label: Nombre
+        submit: Crear usuario
+        cancel: Cancelar
+        success: 'Usuario «%name%» creado.'
+        errors:
+            duplicate: Ya existe un usuario con este nombre.
+            invalid_name: El nombre contiene caracteres no válidos.
+    edit:
+        title: 'Editar %name%'
+        name_label: Nombre
+        email_label: Correo electrónico
+        disable_label: Desactivar esta cuenta
+        submit: Guardar cambios
+        success: Usuario actualizado.
+        disabled_success: 'Cuenta de %name% desactivada.'
+    detail:
+        done: Listo
+        favorites: Tus favoritos
+        recent_transactions: Últimas transacciones
+        no_transactions: Todavía no hay transacciones.
+        view_all: Todas las transacciones
+        metrics: Mis estadísticas
+        disabled_banner: Este usuario está desactivado.
+        tabs_aria: Acciones del usuario
+        short:
+            buy: Comprar
+            cash: Efectivo
+            send: Enviar
+            edit: Editar
+            paypal: PayPal
+        tabs:
+            cash: Efectivo
+            send: Enviar dinero
+            buy: Comprar artículo
+            edit: Editar usuario
+            paypal: PayPal
+    buy:
+        camera:
+            open: Escanear un código de barras
+            title: Apunta la cámara al código de barras
+            error: No se puede usar la cámara. Permite el acceso en tu navegador o elige el artículo a mano.
+        scan:
+            input_label: Código de barras
+            submit: Comprar
+        picker:
+            empty: No hay artículos activos. Añade uno primero.
+        more: Mostrar más
+        search_label: Buscar artículo
+        search_placeholder: Buscar artículo
+        results_label: artículos encontrados
+        no_results_label: No se encontraron artículos
+        success: 'Has comprado %article%.'
+        errors:
+            unknown_barcode: 'No hay ningún artículo con el código de barras «%barcode%».'
+
+transactions:
+    amount_label: Importe
+    comment_label: Comentario (opcional)
+    custom_amount: Otro importe
+    date:
+        today: 'Hoy %time%'
+        yesterday: 'Ayer %time%'
+    history:
+        title: 'Transacciones · %name%'
+        empty: Todavía no hay transacciones.
+        count_one: '%count% transacción'
+        count_other: '%count% transacciones'
+    deposit:
+        title: Ingresar
+        label: Ingreso
+        submit: Ingresar
+    dispense:
+        title: Retirar
+        label: Retirada
+        submit: Retirar
+    transfer:
+        recipient_label: Destinatario
+        recipient_placeholder: Elegir destinatario
+        notes_placeholder: Añade una nota a la transacción
+        submit: Enviar
+        # Prefijo para lectores de pantalla que indica la dirección de un envío.
+        direction_to: Enviado a
+        direction_from: Recibido de
+    undo:
+        label: Deshacer
+        button_aria: 'Deshacer %amount% de %when%'
+    reverted_label: (anulada)
+    errors:
+        debit_limit: 'Puedes gastar, retirar o enviar hasta %limit% por transacción.'
+        credit_limit: 'Puedes ingresar hasta %limit% de una vez.'
+        balance_high: 'El saldo de %name% no puede superar %limit%. Prueba con un importe menor.'
+        balance_low: 'El saldo de %name% no puede bajar de %limit%. Ingresa dinero o prueba con un importe menor.'
+        invalid: Introduce un importe positivo con dos decimales como máximo.
+        not_deletable: Esta transacción ya no se puede deshacer.
+        recipient_missing: No se encontró el destinatario.
+        self_transfer: No puedes enviarte dinero a ti mismo.
+        recipient_disabled: El destinatario no está disponible.
+        account_disabled: Esta cuenta está desactivada y no puede hacer transacciones.
+        generic: Algo ha salido mal.
+    flash:
+        deposit_success: Ingreso confirmado.
+        dispense_success: Retirada confirmada.
+        transfer_success: 'Dinero enviado a %recipient%.'
+        undo_success: Transacción anulada.
+
+pagination:
+    label: Paginación
+    previous: Anterior
+    next: Siguiente
+    page_of: 'Página %current% de %total%'
+
+metrics:
+    global:
+        title: Estadísticas
+        kpi:
+            balance: Saldo
+            users: Usuarios
+            transactions: Transacciones
+        chart:
+            balance_heading: Saldo
+            users_heading: Usuarios
+            series:
+                charged: Ingresado
+                spent: Gastado
+                net: Neto
+                users: Usuarios
+            balance_alt: 'Gráfico de barras del dinero ingresado y gastado por día, con una línea del saldo neto. Las cifras exactas por día están en la tabla de abajo.'
+            users_alt: 'Gráfico de barras de los usuarios activos por día. Las cifras exactas por día están en la tabla de abajo.'
+        top_articles:
+            heading: Más vendidos (últimos 30 días)
+            empty: No hay compras en este periodo.
+            col:
+                article: Artículo
+                count: Ventas
+                revenue: Recaudado
+        table:
+            show_table: Mostrar los datos como tabla
+            col:
+                date: Fecha
+                transactions: Tx
+                distinct_users: Usuarios
+                charged: Ingresado
+                spent: Gastado
+                balance: Neto
+            footer:
+                total: Total
+    user:
+        title: 'Estadísticas · %name%'
+        note: Las transacciones anuladas no se cuentan aquí.
+        card:
+            transactions: Transacciones
+            articles: Artículos comprados (distintos)
+            incoming: Entradas
+            outgoing: Salidas
+        articles_table:
+            heading: Los 10 artículos más comprados
+            empty: Todavía no hay artículos comprados.
+            col:
+                article: Artículo
+                count: Compras
+                spent: Gastado
+
+paypal:
+    tab:
+        title: PayPal
+        intro: Recarga con PayPal. Te llevaremos a PayPal para completar el pago.
+        amount_label: Importe
+        fee_preview: 'Antes del pago se añadirá una comisión de PayPal del %fee% %.'
+        submit: Continuar a PayPal
+        mode: 'Modo de PayPal: %mode%'
+    return:
+        success: 'Ingreso de %amount% confirmado.'
+        error_body: No se pudo registrar el ingreso. Contacta con un responsable.
+    cancel:
+        title: Pago cancelado
+        body: Tu pago de PayPal se ha cancelado. No se ha cobrado nada.
+        try_again: Intentar de nuevo
+        back: 'Volver a %name%'
+
+search:
+    heading: 'Búsqueda: %q%'
+    too_short: Introduce al menos 2 caracteres.
+    section:
+        users: Usuarios
+        articles: Artículos
+    no_results:
+        users: No se encontraron usuarios.
+        articles: No se encontraron artículos.
+
+split_invoice:
+    title: Dividir cuenta
+    help: Añade a cada persona una sola vez. Incluye a quien pagó si también participa. Su parte corre de su cuenta.
+    preview: 'Quien pagó recibe %share%'
+    review: Ver las partes
+    fields:
+        amount_placeholder: Importe
+        comment_placeholder: Comentario
+        recipient_placeholder: ¿Quién pagó?
+        with: pagado por
+        and: dividido entre
+    participants:
+        empty_slot: Elegir participante
+        row_label: Participante
+        add: Añadir participante
+        remove: Quitar participante
+    submit: Confirmar
+    flash:
+        success: '%total% divididos con un participante.|%total% divididos con %count% participantes.'
+        rolled_back: No se ha enviado dinero. Revisa los importes e inténtalo de nuevo.
+    errors:
+        recipient_missing: Elige una persona válida que haya pagado.
+        duplicate: Esta persona ya está incluida. Elige a otra o quita la fila que sobra.
+        too_small: El total es demasiado pequeño para que todos paguen una parte.
+        only_payer: Añade al menos a una persona además de quien pagó.
+        no_participants: Elige al menos un participante.
+        invalid_amount: El importe total debe ser positivo.
+
+errors:
+    not_found_title: Página no encontrada
+    not_found_body: La página que buscas no existe.
+    back_home: Volver al inicio
+
+articles:
+    list:
+        heading: Artículos
+        title:
+            active: Artículos activos
+            inactive: Artículos inactivos
+        add_cta: Añadir artículo
+        empty: Todavía no hay artículos.
+        empty_active: Usa «Añadir artículo» para crear el primero.
+        empty_inactive: No hay artículos inactivos. Los artículos llegan aquí cuando se archivan o se sustituyen al cambiar de nombre.
+        filter_aria: Filtrar artículos por estado
+        filter:
+            all: Todos
+    fields:
+        name: Nombre
+        amount: Precio
+        active: Activo
+    create:
+        title: Crear artículo
+        submit: Crear artículo
+        success: Artículo creado.
+    edit:
+        title: 'Editar %name%'
+        submit: Guardar cambios
+        success: Artículo guardado.
+        precursor_success: Artículo nuevo creado, versión anterior archivada.
+        precursor_warning_title: Cambiar el nombre crea un artículo nuevo
+        precursor_warning_body: Este artículo ya se ha comprado. Para conservar el nombre antiguo en el historial, al cambiar el nombre se archiva este artículo y se crea uno nuevo con los mismos códigos de barras y etiquetas. Todo lo demás se cambia directamente.
+        archive_cta: Archivar artículo
+    delete:
+        confirm_title: ¿Archivar el artículo?
+        confirm_body: '¿Archivar «%name%»? Pasará a la lista de artículos inactivos.'
+        success: Artículo archivado.
+    barcodes:
+        heading: Códigos de barras
+        empty: Todavía no hay códigos de barras.
+        add_label: Nuevo código de barras
+        add_submit: Añadir código de barras
+        added: Código de barras añadido.
+        removed: Código de barras eliminado.
+        remove: 'Eliminar el código de barras %barcode%'
+        errors:
+            invalid: El código de barras está vacío o es demasiado largo.
+            taken: 'Este código de barras ya pertenece a %other%.'
+    tags:
+        heading: Etiquetas
+        empty: Todavía no hay etiquetas.
+        add_label: Nueva etiqueta
+        add_submit: Añadir etiqueta
+        added: Etiqueta añadida.
+        removed: Etiqueta eliminada.
+        remove: 'Eliminar la etiqueta %tag%'
+        errors:
+            invalid: La etiqueta está vacía o es demasiado larga.
+            already_attached: Esta etiqueta ya está añadida.
+    errors:
+        not_found: Artículo no encontrado.
+        inactive: Este artículo está inactivo.
