@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.2.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.2.2) (2026-12-23)
 
 - "This is me" now works on every device, not only on phones. The button moved to *Edit user*, and the star is shown next to your name.
 
