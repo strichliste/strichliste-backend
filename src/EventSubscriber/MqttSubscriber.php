@@ -67,6 +67,7 @@ class MqttSubscriber implements EventSubscriberInterface
         }
     }
 
+    // ponytail: sent once, so events are lost while the broker is down. Needs a queue table if that matters.
     public function publish(): void
     {
         $messages = $this->messages;
