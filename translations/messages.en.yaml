@@ -26,6 +26,10 @@ nav:
 
 
 user:
+    me:
+        label: This is me
+        on: strichliste now opens your page on this device.
+        off: strichliste now opens the user list on this device.
     active:
         title: Active users
     inactive:

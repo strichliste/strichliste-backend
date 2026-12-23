@@ -26,6 +26,10 @@ nav:
 
 
 user:
+    me:
+        label: Das bin ich
+        on: strichliste öffnet auf diesem Gerät jetzt deine Seite.
+        off: strichliste öffnet auf diesem Gerät jetzt die Benutzerliste.
     active:
         title: Aktive Benutzer
     inactive:

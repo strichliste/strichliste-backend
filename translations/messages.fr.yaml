@@ -25,6 +25,10 @@ nav:
         submit: Rechercher
 
 user:
+    me:
+        label: C’est moi
+        on: strichliste ouvre maintenant ta page sur cet appareil.
+        off: strichliste ouvre maintenant la liste des utilisateurs sur cet appareil.
     active:
         title: Utilisateurs actifs
     inactive:

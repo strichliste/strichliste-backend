@@ -19,6 +19,17 @@ class HomeController extends AbstractController
     ) {
     }
 
+    #[Route('/', name: 'home', methods: ['GET'])]
+    public function home(Request $request): Response
+    {
+        $me = $this->userRepository->find((int) $request->cookies->getString('me'));
+        if (!$me || $me->isDisabled()) {
+            return $this->redirectToRoute('users_active');
+        }
+
+        return $this->redirectToRoute('users_detail', ['id' => $me->getId()]);
+    }
+
     #[Route('/user/active', name: 'users_active', methods: ['GET'])]
     public function activeUsers(Request $request): Response
     {

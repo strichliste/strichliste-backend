@@ -862,6 +862,43 @@ button[hidden],
     font-weight: 600;
     overflow-wrap: anywhere;
 }
+.user-hero__me {
+    display: flex;
+    align-items: center;
+}
+.me-star button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    /* a full touch target without making the header higher */
+    margin-block: -0.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    cursor: pointer;
+}
+.me-star svg {
+    fill: none;
+    width: 1.3rem;
+    height: 1.3rem;
+}
+.me-star--on svg,
+.user-card__me {
+    fill: currentColor;
+}
+.user-card__me {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.1em;
+}
+/* only offered on phones, so nobody claims the shared screen by accident */
+@media not all and (pointer: coarse) and (max-width: 37.5em) {
+    .me-star:not(.me-star--on) {
+        display: none;
+    }
+}
 .user-hero__balance .balance-pill {
     font-size: 1.15rem;
 }

@@ -17,7 +17,8 @@
     </head>
     <body
         {% block body_attributes %}
-            data-controller="idle" data-idle-timeout-value="{{ setting('common.idleTimeout', 0) }}"
+            data-controller="idle"
+            data-idle-timeout-value="{{ app.request.cookies.has('me') ? 0 : setting('common.idleTimeout', 0) }}"
             data-idle-redirect-value="{{ path('users_active') }}"
         {% endblock %}
     >

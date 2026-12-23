@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
@@ -61,6 +62,26 @@ class UserController extends AbstractController
             'receipt' => array_find($recent, static fn ($row) => $row['tx']->getId() === $receiptId),
             'draft' => $draft && $draft['user'] === $user->getId() && $draft['tab'] === $tab ? $draft : [],
         ] + $this->tabData($user, $tab));
+    }
+
+    // remembers the user on this device only; a shortcut, not a login
+    #[Route('/user/{id}/me', name: 'users_me', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function me(User $user, Request $request): Response
+    {
+        $response = $this->redirectToRoute('users_detail', ['id' => $user->getId()], Response::HTTP_SEE_OTHER);
+        if (!$this->isCsrfTokenValid('me'.$user->getId(), $request->request->getString('_token'))) {
+            return $response;
+        }
+
+        if ($request->request->getBoolean('me')) {
+            $response->headers->setCookie(Cookie::create('me', (string) $user->getId(), '+1 year'));
+            $this->addFlash('success', $this->translator->trans('user.me.on'));
+        } else {
+            $response->headers->clearCookie('me');
+            $this->addFlash('success', $this->translator->trans('user.me.off'));
+        }
+
+        return $response;
     }
 
     /**

@@ -25,6 +25,35 @@ class UserDetailTest extends AbstractApplicationTestCase
         $this->assertCount(0, $crawler->filter('a[href*="tab=send"]'));
     }
 
+    public function testThisIsMeOpensTheUserFirst(): void
+    {
+        $id = $this->createUserDb('Me');
+        $this->client->request('GET', '/');
+        $this->assertResponseRedirects('/user/active');
+
+        $crawler = $this->client->request('GET', "/user/$id");
+        $this->client->submit($crawler->filter('.me-star button')->form());
+        $this->assertResponseRedirects("/user/$id");
+        $this->client->request('GET', '/');
+        $this->assertResponseRedirects("/user/$id");
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->find(User::class, $id)->setDisabled(true);
+        $em->flush();
+        $this->client->request('GET', '/');
+        $this->assertResponseRedirects('/user/active');
+
+        $crawler = $this->client->request('GET', "/user/$id");
+        $this->client->submit($crawler->filter('.me-star button')->form());
+        $this->assertBrowserNotHasCookie('me');
+    }
+
+    public function testThisIsMeNeedsAToken(): void
+    {
+        $this->client->request('POST', '/user/'.$this->createUserDb('Me').'/me', ['me' => 1]);
+        $this->assertBrowserNotHasCookie('me');
+    }
+
     public function testDepositStaysReachableWithAutoOpen(): void
     {
         $settings = static::getContainer()->getParameter('strichliste');
