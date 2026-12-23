@@ -502,6 +502,9 @@ Applying changes:
 
 ### Environment variables
 
+This is the preferred way to change settings. Your own `strichliste.yaml` keeps
+working for now, but it will be removed in a future version.
+
 Every setting has a variable: `STRICHLISTE_` plus its path in capitals.
 All names and defaults are in the
 [README](README.md#environment-variables), in `docker/example.env` and at the top

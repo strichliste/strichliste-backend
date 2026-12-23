@@ -69,6 +69,10 @@ Run `docker compose up -d` to apply them. [`example.env`](docker/example.env) ha
 settings, ready to edit. The [configuration guide](https://www.strichliste.org/docs/configuration/)
 explains them in detail.
 
+> [!NOTE]
+> Environment variables are the preferred way to change settings. Your own
+> `strichliste.yaml` keeps working for now, but it will be removed in a future version.
+
 ### Environment variables
 
 <details>
