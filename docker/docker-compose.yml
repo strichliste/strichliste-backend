@@ -28,7 +28,7 @@ services:
       # holds the SQLite database
       - app_var:/app/var
       - caddy_data:/data
-      # your own app settings:
+      # deprecated, use .env for your settings instead (see example.env):
       # - ./strichliste.yaml:/app/config/strichliste.yaml:ro
       # your own booking sound:
       # - ./my-sound.wav:/app/public/ka-ching.wav:ro
