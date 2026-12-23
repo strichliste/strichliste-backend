@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.4.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.4.2) (2026-12-23)
 
 - Scanning a barcode no longer presses the button you used last. Before, a scan could book a deposit instead of the article.
 - Barcodes with spaces or special characters like `AA/001` can be scanned to buy an article. If a scan is damaged, nothing is booked.
