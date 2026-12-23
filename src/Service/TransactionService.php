@@ -16,12 +16,14 @@ use App\Exception\TransactionNotFoundException;
 use App\Exception\UserNotFoundException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class TransactionService
 {
     public function __construct(
         private readonly SettingsService $settingsService,
         private readonly EntityManagerInterface $entityManager,
+        private readonly EventDispatcherInterface $dispatcher,
     ) {
     }
 
@@ -70,6 +72,15 @@ class TransactionService
      * @throws ParameterNotFoundException
      */
     public function doTransaction(User $user, ?int $amount, ?string $comment = null, ?int $quantity = 1, ?int $articleId = null, ?int $recipientId = null): Transaction
+    {
+        $transaction = $this->book($user, $amount, $comment, $quantity, $articleId, $recipientId);
+        $this->dispatcher->dispatch($transaction, 'transaction.created');
+
+        return $transaction;
+    }
+
+    // without the event: inside a split it could still be rolled back
+    private function book(User $user, ?int $amount, ?string $comment, ?int $quantity, ?int $articleId, ?int $recipientId): Transaction
     {
         if (($recipientId || $articleId) && $amount > 0) {
             throw new TransactionInvalidException('Amount can\'t be positive when sending money or buying an article');
@@ -184,7 +195,7 @@ class TransactionService
     }
 
     /**
-     * Atomic: relies on use_savepoints so the nested doTransaction calls roll
+     * Atomic: relies on use_savepoints so the nested book() calls roll
      * back as one unit. Locks all involved users in id order first so two
      * concurrent splits can't deadlock.
      *
@@ -193,6 +204,8 @@ class TransactionService
      *
      * @return Transaction[] sender-side transaction per participant
      *
+     * @throws AccountBalanceBoundaryException
+     * @throws TransactionBoundaryException
      * @throws TransactionInvalidException
      */
     public function doSplit(array $participants, User $recipient, array $perRowCents, ?string $comment = null): array
@@ -209,8 +222,8 @@ class TransactionService
             }
         }
 
-        return $this->entityManager->wrapInTransaction(function () use ($participants, $recipient, $perRowCents, $comment) {
-            // take every lock upfront; doTransaction's own locking is then a no-op
+        $transactions = $this->entityManager->wrapInTransaction(function () use ($participants, $recipient, $perRowCents, $comment) {
+            // take every lock upfront; book()'s own locking is then a no-op
             $allIds = array_unique(array_merge(
                 [$recipient->getId()],
                 array_map(fn (User $u) => $u->getId(), $participants),
@@ -226,7 +239,7 @@ class TransactionService
 
             $results = [];
             foreach ($participants as $idx => $participant) {
-                $results[] = $this->doTransaction(
+                $results[] = $this->book(
                     $participant,
                     -$perRowCents[$idx],
                     $comment,
@@ -238,6 +251,11 @@ class TransactionService
 
             return $results;
         });
+        foreach ($transactions as $transaction) {
+            $this->dispatcher->dispatch($transaction, 'transaction.created');
+        }
+
+        return $transactions;
     }
 
     /**
@@ -250,7 +268,7 @@ class TransactionService
      */
     public function revertTransaction(int $transactionId): Transaction
     {
-        return $this->entityManager->wrapInTransaction(function () use ($transactionId) {
+        $reverted = $this->entityManager->wrapInTransaction(function () use ($transactionId) {
             $txRepo = $this->entityManager->getRepository(Transaction::class);
 
             $primaryTx = $txRepo->find($transactionId);
@@ -311,6 +329,9 @@ class TransactionService
             // a copy, because Doctrine clears the id of a removed row on flush
             return clone $lockedTx[$transactionId];
         });
+        $this->dispatcher->dispatch($reverted, 'transaction.reverted');
+
+        return $reverted;
     }
 
     /**
