@@ -31,6 +31,7 @@ return [
     '@orchidjs/unicode-variants' => ['version' => '1.2.2'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+    'barcode-detector/ponyfill' => ['version' => '3.2.5'],
     'chart.js' => ['version' => '4.6.2'],
     'tom-select' => ['version' => '2.7.0'],
     'tom-select/dist/css/tom-select.bootstrap4.css' => ['version' => '2.7.0', 'type' => 'css'],
