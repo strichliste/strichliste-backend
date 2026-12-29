@@ -2,6 +2,10 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
+## Unreleased
+
+- If someone buys several of the same article at once through the API, the transaction list now shows how many, like "3 × Club-Mate".
+
 ## [3.4.2](https://github.com/strichliste/strichliste-backend/releases/tag/v3.4.2) (2026-12-23)
 
 - Scanning a barcode no longer presses the button you used last. Before, a scan could book a deposit instead of the article.

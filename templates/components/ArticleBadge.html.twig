@@ -1,5 +1,9 @@
-{% props article %}
+{% props article, quantity = null %}
 <span class="article-badge">
     <twig:ux:icon name="tab-buy" class="article-badge__icon" aria-hidden="true" />
+    {% if quantity > 1 %}
+        {{ quantity }}
+        ×
+    {% endif %}
     <a href="{{ path('articles_edit', {id: article.id}) }}">{{ article.name }}</a>
 </span>

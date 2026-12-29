@@ -15,7 +15,7 @@
             {% elseif tx.senderTransaction %}
             <twig:TransferAddress otherUser="{{ tx.senderTransaction.user }}" direction="from" />
             {% elseif tx.article %}
-            <twig:ArticleBadge article="{{ tx.article }}" />
+            <twig:ArticleBadge article="{{ tx.article }}" quantity="{{ tx.quantity }}" />
         {% else %}
             {{ (tx.amount < 0 ? 'transactions.dispense.label' : 'transactions.deposit.label')|trans }}
         {% endif %}

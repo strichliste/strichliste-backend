@@ -110,4 +110,19 @@ class KioskTest extends AbstractApplicationTestCase
         $this->assertSelectorCount(1, '.receipt-undo');
         $this->assertSelectorCount(1, '.buy-tab');
     }
+
+    public function testTransactionRowsShowTheQuantityOfMultiItemPurchases(): void
+    {
+        $id = $this->createUserDb('Buyer');
+        $articleId = $this->createArticleDb('Club-Mate', 150);
+        foreach ([3, 1] as $quantity) {
+            $this->client->request('POST', "/api/user/$id/transaction", ['articleId' => $articleId, 'quantity' => $quantity]);
+            $this->assertResponseIsSuccessful();
+        }
+
+        foreach (["/user/$id", "/user/$id/transactions"] as $url) {
+            $badges = $this->client->request('GET', $url)->filter('.transaction-row .article-badge')->each(static fn ($badge) => $badge->text());
+            $this->assertEqualsCanonicalizing(['3 × Club-Mate', 'Club-Mate'], $badges, $url);
+        }
+    }
 }
