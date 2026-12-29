@@ -2,7 +2,7 @@
 
 What changed for people who use or run strichliste, newest first. Routine dependency updates are left out.
 
-## Unreleased
+## [3.4.3](https://github.com/strichliste/strichliste-backend/releases/tag/v3.4.3) (2026-12-29)
 
 - If someone buys several of the same article at once through the API, the transaction list now shows how many, like "3 × Club-Mate".
 
